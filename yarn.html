@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yarn Studio CAD — Textile Physics &amp; 3D Fiber Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    input[type="range"] { accent-color: #38bdf8; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-sky-500/30">
+  <div class="max-w-[1440px] mx-auto px-3 py-3 lg:px-5 lg:py-4">
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-800/80">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 font-mono text-xs font-bold">Y</div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-slate-100 leading-tight">Yarn Studio CAD</h1>
+          <p class="text-[11px] text-slate-400 font-mono">Textile Physics Engine &amp; Helical Fiber Renderer</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <nav aria-label="Studio Switcher" class="inline-flex items-center rounded-md bg-slate-900 border border-slate-800 p-0.5 gap-0.5">
+          <a href="index.html" class="px-2.5 py-1 text-[11px] font-medium rounded text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors whitespace-nowrap">Fabric Studio</a>
+          <a href="yarn.html" aria-current="page" class="px-2.5 py-1 text-[11px] font-semibold rounded bg-sky-500/20 text-sky-300 border border-sky-400/40 transition-colors whitespace-nowrap">Yarn Studio</a>
+        </nav>
+        <div id="spinnability-banner" class="text-[11px] font-mono px-2.5 py-1 rounded border"></div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- LEFT COLUMN: Canvases, Yarn Code, KPIs -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <!-- Main Longitudinal 3D Yarn Canvas -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg overflow-hidden shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-800/80 bg-slate-900">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium text-slate-200">Longitudinal 3D Yarn View</span>
+              <span id="view-badge" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700"></span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input id="ctrl-slub" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0" />
+                <span>Slub</span>
+              </label>
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
+                <span class="text-slate-400 font-mono">Zoom</span>
+                <input id="ctrl-zoom" type="range" min="60" max="320" step="10" class="w-20 h-1.5 cursor-pointer" />
+                <span id="val-zoom" class="font-mono text-[10px] text-sky-300 w-14 text-right">160 px/mm</span>
+              </div>
+              <button id="btn-export-png" type="button" class="px-2.5 py-1 text-[11px] font-medium rounded bg-sky-600 hover:bg-sky-500 text-white transition-colors">
+                Export PNG
+              </button>
+            </div>
+          </div>
+          <!-- Advanced Slub Sub-Panel (shown when Slub checked) -->
+          <div id="slub-subpanel" class="hidden flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-1.5 bg-slate-950/80 border-b border-slate-800/80 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 font-mono">Slub Ø</span>
+              <input id="ctrl-slub-dia" type="range" min="1.2" max="3.5" step="0.1" class="w-20 h-1.5 cursor-pointer" />
+              <span id="val-slub-dia" class="font-mono text-[10px] text-amber-300 w-8">1.8x</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 font-mono">Length</span>
+              <input id="ctrl-slub-len" type="range" min="0.4" max="8.0" step="0.2" class="w-20 h-1.5 cursor-pointer" />
+              <span id="val-slub-len" class="font-mono text-[10px] text-amber-300 w-11">1.6 mm</span>
+            </div>
+            <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
+              <input id="ctrl-slub-on-slub" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0" />
+              <span class="font-mono text-[10px] text-amber-200">Slub-on-Slub</span>
+            </label>
+          </div>
+          <div class="relative w-full bg-[#090d16]">
+            <canvas id="canvas-longitudinal" title="Drag to pan along yarn · Double-click to reset" class="block w-full h-[250px] sm:h-[280px] cursor-grab active:cursor-grabbing touch-none"></canvas>
+          </div>
+        </section>
+
+        <!-- Cross-Section Canvas + Yarn Code Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <section class="sm:col-span-5 bg-slate-900/90 border border-slate-800 rounded-lg overflow-hidden">
+            <div class="flex items-center justify-between px-3 py-1.5 border-b border-slate-800/80">
+              <span class="text-xs font-medium text-slate-200">Cross-Section</span>
+              <span id="cs-meta" class="text-[10px] font-mono text-slate-400"></span>
+            </div>
+            <div class="bg-[#090d16] flex items-center justify-center p-1">
+              <canvas id="canvas-cross" class="block w-full h-[188px]"></canvas>
+            </div>
+          </section>
+
+          <section class="sm:col-span-7 bg-slate-900/90 border border-slate-800 rounded-lg p-3 flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-medium text-slate-200">Portable Yarn Code (YRN1)</span>
+                <span id="code-status" class="text-[10px] font-mono text-slate-400">Live Sync</span>
+              </div>
+              <textarea id="yarn-code-input" rows="2" spellcheck="false"
+                class="w-full bg-slate-950 border border-slate-700/80 focus:border-sky-500 rounded px-2.5 py-1.5 text-[11px] font-mono text-sky-300 outline-none resize-none leading-relaxed"></textarea>
+              <div class="flex items-center gap-1.5 mt-2">
+                <button id="btn-copy-code" type="button" class="flex-1 px-2 py-1.5 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors">
+                  Copy Code
+                </button>
+                <button id="btn-load-code" type="button" class="flex-1 px-2 py-1.5 text-[11px] font-medium rounded bg-emerald-600/90 hover:bg-emerald-500 text-white transition-colors">
+                  Load Code
+                </button>
+                <button id="btn-download-yrn" type="button" class="px-2.5 py-1.5 text-[11px] font-medium rounded bg-slate-800 hover:bg-sky-700/60 border border-slate-700 text-sky-300 transition-colors">
+                  Download .yrn
+                </button>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-[10px] font-mono">
+              <div class="bg-slate-950/70 rounded px-2 py-1 border border-slate-800/70">
+                <div class="text-slate-500">Density ρf</div>
+                <div id="sub-rhof" class="text-slate-200">1.540 g/cm³</div>
+              </div>
+              <div class="bg-slate-950/70 rounded px-2 py-1 border border-slate-800/70">
+                <div class="text-slate-500">Count Nm</div>
+                <div id="sub-nm" class="text-slate-200">50.8 Nm</div>
+              </div>
+              <div class="bg-slate-950/70 rounded px-2 py-1 border border-slate-800/70">
+                <div class="text-slate-500">CV_m%</div>
+                <div id="sub-cvm" class="text-slate-200">11.5%</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4 Compact KPI Cards -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Diameter &amp; Packing</div>
+            <div id="kpi-diameter" class="text-base font-mono font-semibold text-sky-300 mt-0.5">—</div>
+            <div id="kpi-packing" class="text-[11px] font-mono text-slate-400 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Twist Angle &amp; αe</div>
+            <div id="kpi-theta" class="text-sm font-mono font-semibold text-emerald-300 mt-0.5 leading-snug">—</div>
+            <div id="kpi-alpha" class="text-[11px] font-mono text-slate-400 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Fibers Nf &amp; CV_lim</div>
+            <div id="kpi-nf" class="text-base font-mono font-semibold text-amber-300 mt-0.5">—</div>
+            <div id="kpi-cvlim" class="text-[11px] font-mono text-slate-400 mt-0.5">—</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Count Ne / Den</div>
+            <div id="kpi-ne" class="text-base font-mono font-semibold text-violet-300 mt-0.5">—</div>
+            <div id="kpi-den" class="text-[11px] font-mono text-slate-400 mt-0.5">—</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Presets, Library & Grouped Controls -->
+      <div class="lg:col-span-5 flex flex-col gap-3">
+        <!-- 5 Quick Presets -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg p-3">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium mb-2">Quick Presets</div>
+          <div id="preset-buttons" class="flex flex-wrap gap-1.5"></div>
+        </section>
+
+        <!-- My Yarn Library (localStorage) -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-medium">My Yarn Library</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-export-lib" type="button" class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">Export (.json)</button>
+              <button id="btn-import-lib" type="button" class="px-2 py-0.5 text-[10px] font-mono rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">Import</button>
+              <input id="file-import-lib" type="file" accept=".json,application/json" class="hidden" />
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input id="lib-yarn-name" type="text" placeholder="e.g. 20s Slub Indigo" maxlength="48"
+              class="flex-1 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded px-2 py-1 text-xs text-slate-100 outline-none" />
+            <button id="btn-save-yarn" type="button" class="px-2.5 py-1 text-[11px] font-medium rounded bg-amber-600/90 hover:bg-amber-500 text-slate-950 font-semibold transition-colors whitespace-nowrap">
+              ★ Save Yarn
+            </button>
+          </div>
+          <div id="library-list" class="max-h-[152px] overflow-y-auto space-y-1.5 pr-0.5"></div>
+        </section>
+
+        <!-- Group 1: Linear Density & Spinning -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-sky-400 font-medium">Linear Density &amp; Spinning</div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-tex" class="col-span-4 text-xs text-slate-300">Tex (2–300)</label>
+            <input id="ctrl-tex" type="range" min="2" max="300" step="0.1" class="col-span-5 h-1.5 cursor-pointer" />
+            <input id="num-tex" type="number" min="2" max="300" step="0.1" class="col-span-3 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-right text-slate-100" />
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-spin" class="col-span-4 text-xs text-slate-300">Spinning System</label>
+            <select id="ctrl-spin" class="col-span-8 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100"></select>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-phi" class="col-span-4 text-xs text-slate-300">Packing φ</label>
+            <input id="ctrl-phi" type="range" min="0.50" max="0.85" step="0.01" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-phi" class="col-span-3 font-mono text-xs text-right text-slate-200">0.64</span>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-hair" class="col-span-4 text-xs text-slate-300">Hairiness H</label>
+            <input id="ctrl-hair" type="range" min="0" max="12" step="0.1" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-hair" class="col-span-3 font-mono text-xs text-right text-slate-200">4.5</span>
+          </div>
+        </section>
+
+        <!-- Group 2: Fiber & Blend -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-sky-400 font-medium">Fiber &amp; Blend</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="ctrl-fiber1" class="block text-[11px] text-slate-400 mb-1">Primary Fiber</label>
+              <select id="ctrl-fiber1" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100"></select>
+            </div>
+            <div>
+              <label for="ctrl-fiber2" class="block text-[11px] text-slate-400 mb-1">Secondary Fiber</label>
+              <select id="ctrl-fiber2" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100"></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-blend" class="col-span-4 text-xs text-slate-300">Primary Blend %</label>
+            <input id="ctrl-blend" type="range" min="0" max="100" step="1" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-blend" class="col-span-3 font-mono text-xs text-right text-slate-200">100%</span>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-dtex" class="col-span-4 text-xs text-slate-300">Fineness (dtex)</label>
+            <input id="ctrl-dtex" type="range" min="0.8" max="6.0" step="0.05" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-dtex" class="col-span-3 font-mono text-xs text-right text-slate-200">1.45</span>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-staple" class="col-span-4 text-xs text-slate-300">Staple (mm)</label>
+            <input id="ctrl-staple" type="range" min="15" max="80" step="1" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-staple" class="col-span-3 font-mono text-xs text-right text-slate-200">30 mm</span>
+          </div>
+        </section>
+
+        <!-- Group 3: Twist & Ply -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-sky-400 font-medium">Twist &amp; Ply</div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-single-tpm" class="col-span-4 text-xs text-slate-300">Single Twist (TPM)</label>
+            <input id="ctrl-single-tpm" type="range" min="0" max="2500" step="10" class="col-span-5 h-1.5 cursor-pointer" />
+            <input id="num-single-tpm" type="number" min="0" max="2500" step="10" class="col-span-3 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-right text-slate-100" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-300">Single Dir</span>
+              <div class="inline-flex rounded bg-slate-950 border border-slate-700 p-0.5" id="single-dir-group">
+                <button type="button" data-dir="Z" class="px-2.5 py-0.5 text-xs font-mono rounded">Z</button>
+                <button type="button" data-dir="S" class="px-2.5 py-0.5 text-xs font-mono rounded">S</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-300">Ply</span>
+              <div class="inline-flex rounded bg-slate-950 border border-slate-700 p-0.5" id="ply-group">
+                <button type="button" data-ply="1" class="px-2.5 py-0.5 text-xs font-mono rounded">1</button>
+                <button type="button" data-ply="2" class="px-2.5 py-0.5 text-xs font-mono rounded">2</button>
+                <button type="button" data-ply="3" class="px-2.5 py-0.5 text-xs font-mono rounded">3</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ply Twist Controls (auto-shown when ply > 1) -->
+          <div id="ply-twist-section" class="hidden pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <label for="ctrl-ply-tpm" class="col-span-4 text-xs text-slate-300">Ply Twist (TPM)</label>
+              <input id="ctrl-ply-tpm" type="range" min="0" max="2000" step="10" class="col-span-5 h-1.5 cursor-pointer" />
+              <input id="num-ply-tpm" type="number" min="0" max="2000" step="10" class="col-span-3 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-right text-slate-100" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-300">Ply Dir</span>
+              <div class="inline-flex rounded bg-slate-950 border border-slate-700 p-0.5" id="ply-dir-group">
+                <button type="button" data-dir="Z" class="px-2.5 py-0.5 text-xs font-mono rounded">Z</button>
+                <button type="button" data-dir="S" class="px-2.5 py-0.5 text-xs font-mono rounded">S</button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="text-xs text-slate-300">Ply Construction</span>
+              <div class="inline-flex rounded bg-slate-950 border border-slate-700 p-0.5" id="ply-mode-group">
+                <button type="button" data-custom="0" class="px-2 py-0.5 text-[11px] rounded">Identical Plies</button>
+                <button type="button" data-custom="1" class="px-2 py-0.5 text-[11px] rounded">Custom Multi-Yarn Ply</button>
+              </div>
+            </div>
+            <div id="custom-plies-panel" class="hidden space-y-2 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- Group 4: Evenness & Color Mode -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-lg p-3 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-sky-400 font-medium">Evenness &amp; Coloration</div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-cvm" class="col-span-4 text-xs text-slate-300">Evenness CV_m%</label>
+            <input id="ctrl-cvm" type="range" min="8" max="25" step="0.1" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-cvm" class="col-span-3 font-mono text-xs text-right text-slate-200">11.5%</span>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-colormode" class="col-span-4 text-xs text-slate-300">Color Mode</label>
+            <select id="ctrl-colormode" class="col-span-8 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-slate-100">
+              <option value="solid">Solid (Primary Color 1)</option>
+              <option value="melange">Melange / Heather (Discrete Helical)</option>
+              <option value="marled">Marled / Mouline (Multi-Ply)</option>
+            </select>
+          </div>
+          <div id="melange-row" class="grid grid-cols-12 gap-2 items-center">
+            <label for="ctrl-melpct" class="col-span-4 text-xs text-slate-300">Melange % (C2)</label>
+            <input id="ctrl-melpct" type="range" min="0" max="100" step="1" class="col-span-5 h-1.5 cursor-pointer" />
+            <span id="val-melpct" class="col-span-3 font-mono text-xs text-right text-slate-200">35%</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-0.5">
+            <label class="flex items-center justify-between bg-slate-950 border border-slate-700/80 rounded px-2.5 py-1.5 cursor-pointer">
+              <span class="text-xs text-slate-300">Color 1</span>
+              <div class="flex items-center gap-1.5">
+                <span id="hex-label-1" class="font-mono text-[10px] text-slate-400"></span>
+                <input id="ctrl-color1" type="color" class="w-6 h-5 bg-transparent border-0 p-0 cursor-pointer" />
+              </div>
+            </label>
+            <label class="flex items-center justify-between bg-slate-950 border border-slate-700/80 rounded px-2.5 py-1.5 cursor-pointer">
+              <span class="text-xs text-slate-300">Color 2</span>
+              <div class="flex items-center gap-1.5">
+                <span id="hex-label-2" class="font-mono text-[10px] text-slate-400"></span>
+                <input id="ctrl-color2" type="color" class="w-6 h-5 bg-transparent border-0 p-0 cursor-pointer" />
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const LIB_KEY = 'yarn_studio_library_v1';
+
+      const FIBERS = {
+        cotton:    { name: 'Cotton',    rho: 1.54, curl: 0.72, specPow: 7,  specGain: 0.09, velvet: 0.22, rough: 0.045 },
+        polyester: { name: 'Polyester', rho: 1.38, curl: 0.20, specPow: 20, specGain: 0.24, velvet: 0.10, rough: 0.018 },
+        wool:      { name: 'Wool',      rho: 1.31, curl: 0.95, specPow: 5,  specGain: 0.06, velvet: 0.26, rough: 0.065 },
+        linen:     { name: 'Linen',     rho: 1.50, curl: 0.14, specPow: 14, specGain: 0.16, velvet: 0.14, rough: 0.052 },
+        silk:      { name: 'Silk',      rho: 1.34, curl: 0.35, specPow: 34, specGain: 0.42, velvet: 0.08, rough: 0.008 },
+        viscose:   { name: 'Viscose',   rho: 1.52, curl: 0.30, specPow: 24, specGain: 0.30, velvet: 0.10, rough: 0.015 },
+        nylon:     { name: 'Nylon',     rho: 1.14, curl: 0.22, specPow: 22, specGain: 0.26, velvet: 0.10, rough: 0.015 }
+      };
+
+      const SPIN_SYSTEMS = {
+        ring_carded:  { name: 'Ring Carded',   phi: 0.58, hair: 6.5, wrapper: false, defaultTpm: 820 },
+        ring_combed:  { name: 'Ring Combed',   phi: 0.64, hair: 4.5, wrapper: false, defaultTpm: 880 },
+        compact_ring: { name: 'Compact Ring',  phi: 0.72, hair: 2.2, wrapper: false, defaultTpm: 860 },
+        rotor:        { name: 'Rotor (OE)',    phi: 0.54, hair: 3.6, wrapper: true,  defaultTpm: 740 },
+        air_jet:      { name: 'Air-Jet (MVS)', phi: 0.62, hair: 2.8, wrapper: true,  defaultTpm: 700 },
+        filament:     { name: 'Filament',      phi: 0.82, hair: 0.0, wrapper: false, defaultTpm: 120 }
+      };
+
+      const PRESETS = [
+        {
+          label: '30s Combed Cotton',
+          patch: { fiber1: 'cotton', fiber2: 'polyester', blendPct: 100, dtex: 1.45, staple: 30, tex: 19.68, spin: 'ring_combed', phi: 0.64, hair: 4.5, singleTpm: 880, singleDir: 'Z', plyTpm: 620, plyDir: 'S', ply: 1, customPly: false, cvm: 11.5, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false, colorMode: 'solid', melPct: 0, color1: '#f3efe6', color2: '#3b82f6' }
+        },
+        {
+          label: '16s Rotor Denim',
+          patch: { fiber1: 'cotton', fiber2: 'polyester', blendPct: 100, dtex: 1.65, staple: 26, tex: 36.91, spin: 'rotor', phi: 0.54, hair: 3.6, singleTpm: 720, singleDir: 'Z', plyTpm: 500, plyDir: 'S', ply: 1, customPly: false, cvm: 13.8, slub: true, slubDia: 1.9, slubLen: 1.8, slubOnSlub: false, colorMode: 'solid', melPct: 0, color1: '#1e3a6d', color2: '#cbd5e1' }
+        },
+        {
+          label: '2/40s Compact Suiting',
+          patch: { fiber1: 'wool', fiber2: 'polyester', blendPct: 60, dtex: 1.80, staple: 42, tex: 29.53, spin: 'compact_ring', phi: 0.72, hair: 2.2, singleTpm: 1050, singleDir: 'Z', plyTpm: 780, plyDir: 'S', ply: 2, customPly: false, cvm: 11.0, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false, colorMode: 'marled', melPct: 50, color1: '#1e293b', color2: '#64748b' }
+        },
+        {
+          label: '20s Heather Melange',
+          patch: { fiber1: 'cotton', fiber2: 'polyester', blendPct: 70, dtex: 1.50, staple: 28, tex: 29.53, spin: 'ring_combed', phi: 0.64, hair: 4.6, singleTpm: 760, singleDir: 'Z', plyTpm: 530, plyDir: 'S', ply: 1, customPly: false, cvm: 12.2, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false, colorMode: 'melange', melPct: 35, color1: '#cbd5e1', color2: '#1e293b' }
+        },
+        {
+          label: '150D Poly Filament',
+          patch: { fiber1: 'polyester', fiber2: 'nylon', blendPct: 100, dtex: 2.00, staple: 60, tex: 16.67, spin: 'filament', phi: 0.82, hair: 0.0, singleTpm: 120, singleDir: 'Z', plyTpm: 90, plyDir: 'S', ply: 1, customPly: false, cvm: 8.2, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false, colorMode: 'solid', melPct: 0, color1: '#38bdf8', color2: '#0f172a' }
+        }
+      ];
+
+      function snapshotSpec(src, texOverride) {
+        return {
+          tex: texOverride !== undefined ? texOverride : src.tex,
+          fiber1: src.fiber1,
+          fiber2: src.fiber2,
+          blendPct: src.blendPct,
+          dtex: src.dtex,
+          staple: src.staple,
+          spin: src.spin,
+          phi: src.phi,
+          hair: src.hair,
+          singleTpm: src.singleTpm,
+          singleDir: src.singleDir,
+          cvm: src.cvm,
+          slub: src.slub,
+          slubDia: src.slubDia,
+          slubLen: src.slubLen,
+          slubOnSlub: src.slubOnSlub,
+          colorMode: src.colorMode,
+          melPct: src.melPct,
+          color1: src.color1,
+          color2: src.color2
+        };
+      }
+
+      const state = {
+        tex: 19.68,
+        fiber1: 'cotton',
+        fiber2: 'polyester',
+        blendPct: 100,
+        dtex: 1.45,
+        staple: 30,
+        spin: 'ring_combed',
+        phi: 0.64,
+        hair: 4.5,
+        singleTpm: 880,
+        singleDir: 'Z',
+        plyTpm: 620,
+        plyDir: 'S',
+        ply: 1,
+        customPly: false,
+        plySpecs: [],
+        cvm: 11.5,
+        slub: false,
+        slubDia: 1.8,
+        slubLen: 1.6,
+        slubOnSlub: false,
+        zoom: 160,
+        panMm: 0,
+        colorMode: 'solid',
+        melPct: 35,
+        color1: '#f3efe6',
+        color2: '#3b82f6'
+      };
+      state.plySpecs = [
+        snapshotSpec(state, 19.68),
+        snapshotSpec(state, 19.68),
+        snapshotSpec(state, 19.68)
+      ];
+
+      const yarnOffscreen = document.createElement('canvas');
+      let rafId = 0;
+
+      const $ = (id) => document.getElementById(id);
+
+      function clamp(v, lo, hi) {
+        return Math.min(hi, Math.max(lo, v));
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const n = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function rgbToHex(r, g, b) {
+        return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+      }
+
+      function thirdMarledColor(rgb1, rgb2) {
+        const mid = [
+          Math.round((rgb1[0] + rgb2[0]) * 0.5),
+          Math.round((rgb1[1] + rgb2[1]) * 0.5),
+          Math.round((rgb1[2] + rgb2[2]) * 0.5)
+        ];
+        const diff = Math.abs(rgb1[0] - rgb2[0]) + Math.abs(rgb1[1] - rgb2[1]) + Math.abs(rgb1[2] - rgb2[2]);
+        if (diff < 30) {
+          const shift = (mid[0] + mid[1] + mid[2]) / 3 > 128 ? -45 : 45;
+          return mid.map(c => clamp(c + shift, 0, 255));
+        }
+        return mid;
+      }
+
+      function hash2D(a, b) {
+        let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+
+      function computeTangentialLayout(radii) {
+        const n = radii.length;
+        if (n === 1) return { offsets: [{ x: 0, y: 0 }], envRadius: radii[0] };
+        if (n === 2) {
+          const r0 = radii[0], r1 = radii[1];
+          // Center distance r0 + r1; offset +r1 and -r0 so centroid & outer envelope stay centered
+          return {
+            offsets: [{ x: r1, y: 0 }, { x: -r0, y: 0 }],
+            envRadius: r0 + r1
+          };
+        }
+        // 3 mutually tangent circles: P0=(0,0), P1=(c,0), P2=(x2,y2)
+        const r0 = radii[0], r1 = radii[1], r2 = radii[2];
+        const a = r1 + r2, b = r0 + r2, c = r0 + r1;
+        const x2 = (b * b + c * c - a * a) / (2 * c);
+        const y2 = Math.sqrt(Math.max(0, b * b - x2 * x2));
+        const pts = [{ x: 0, y: 0 }, { x: c, y: 0 }, { x: x2, y: y2 }];
+        // Center around weighted centroid for compact symmetric envelope
+        const wSum = r0 + r1 + r2;
+        const cx = (pts[0].x * r0 + pts[1].x * r1 + pts[2].x * r2) / wSum;
+        const cy = (pts[0].y * r0 + pts[1].y * r1 + pts[2].y * r2) / wSum;
+        const offsets = pts.map(pt => ({ x: pt.x - cx, y: pt.y - cy }));
+        let envR = 0;
+        for (let i = 0; i < 3; i++) {
+          envR = Math.max(envR, Math.hypot(offsets[i].x, offsets[i].y) + radii[i]);
+        }
+        return { offsets, envRadius: envR };
+      }
+
+      function getActivePlies(s) {
+        const ply = clamp(Math.round(s.ply), 1, 3);
+        const list = [];
+        for (let p = 0; p < ply; p++) {
+          const base = (s.customPly && ply > 1 && s.plySpecs[p])
+            ? s.plySpecs[p]
+            : snapshotSpec(s, clamp(Number(s.tex) || 2, 2, 300) / ply);
+          const tex = clamp(Number(base.tex) || 2, 2, 300);
+          const rho1 = FIBERS[base.fiber1].rho;
+          const rho2 = FIBERS[base.fiber2].rho;
+          const w1 = clamp(base.blendPct, 0, 100) / 100;
+          const rhoF = 1 / ((w1 / rho1) + ((1 - w1) / rho2));
+          const phi = clamp(base.phi, 0.50, 0.85);
+          const d = Math.sqrt((4 * tex) / (Math.PI * 1000 * rhoF * phi));
+          const nf = tex / (clamp(base.dtex, 0.8, 6.0) / 10);
+          list.push({ ...base, tex, rhoF, phi, d, r: d * 0.5, nf });
+        }
+        return list;
+      }
+
+      function computePhysics(s) {
+        const ply = clamp(Math.round(s.ply), 1, 3);
+        const plies = getActivePlies(s);
+
+        let texTotal = 0;
+        let nfTotal = 0;
+        let volDenom = 0;
+        let phiWeighted = 0;
+        for (const p of plies) {
+          texTotal += p.tex;
+          nfTotal += p.nf;
+          volDenom += p.tex / p.rhoF;
+          phiWeighted += p.phi * p.tex;
+        }
+        const tex = texTotal;
+        const ne = 590.54 / tex;
+        const nm = 1000 / tex;
+        const den = tex * 9;
+        const rhoF = tex / volDenom;
+        const phi = phiWeighted / tex;
+        const cvLim = 100 / Math.sqrt(nfTotal);
+
+        const layout = computeTangentialLayout(plies.map(p => p.r));
+        const dSingle = plies[0].d;
+        const d = layout.envRadius * 2;
+
+        const singleTpm = clamp(Number(s.singleTpm) || 0, 0, 2500);
+        const plyTpm = clamp(Number(s.plyTpm) || 0, 0, 2000);
+        const thetaS = Math.atan((Math.PI * dSingle * singleTpm) / 1000) * (180 / Math.PI);
+        const thetaP = ply > 1 ? Math.atan((Math.PI * d * plyTpm) / 1000) * (180 / Math.PI) : thetaS;
+        const activeTpm = ply > 1 ? plyTpm : singleTpm;
+        const alphaE = activeTpm / (39.37 * Math.sqrt(ne));
+
+        let spinnability = { ok: true, msg: 'Spinnable' };
+        if (s.customPly && ply > 1) {
+          const bad = plies.find(p =>
+            ((p.spin === 'ring_carded' || p.spin === 'ring_combed' || p.spin === 'compact_ring') && p.nf < 35) ||
+            (p.spin === 'rotor' && p.nf < 100)
+          );
+          if (bad) spinnability = { ok: false, msg: `Ply low Nf (${bad.nf.toFixed(1)})` };
+        } else {
+          if ((s.spin === 'ring_carded' || s.spin === 'ring_combed' || s.spin === 'compact_ring') && nfTotal < 35) {
+            spinnability = { ok: false, msg: `Low Nf (${nfTotal.toFixed(1)} < 35 Ring min)` };
+          } else if (s.spin === 'rotor' && nfTotal < 100) {
+            spinnability = { ok: false, msg: `Low Nf (${nfTotal.toFixed(1)} < 100 Rotor min)` };
+          }
+        }
+
+        return {
+          tex, ne, nm, den, rhoF, phi, ply, plies, layout,
+          dSingle, d, nf: nfTotal, cvLim,
+          singleTpm, plyTpm, thetaS, thetaP, thetaDeg: ply > 1 ? thetaP : thetaS, alphaE,
+          spinnability
+        };
+      }
+
+      function unevenDiameterFactor(zMm, cvm, slubCfg) {
+        const amp = (cvm / 100) * 1.15;
+        const n = 0.52 * Math.sin(zMm * 3.1 + 0.4)
+                + 0.31 * Math.sin(zMm * 7.9 + 1.7)
+                + 0.17 * Math.sin(zMm * 17.3 + 2.9);
+        let factor = 1 + amp * n;
+
+        const slubOn = typeof slubCfg === 'object' ? !!slubCfg.slub : !!slubCfg;
+        if (slubOn) {
+          const slubDia = clamp(Number(slubCfg.slubDia) || 1.8, 1.2, 3.5);
+          const slubLen = clamp(Number(slubCfg.slubLen) || 1.6, 0.4, 8.0);
+          const slubOnSlub = !!slubCfg.slubOnSlub;
+
+          const period = Math.max(2.6, slubLen * 2.2 + 1.2);
+          const local = ((zMm % period) + period) % period;
+          const idx = Math.floor(zMm / period);
+          const center = slubLen * 0.6 + hash2D(idx, 91) * Math.max(0.4, period - slubLen * 1.15);
+          const halfW = slubLen * 0.5 * (0.85 + hash2D(idx, 137) * 0.30);
+          const u = Math.abs(local - center) / halfW;
+          if (u < 1.4) {
+            const shoulder = Math.exp(-u * u * 1.85);
+            factor += (slubDia - 1) * shoulder;
+
+            if (slubOnSlub) {
+              const subCenter = center + (hash2D(idx, 173) - 0.5) * halfW * 0.4;
+              const subW = halfW * (0.30 + hash2D(idx, 181) * 0.15);
+              const uSub = Math.abs(local - subCenter) / Math.max(0.08, subW);
+              if (uSub < 1.5) {
+                const subGain = 0.35 + hash2D(idx, 193) * 0.25;
+                factor += subGain * slubDia * Math.exp(-uSub * uSub * 2.1);
+              }
+            }
+          }
+        }
+        return clamp(factor, 0.55, 4.6);
+      }
+
+      function buildYarnCode(s) {
+        const fiberField = s.blendPct < 100 ? `${s.fiber1}:${s.fiber2}:${Math.round(s.blendPct)}` : s.fiber1;
+        const plyCount = clamp(Math.round(s.ply), 1, 3);
+        let texVal = Number(s.tex);
+        if (s.customPly && plyCount > 1 && Array.isArray(s.plySpecs)) {
+          const fallbackTex = clamp(Number(s.tex) || 2, 2, 300) / plyCount;
+          texVal = 0;
+          for (let p = 0; p < plyCount; p++) {
+            const rawPlyTex = s.plySpecs[p] ? s.plySpecs[p].tex : fallbackTex;
+            texVal += clamp(Number(rawPlyTex) || 2, 2, 300);
+          }
+        }
+        return [
+          'YRN1',
+          fiberField,
+          texVal.toFixed(2).replace(/\.?0+$/, ''),
+          s.spin,
+          Math.round(s.singleTpm),
+          s.singleDir,
+          s.ply,
+          Number(s.hair).toFixed(1),
+          Number(s.cvm).toFixed(1),
+          s.colorMode,
+          Math.round(s.melPct),
+          s.color1.toLowerCase(),
+          s.color2.toLowerCase(),
+          Number(s.phi).toFixed(2),
+          Number(s.dtex).toFixed(2),
+          Math.round(s.staple),
+          s.slub ? 1 : 0,
+          Math.round(s.plyTpm),
+          s.plyDir,
+          Number(s.slubDia).toFixed(1),
+          Number(s.slubLen).toFixed(1),
+          s.slubOnSlub ? 1 : 0
+        ].join('|');
+      }
+
+      function parseYarnCode(raw) {
+        const parts = raw.trim().split('|');
+        if (![13, 17, 22].includes(parts.length) || parts[0].toUpperCase() !== 'YRN1') {
+          return { error: 'Expected 13, 17, or 22 pipe-delimited fields starting with YRN1' };
+        }
+        const [, fiberRaw, texRaw, spinRaw, tpmRaw, dirRaw, plyRaw, hairRaw, cvmRaw, modeRaw, melRaw, hex1Raw, hex2Raw] = parts;
+
+        let fiber1 = 'cotton', fiber2 = state.fiber2, blendPct = 100;
+        const fParts = fiberRaw.toLowerCase().trim().split(':');
+        if (!FIBERS[fParts[0]]) return { error: `Unknown fiber: ${fParts[0]}` };
+        fiber1 = fParts[0];
+        if (fParts.length === 3 && FIBERS[fParts[1]]) {
+          fiber2 = fParts[1];
+          const bp = parseFloat(fParts[2]);
+          if (!Number.isFinite(bp)) return { error: `Invalid blend percentage: ${fParts[2]}` };
+          blendPct = clamp(bp, 0, 100);
+        }
+
+        const spinKey = spinRaw.toLowerCase().trim();
+        if (!SPIN_SYSTEMS[spinKey]) return { error: `Unknown spin system: ${spinRaw}` };
+
+        const tex = clamp(parseFloat(texRaw), 2, 300);
+        const singleTpm = clamp(parseFloat(tpmRaw), 0, 2500);
+        const singleDir = dirRaw.toUpperCase().trim() === 'S' ? 'S' : 'Z';
+        const ply = clamp(parseInt(plyRaw, 10), 1, 3);
+        const hair = clamp(parseFloat(hairRaw), 0, 12);
+        const cvm = clamp(parseFloat(cvmRaw), 8, 25);
+        const colorMode = ['solid', 'melange', 'marled'].includes(modeRaw.toLowerCase().trim())
+          ? modeRaw.toLowerCase().trim() : 'solid';
+        const melPct = clamp(parseFloat(melRaw), 0, 100);
+
+        const normHex = (h) => {
+          const clean = h.trim().startsWith('#') ? h.trim() : '#' + h.trim();
+          return /^#[0-9a-fA-F]{6}$/.test(clean) ? clean.toLowerCase() : null;
+        };
+        const c1 = normHex(hex1Raw);
+        const c2 = normHex(hex2Raw);
+        if (!c1 || !c2) return { error: 'Invalid hex colors (use #RRGGBB)' };
+        if ([tex, singleTpm, ply, hair, cvm, melPct].some(Number.isNaN)) {
+          return { error: 'Invalid numeric value in yarn code' };
+        }
+
+        const patch = {
+          fiber1, fiber2, blendPct, tex, spin: spinKey, phi: SPIN_SYSTEMS[spinKey].phi,
+          singleTpm, singleDir,
+          plyTpm: Math.round(singleTpm * 0.7),
+          plyDir: singleDir === 'Z' ? 'S' : 'Z',
+          ply, hair, cvm, colorMode, melPct, color1: c1, color2: c2
+        };
+
+        if (parts.length >= 17) {
+          const phiVal = parseFloat(parts[13]);
+          const dtexVal = parseFloat(parts[14]);
+          const stapleVal = parseFloat(parts[15]);
+          const slubRaw = parts[16].trim().toLowerCase();
+          if (!Number.isFinite(phiVal) || !Number.isFinite(dtexVal) || !Number.isFinite(stapleVal)) {
+            return { error: 'Invalid phi, dtex, or staple value in code' };
+          }
+          if (!['0', '1', 'true', 'false'].includes(slubRaw)) {
+            return { error: `Invalid slub flag: ${parts[16]}` };
+          }
+          patch.phi = clamp(phiVal, 0.50, 0.85);
+          patch.dtex = clamp(dtexVal, 0.8, 6.0);
+          patch.staple = clamp(stapleVal, 15, 80);
+          patch.slub = slubRaw === '1' || slubRaw === 'true';
+        }
+
+        if (parts.length === 22) {
+          const plyTpmVal = parseFloat(parts[17]);
+          const plyDirRaw = parts[18].toUpperCase().trim();
+          const slubDiaVal = parseFloat(parts[19]);
+          const slubLenVal = parseFloat(parts[20]);
+          const sosRaw = parts[21].trim().toLowerCase();
+          if (!Number.isFinite(plyTpmVal) || !Number.isFinite(slubDiaVal) || !Number.isFinite(slubLenVal)) {
+            return { error: 'Invalid plyTpm or slub parameters in 22-field code' };
+          }
+          if (!['0', '1', 'true', 'false'].includes(sosRaw)) {
+            return { error: `Invalid slubOnSlub flag: ${parts[21]}` };
+          }
+          patch.plyTpm = clamp(plyTpmVal, 0, 2000);
+          patch.plyDir = plyDirRaw === 'S' ? 'S' : 'Z';
+          patch.slubDia = clamp(slubDiaVal, 1.2, 3.5);
+          patch.slubLen = clamp(slubLenVal, 0.4, 8.0);
+          patch.slubOnSlub = sosRaw === '1' || sosRaw === 'true';
+        }
+
+        return { patch };
+      }
+
+      function computePlyPosAt(zMm, p, plyCount, offsets, pxPerMm, m, plyTwistPerMm, plyDirSign) {
+        if (plyCount === 1) return { cy: 0, cz: 0 };
+        const phase = plyDirSign * 2 * Math.PI * plyTwistPerMm * zMm;
+        const ox = offsets[p].x * pxPerMm * m;
+        const oy = offsets[p].y * pxPerMm * m;
+        return {
+          cy: ox * Math.sin(phase) + oy * Math.cos(phase),
+          cz: ox * Math.cos(phase) - oy * Math.sin(phase)
+        };
+      }
+
+      function resolvePlyBaseRgb(p, plyCount, spec, zMm, laneIdx, segLenMm, mainColorMode, rgb1Main, rgb2Main, rgb3Main) {
+        if (!state.customPly && mainColorMode === 'marled') {
+          if (plyCount === 2) return p === 0 ? rgb1Main : rgb2Main;
+          if (plyCount === 3) return p === 0 ? rgb1Main : (p === 1 ? rgb2Main : rgb3Main);
+        }
+        const r1 = hexToRgb(spec.color1);
+        const r2 = hexToRgb(spec.color2);
+        if (spec.colorMode === 'melange') {
+          const stagger = (laneIdx * 0.37) * segLenMm;
+          const segIdx = Math.floor((zMm + stagger) / segLenMm);
+          const h = hash2D(laneIdx + p * 31, segIdx);
+          return h < (spec.melPct / 100) ? r2 : r1;
+        }
+        return r1;
+      }
+
+      function renderLongitudinal(phys) {
+        const canvas = $('canvas-longitudinal');
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(320, Math.floor(rect.width));
+        const cssH = Math.max(200, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.floor(cssW * dpr);
+        const H = Math.floor(cssH * dpr);
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+        if (yarnOffscreen.width !== W || yarnOffscreen.height !== H) {
+          yarnOffscreen.width = W;
+          yarnOffscreen.height = H;
+        }
+
+        const offCtx = yarnOffscreen.getContext('2d');
+        const img = offCtx.createImageData(W, H);
+        const data = img.data;
+
+        const pxPerMm = state.zoom * dpr;
+        const centerY = H * 0.5;
+        const ply = phys.ply;
+        const plies = phys.plies;
+        const offsets = phys.layout.offsets;
+
+        const plyTwistPerMm = phys.plyTpm / 1000;
+        const plyDirSign = state.plyDir === 'Z' ? 1 : -1;
+
+        const rgb1Main = hexToRgb(state.color1);
+        const rgb2Main = hexToRgb(state.color2);
+        const rgb3Main = thirdMarledColor(rgb1Main, rgb2Main);
+        const N_LANES = 18;
+
+        // Precompute fiber optical & geometric properties per ply
+        const plyMeta = plies.map((ps) => {
+          const w1 = clamp(ps.blendPct, 0, 100) / 100;
+          const f1 = FIBERS[ps.fiber1], f2 = FIBERS[ps.fiber2];
+          const isFil = ps.spin === 'filament';
+          const specPow = isFil ? 36 : (w1 * f1.specPow + (1 - w1) * f2.specPow);
+          const specGain = isFil ? 0.42 : (w1 * f1.specGain + (1 - w1) * f2.specGain);
+          const velvet = isFil ? 0.06 : (w1 * f1.velvet + (1 - w1) * f2.velvet);
+          const rough = isFil ? 0.008 : ((w1 * f1.rough + (1 - w1) * f2.rough) * (ps.spin === 'ring_carded' ? 1.25 : 1.0));
+          const strandTwistPerMm = ps.spin === 'air_jet' ? 0 : (clamp(Number(ps.singleTpm) || 0, 0, 2500) / 1000);
+          const strandDirSign = ps.singleDir === 'Z' ? 1 : -1;
+          const segLenMm = Math.max(0.45, ps.staple * 0.08);
+          const dyeAmp = isFil ? 0.03 : 0.15;
+          return { ps, specPow, specGain, velvet, rough, strandTwistPerMm, strandDirSign, segLenMm, dyeAmp, isFil };
+        });
+
+        const plyCy = new Float32Array(W * ply);
+        const plyCz = new Float32Array(W * ply);
+        const plyR = new Float32Array(W * ply);
+        const plyMod = new Float32Array(W * ply);
+
+        let maxOrbitPx = 0;
+        for (let p = 0; p < ply; p++) {
+          maxOrbitPx = Math.max(maxOrbitPx, Math.hypot(offsets[p].x, offsets[p].y) * pxPerMm);
+        }
+
+        let maxExtentPx = 0;
+        for (let x = 0; x < W; x++) {
+          const zMm = state.panMm + x / pxPerMm;
+          for (let p = 0; p < ply; p++) {
+            const idx = x * ply + p;
+            const pm = plyMeta[p];
+            const m = unevenDiameterFactor(zMm, pm.ps.cvm, pm.ps);
+            plyMod[idx] = m;
+            const rPx = Math.max(1.5, pm.ps.r * pxPerMm * m);
+            plyR[idx] = rPx;
+            const pos = computePlyPosAt(zMm, p, ply, offsets, pxPerMm, m, plyTwistPerMm, plyDirSign);
+            plyCy[idx] = pos.cy;
+            plyCz[idx] = pos.cz;
+            maxExtentPx = Math.max(maxExtentPx, Math.abs(pos.cy) + rPx * 1.15);
+          }
+        }
+
+        const yMin = Math.max(0, Math.floor(centerY - maxExtentPx - 4));
+        const yMax = Math.min(H - 1, Math.ceil(centerY + maxExtentPx + 4));
+
+        // Kajiya-Kay light & half-vector (upper-front-left studio key)
+        const lx = -0.25, ly = -0.58, lz = 0.775;
+        const hx = -0.14, hy = -0.32, hz = 0.937;
+
+        for (let x = 0; x < W; x++) {
+          const zMm = state.panMm + x / pxPerMm;
+          for (let y = yMin; y <= yMax; y++) {
+            const dyGlobal = y - centerY;
+            let bestDepth = -1e9;
+            let bestPly = -1;
+            let bestDy = 0;
+            let bestR = 1;
+
+            for (let p = 0; p < ply; p++) {
+              const idx = x * ply + p;
+              const pm = plyMeta[p];
+              // Subtle organic silhouette roughness for spun fibers
+              const edgeJig = 1 + pm.rough * Math.sin(zMm * 23 + p * 3.1 + (dyGlobal >= 0 ? 1.7 : -1.7));
+              const r = plyR[idx] * edgeJig;
+              const dy = dyGlobal - plyCy[idx];
+              if (Math.abs(dy) <= r) {
+                const nzLocal = Math.sqrt(Math.max(0, r * r - dy * dy));
+                const depth = plyCz[idx] + nzLocal;
+                if (depth > bestDepth) {
+                  bestDepth = depth;
+                  bestPly = p;
+                  bestDy = dy;
+                  bestR = r;
+                }
+              }
+            }
+
+            if (bestPly < 0) continue;
+
+            const pm = plyMeta[bestPly];
+            const ny = bestDy / bestR;
+            const nz = Math.sqrt(Math.max(0, 1 - ny * ny));
+            const alpha = Math.atan2(ny, nz);
+            const helixAngle = alpha - pm.strandDirSign * 2 * Math.PI * pm.strandTwistPerMm * zMm;
+            const wrapped = ((helixAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            const laneFloat = (wrapped / (2 * Math.PI)) * N_LANES;
+            const laneIdx = Math.floor(laneFloat) % N_LANES;
+            const laneFrac = laneFloat - Math.floor(laneFloat);
+
+            const baseRgb = resolvePlyBaseRgb(
+              bestPly, ply, pm.ps, zMm, laneIdx, pm.segLenMm,
+              state.colorMode, rgb1Main, rgb2Main, rgb3Main
+            );
+
+            // Organic micro-fibril bundle texture + per-fiber dye micro-variation
+            const laneSeed = hash2D(laneIdx + bestPly * 19, 13);
+            const bundle = 0.65 * Math.sin(laneFrac * Math.PI) + 0.35 * Math.sin(laneFrac * Math.PI * 3 + laneSeed * 6.28);
+            const axNoise = 0.5 * Math.sin(zMm * 14 + laneIdx * 2.1) + 0.5 * Math.sin(zMm * 31 + laneIdx * 5.7);
+            const dyeVar = 1 + (hash2D(laneIdx + bestPly * 37, Math.floor(zMm / (pm.segLenMm * 0.6))) - 0.5) * pm.dyeAmp;
+
+            const microN = (laneFrac - 0.5) * 0.28 + axNoise * (pm.isFil ? 0.02 : 0.08);
+            const nNy = clamp(ny + microN * nz, -1, 1);
+            const nNz = Math.sqrt(Math.max(0.01, 1 - nNy * nNy));
+
+            // Diffuse wrap-lighting
+            const ndotl = Math.max(0, lx * 0 + ly * nNy + lz * nNz);
+            const wrapDiff = clamp((ly * nNy + lz * nNz + 0.35) / 1.35, 0, 1);
+            const diff = pm.isFil ? ndotl : (0.55 * ndotl + 0.45 * wrapDiff);
+
+            // Kajiya-Kay fiber-tangent anisotropic specular sheen
+            const slopeAng = pm.strandDirSign * Math.atan(2 * Math.PI * pm.ps.r * pm.strandTwistPerMm);
+            const cosS = Math.cos(slopeAng), sinS = Math.sin(slopeAng);
+            const tx = cosS, ty = sinS * nNz, tz = -sinS * nNy;
+            const tDotH = clamp(tx * hx + ty * hy + tz * hz, -1, 1);
+            const sinTH = Math.sqrt(Math.max(0, 1 - tDotH * tDotH));
+            const spec = Math.pow(sinTH, pm.specPow) * pm.specGain * Math.max(0.1, nNz);
+
+            // Grazing velvet / studio rim backlight
+            const rim = Math.pow(1 - nNz, 2.3) * pm.velvet;
+            const groove = 0.87 + 0.13 * bundle;
+
+            // Ply-to-ply crevice AO & contact shadows
+            let creviceAO = 1.0;
+            if (ply > 1) {
+              const hitX = 0; // relative column plane
+              const hitY = dyGlobal;
+              const hitZ = bestDepth;
+              let minGap = 1e9;
+              for (let q = 0; q < ply; q++) {
+                if (q === bestPly) continue;
+                const qIdx = x * ply + q;
+                const dq = Math.hypot(hitY - plyCy[qIdx], hitZ - plyCz[qIdx]) - plyR[qIdx];
+                if (dq < minGap) minGap = dq;
+              }
+              const normGap = clamp(minGap / (bestR * 0.55), -0.3, 1.0);
+              const valleyFactor = clamp((normGap + 0.25) / 1.25, 0, 1);
+              const depthShade = clamp(0.84 + 0.16 * (plyCz[x * ply + bestPly] / (maxOrbitPx + 1)), 0.68, 1.0);
+              creviceAO = (0.54 + 0.46 * valleyFactor) * depthShade;
+            }
+
+            const shade = (0.23 + 0.78 * diff) * groove * creviceAO * dyeVar;
+            const edgeAA = clamp((1 - Math.abs(ny)) * bestR * 0.8, 0, 1);
+
+            const pIdx = (y * W + x) * 4;
+            data[pIdx]     = clamp(Math.round(baseRgb[0] * shade + 255 * spec + (baseRgb[0] * 0.5 + 120) * rim), 0, 255);
+            data[pIdx + 1] = clamp(Math.round(baseRgb[1] * shade + 255 * spec + (baseRgb[1] * 0.5 + 120) * rim), 0, 255);
+            data[pIdx + 2] = clamp(Math.round(baseRgb[2] * shade + 255 * spec + (baseRgb[2] * 0.5 + 120) * rim), 0, 255);
+            data[pIdx + 3] = Math.round(edgeAA * 255);
+          }
+        }
+
+        offCtx.putImageData(img, 0, 0);
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        const cssPxPerMm = state.zoom;
+        const cssCy = cssH * 0.5;
+        const visMm = cssW / cssPxPerMm;
+        const zStartMm = state.panMm;
+        const zEndMm = zStartMm + visMm;
+        const maxOrbitCss = maxOrbitPx / dpr;
+
+        const maxHair = Math.max(...plies.map(p => p.hair));
+        const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(phys.plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
+
+        function drawHairLayer(isBack) {
+          if (maxHair <= 0.02) return;
+          const cellSizeMm = 0.25;
+          const cellStart = Math.floor(zStartMm / cellSizeMm) - 1;
+          const cellEnd = Math.ceil(zEndMm / cellSizeMm) + 1;
+          const cellSpan = Math.max(1, cellEnd - cellStart + 1);
+          const hairsPerCell = clamp(Math.round(maxHair * 3.1), 1, Math.max(2, Math.floor(720 / cellSpan)));
+
+          ctx.lineCap = 'round';
+
+          for (let cellIdx = cellStart; cellIdx <= cellEnd; cellIdx++) {
+            for (let k = 0; k < hairsPerCell; k++) {
+              const p = Math.floor(hash2D(cellIdx * 97 + k, 7) * ply);
+              const ps = plies[p];
+              if (ps.hair <= 0.02) continue;
+              if (ps.hair < maxHair && hash2D(cellIdx * 97 + k, 83) > ps.hair / maxHair) continue;
+
+              const z = (cellIdx + hash2D(cellIdx * 97 + k, 11)) * cellSizeMm;
+              const xCss = (z - state.panMm) * cssPxPerMm;
+              if (xCss < -45 || xCss > cssW + 45) continue;
+
+              const m = unevenDiameterFactor(z, ps.cvm, ps);
+              const rPlyCss = ps.r * cssPxPerMm * m;
+              const posCss = computePlyPosAt(z, p, ply, offsets, cssPxPerMm, m, plyTwistPerMm, plyDirSign);
+
+              // Depth sort by plyCzCss (rear-facing plies -> back layer, front-facing -> front layer)
+              const layerU = hash2D(cellIdx * 131 + k, 19);
+              let hairIsBack;
+              if (ply > 1 && maxOrbitCss > 1) {
+                const czNorm = posCss.cz / maxOrbitCss;
+                if (czNorm < -0.15) hairIsBack = true;
+                else if (czNorm > 0.15) hairIsBack = false;
+                else hairIsBack = layerU < 0.34;
+              } else {
+                hairIsBack = layerU < 0.34;
+              }
+              if (hairIsBack !== isBack) continue;
+
+              const side = hash2D(cellIdx * 97 + k, 23) > 0.5 ? 1 : -1;
+              const yRoot = cssCy + posCss.cy + side * rPlyCss * (0.65 + 0.30 * hash2D(cellIdx * 97 + k, 29));
+
+              const uExp = hash2D(cellIdx * 97 + k, 37);
+              const expLen = -Math.log(1 - uExp * 0.96);
+              const lenPx = clamp(
+                (0.014 + expLen * 0.045 * (ps.hair / 4.5) * (0.6 + 0.4 * ps.staple / 30)) * cssPxPerMm * trapFactor,
+                2.2,
+                46
+              );
+
+              const hairRgb = resolvePlyBaseRgb(
+                p, ply, ps, z, Math.floor(hash2D(cellIdx * 97 + k, 67) * N_LANES),
+                Math.max(0.45, ps.staple * 0.08), state.colorMode, rgb1Main, rgb2Main, rgb3Main
+              );
+              const tipRgb = [
+                clamp(hairRgb[0] + 55, 0, 255),
+                clamp(hairRgb[1] + 55, 0, 255),
+                clamp(hairRgb[2] + 55, 0, 255)
+              ];
+
+              const w1 = clamp(ps.blendPct, 0, 100) / 100;
+              const curlFactor = w1 * FIBERS[ps.fiber1].curl + (1 - w1) * FIBERS[ps.fiber2].curl;
+              ctx.lineWidth = clamp(Math.sqrt(ps.dtex) * state.zoom * 0.0032, 0.35, 1.3);
+
+              const depthDim = isBack ? 0.56 : 1.0;
+              const thetaRadP = Math.atan((Math.PI * ps.d * (ply > 1 ? phys.plyTpm : ps.singleTpm)) / 1000);
+              const flowSign = ply > 1 ? plyDirSign : (ps.singleDir === 'Z' ? 1 : -1);
+              const typeU = hash2D(cellIdx * 97 + k, 43);
+
+              if (typeU < 0.70) {
+                const axSign = (hash2D(cellIdx * 97 + k, 47) > 0.22 ? 1 : -1) * flowSign;
+                const axRun = axSign * lenPx * Math.cos(thetaRadP * 0.72) * (0.45 + 0.55 * hash2D(cellIdx * 97 + k, 59));
+                const curlSign = (hash2D(cellIdx * 97 + k, 53) - 0.5) * 2 * curlFactor;
+                const cp1x = xCss + axRun * 0.42;
+                const cp1y = yRoot + side * lenPx * 0.30;
+                const cp2x = xCss + axRun * 0.85 + curlSign * lenPx * 0.46;
+                const cp2y = yRoot + side * lenPx * (0.78 - 0.16 * Math.abs(curlSign));
+                const endX = xCss + axRun + curlSign * lenPx * 0.55;
+                const endY = yRoot + side * lenPx;
+
+                const grad = ctx.createLinearGradient(xCss, yRoot, endX, endY);
+                grad.addColorStop(0, `rgba(${hairRgb[0]},${hairRgb[1]},${hairRgb[2]},${(0.74 * depthDim).toFixed(2)})`);
+                grad.addColorStop(0.62, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.46 * depthDim).toFixed(2)})`);
+                grad.addColorStop(1, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.08 * depthDim).toFixed(2)})`);
+
+                ctx.strokeStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(xCss, yRoot);
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
+                ctx.stroke();
+              } else {
+                const spanX = (hash2D(cellIdx * 97 + k, 61) > 0.5 ? 1 : -1) * clamp(lenPx * (0.7 + 0.6 * curlFactor), 4, 22);
+                const archH = clamp(lenPx * 0.56, 2.5, 16);
+                const yArchEdge = cssCy + posCss.cy + side * rPlyCss * 0.88;
+                const yPeak = yArchEdge + side * archH;
+                ctx.strokeStyle = `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.58 * depthDim).toFixed(2)})`;
+                ctx.beginPath();
+                ctx.moveTo(xCss, yArchEdge);
+                ctx.bezierCurveTo(xCss + spanX * 0.25, yPeak, xCss + spanX * 0.75, yPeak, xCss + spanX, yArchEdge);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        drawHairLayer(true);
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(yarnOffscreen, 0, 0);
+        ctx.restore();
+
+        // Wrapper / Belt fibers per ply where Rotor (OE) or Air-Jet (MVS)
+        for (let p = 0; p < ply; p++) {
+          const ps = plies[p];
+          if (!SPIN_SYSTEMS[ps.spin].wrapper) continue;
+          const isAirJet = ps.spin === 'air_jet';
+          const bandStepMm = isAirJet ? 0.22 : 0.45;
+          const bStart = Math.floor(zStartMm / bandStepMm) - 1;
+          const bEnd = Math.ceil(zEndMm / bandStepMm) + 1;
+          const sDir = ps.singleDir === 'Z' ? 1 : -1;
+          ctx.lineCap = 'round';
+          for (let bi = bStart; bi <= bEnd; bi++) {
+            const z = (bi + 0.3 + hash2D(bi + p * 71, 41) * 0.4) * bandStepMm;
+            const xCss = (z - state.panMm) * cssPxPerMm;
+            if (xCss < -20 || xCss > cssW + 20) continue;
+            const m = unevenDiameterFactor(z, ps.cvm, ps);
+            const rCss = ps.r * cssPxPerMm * m * 1.03;
+            const posCss = computePlyPosAt(z, p, ply, offsets, cssPxPerMm, m, plyTwistPerMm, plyDirSign);
+            if (ply > 1 && posCss.cz < -0.25 * maxOrbitCss) continue;
+            const pitch = isAirJet ? 6 : 9;
+            const wRgb = resolvePlyBaseRgb(p, ply, ps, z, bi % 18, Math.max(0.45, ps.staple * 0.08), state.colorMode, rgb1Main, rgb2Main, rgb3Main);
+            ctx.strokeStyle = rgbToHex(...wRgb);
+            ctx.globalAlpha = isAirJet ? 0.65 : 0.72;
+            ctx.lineWidth = isAirJet ? 1.15 : 1.5;
+            ctx.beginPath();
+            ctx.moveTo(xCss - pitch * sDir, cssCy + posCss.cy - rCss);
+            ctx.quadraticCurveTo(xCss + 2 * sDir, cssCy + posCss.cy, xCss + pitch * sDir, cssCy + posCss.cy + rCss);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        drawHairLayer(false);
+
+        // Subtle CAD center axis
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, cssCy);
+        ctx.lineTo(cssW, cssCy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Crisp 1.0 mm Scale Bar
+        const barPx = cssPxPerMm;
+        const barX = cssW - 18 - barPx;
+        const barY = cssH - 18;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(barX - 8, barY - 19, barPx + 16, 26);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(barX, barY - 4);
+        ctx.lineTo(barX, barY);
+        ctx.lineTo(barX + barPx, barY);
+        ctx.lineTo(barX + barPx, barY - 4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('1.0 mm', barX + barPx / 2, barY - 6);
+
+        // Top-left technical overlay
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const modeTag = (state.customPly && ply > 1) ? 'MULTI-YARN' : state.colorMode.toUpperCase();
+        const slubTag = (state.slub ? (state.slubOnSlub ? ' · SLUB²' : ' · SLUB') : '');
+        const panTag = Math.abs(state.panMm) > 0.005 ? ` · pan ${state.panMm >= 0 ? '+' : ''}${state.panMm.toFixed(2)}mm` : '';
+        const dirDisplay = ply > 1 ? `${state.plyDir}/${state.singleDir}` : state.singleDir;
+        ctx.fillText(`Ø ${phys.d.toFixed(3)} mm · ${ply}-ply ${dirDisplay} · ${phys.thetaDeg.toFixed(1)}° · ${modeTag}${slubTag}${panTag}`, 12, 18);
+
+        ctx.restore();
+      }
+
+      function renderCrossSection(phys) {
+        const canvas = $('canvas-cross');
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(200, Math.floor(rect.width));
+        const cssH = Math.max(160, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.floor(cssW * dpr);
+        const H = Math.floor(cssH * dpr);
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        const cx = cssW * 0.5;
+        const cy = cssH * 0.5;
+        const maxEnvR = Math.min(cssW, cssH) * 0.37;
+        const scale = maxEnvR / (phys.d * 0.5);
+        const ply = phys.ply;
+        const plies = phys.plies;
+        const offsets = phys.layout.offsets;
+
+        const centers = offsets.map(o => ({
+          x: cx + o.x * scale,
+          y: cy + o.y * scale
+        }));
+
+        // Outer envelope ring
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxEnvR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        const rgb1Main = hexToRgb(state.color1);
+        const rgb2Main = hexToRgb(state.color2);
+        const hex3Main = rgbToHex(...thirdMarledColor(rgb1Main, rgb2Main));
+
+        for (let p = 0; p < ply; p++) {
+          const ps = plies[p];
+          const rPlyPx = ps.r * scale;
+          const c = centers[p];
+
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, rPlyPx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const count = Math.max(1, Math.round(ps.nf));
+          const dotR = clamp(rPlyPx * Math.sqrt(ps.phi / count) * 0.92, 0.9, Math.max(2, rPlyPx * 0.25));
+          const usableR = Math.max(1, rPlyPx - dotR * 1.15);
+          const looseness = (1 - ps.phi) * 0.35;
+
+          for (let i = 0; i < count; i++) {
+            const frac = Math.sqrt((i + 0.5) / count);
+            const jitterR = (hash2D(i + p * 997, 17) - 0.5) * looseness * 0.28;
+            const jitterA = (hash2D(i + p * 997, 53) - 0.5) * looseness * 0.9;
+            const rad = clamp(frac + jitterR, 0, 0.98) * usableR;
+            const ang = i * goldenAngle + jitterA;
+            const dx = c.x + rad * Math.cos(ang);
+            const dy = c.y + rad * Math.sin(ang);
+
+            let dotColor = ps.color1;
+            if (!state.customPly && state.colorMode === 'marled') {
+              if (ply === 2) dotColor = p === 0 ? state.color1 : state.color2;
+              else if (ply === 3) dotColor = p === 0 ? state.color1 : (p === 1 ? state.color2 : hex3Main);
+            } else if (ps.colorMode === 'melange') {
+              dotColor = hash2D(i * 13 + p * 199, 211) < (ps.melPct / 100) ? ps.color2 : ps.color1;
+            }
+
+            ctx.fillStyle = dotColor;
+            ctx.beginPath();
+            ctx.arc(dx, dy, dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
+        ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Nf = ${phys.nf.toFixed(1)}`, 10, 16);
+        ctx.textAlign = 'right';
+        ctx.fillText(`φ = ${phys.phi.toFixed(2)}`, cssW - 10, 16);
+
+        // Cross-section scale bar (0.1 mm / 100 µm)
+        let csBarMm = 0.1;
+        if (csBarMm * scale > cssW * 0.50) csBarMm = 0.05;
+        if (csBarMm * scale > cssW * 0.50) csBarMm = 0.02;
+        const csBarPx = csBarMm * scale;
+        const csBarX = cssW - 10 - csBarPx;
+        const csBarY = cssH - 10;
+        const csLabel = csBarMm === 0.1 ? '0.1 mm' : `${Math.round(csBarMm * 1000)} µm`;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.fillRect(csBarX - 5, csBarY - 17, csBarPx + 10, 21);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(csBarX, csBarY - 3);
+        ctx.lineTo(csBarX, csBarY);
+        ctx.lineTo(csBarX + csBarPx, csBarY);
+        ctx.lineTo(csBarX + csBarPx, csBarY - 3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(csLabel, csBarX + csBarPx / 2, csBarY - 5);
+
+        ctx.restore();
+      }
+
+      function scheduleRender(immediate = false) {
+        const phys = computePhysics(state);
+        if (immediate) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+          renderLongitudinal(phys);
+          renderCrossSection(phys);
+          return;
+        }
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          const p = computePhysics(state);
+          renderLongitudinal(p);
+          renderCrossSection(p);
+        });
+      }
+
+      function renderCustomPliesPanel() {
+        const panel = $('custom-plies-panel');
+        if (state.ply <= 1 || !state.customPly) {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+        panel.innerHTML = '';
+
+        for (let p = 0; p < state.ply; p++) {
+          const sp = state.plySpecs[p];
+          const slotCode = buildYarnCode({
+            ...state, ...sp, ply: 1, plyTpm: 0, plyDir: state.plyDir
+          });
+          const card = document.createElement('div');
+          card.className = 'bg-slate-950/90 border border-slate-800 rounded p-2 space-y-1.5';
+          const badge = `Ply ${p + 1}: ${Number(sp.tex).toFixed(1)} tex ${FIBERS[sp.fiber1].name} ${sp.singleDir} · ${SPIN_SYSTEMS[sp.spin].name}`;
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-slate-600" style="background:${sp.color1}"></span>
+                <span class="text-[11px] font-mono text-sky-300 truncate">${badge}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" class="ply-use-cur px-1.5 py-0.5 text-[10px] rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Use Current</button>
+                <label class="px-1.5 py-0.5 text-[10px] rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                  Upload<input type="file" accept=".yrn,.txt" class="ply-upload hidden" />
+                </label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" class="ply-code-in flex-1 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] font-mono text-slate-300 outline-none" value="${slotCode}" />
+              <button type="button" class="ply-apply px-2 py-0.5 text-[10px] rounded bg-emerald-600/80 hover:bg-emerald-500 text-white">Apply</button>
+            </div>
+          `;
+
+          const inputEl = card.querySelector('.ply-code-in');
+          const applyCode = (raw) => {
+            const res = parseYarnCode(raw);
+            if (!res.error) {
+              state.plySpecs[p] = snapshotSpec({ ...state, ...res.patch }, res.patch.tex);
+              syncUI(false, true);
+            }
+          };
+
+          card.querySelector('.ply-apply').addEventListener('click', () => applyCode(inputEl.value));
+          inputEl.addEventListener('change', () => applyCode(inputEl.value));
+          card.querySelector('.ply-use-cur').addEventListener('click', () => {
+            state.plySpecs[p] = snapshotSpec(state);
+            syncUI(false, true);
+          });
+          card.querySelector('.ply-upload').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => applyCode(String(reader.result || ''));
+            reader.readAsText(file);
+          });
+
+          panel.appendChild(card);
+        }
+      }
+
+      // Library helpers (localStorage)
+      function loadLibrary() {
+        try {
+          const raw = localStorage.getItem(LIB_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveLibrary(list) {
+        try {
+          localStorage.setItem(LIB_KEY, JSON.stringify(list));
+        } catch { /* ignore quota/private mode errors */ }
+      }
+
+      function renderLibrary() {
+        const container = $('library-list');
+        const list = loadLibrary();
+        container.innerHTML = '';
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'text-[11px] text-slate-500 font-mono py-2 text-center border border-dashed border-slate-800 rounded';
+          empty.textContent = 'No saved yarns yet — name a yarn and click ★ Save Yarn.';
+          container.appendChild(empty);
+          return;
+        }
+
+        const showAssign = state.ply > 1 && state.customPly;
+
+        list.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded px-2 py-1.5';
+          const c2 = item.colorMode === 'solid' ? item.color1 : (item.color2 || item.color1);
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-slate-600" style="background:linear-gradient(135deg, ${item.color1} 50%, ${c2} 50%)"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-slate-200 truncate"></div>
+                <div class="text-[10px] font-mono text-slate-400 truncate"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0 lib-actions"></div>
+          `;
+          row.querySelector('.text-slate-200').textContent = item.name;
+          row.querySelector('.text-slate-400').textContent = item.summary;
+
+          const actions = row.querySelector('.lib-actions');
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.textContent = 'Load';
+          loadBtn.className = 'px-1.5 py-0.5 text-[10px] rounded bg-sky-600/80 hover:bg-sky-500 text-white';
+          loadBtn.addEventListener('click', () => {
+            const res = parseYarnCode(item.code);
+            if (!res.error) {
+              Object.assign(state, res.patch);
+              state.customPly = false;
+              state.panMm = 0;
+              syncUI(false, true);
+            }
+          });
+          actions.appendChild(loadBtn);
+
+          if (showAssign) {
+            for (let p = 0; p < state.ply; p++) {
+              const pBtn = document.createElement('button');
+              pBtn.type = 'button';
+              pBtn.textContent = `→ P${p + 1}`;
+              pBtn.className = 'px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-800 hover:bg-emerald-600/80 text-emerald-300 hover:text-white border border-slate-700';
+              pBtn.addEventListener('click', () => {
+                const res = parseYarnCode(item.code);
+                if (!res.error) {
+                  state.plySpecs[p] = snapshotSpec({ ...state, ...res.patch }, res.patch.tex);
+                  syncUI(false, true);
+                }
+              });
+              actions.appendChild(pBtn);
+            }
+          }
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '×';
+          delBtn.title = 'Delete from library';
+          delBtn.className = 'px-1.5 py-0.5 text-[11px] font-mono rounded bg-slate-800 hover:bg-rose-600/80 text-slate-400 hover:text-white';
+          delBtn.addEventListener('click', () => {
+            saveLibrary(loadLibrary().filter(x => x.id !== item.id));
+            renderLibrary();
+          });
+          actions.appendChild(delBtn);
+
+          container.appendChild(row);
+        });
+      }
+
+      function syncUI(fromCode = false, immediate = true) {
+        const phys = computePhysics(state);
+
+        // Sync main inputs
+        $('ctrl-tex').value = state.tex;
+        $('num-tex').value = Number(state.tex).toFixed(2).replace(/\.?0+$/, '');
+        $('ctrl-spin').value = state.spin;
+        $('ctrl-phi').value = state.phi;
+        $('val-phi').textContent = state.phi.toFixed(2);
+        $('ctrl-hair').value = state.hair;
+        $('val-hair').textContent = state.hair.toFixed(1);
+
+        $('ctrl-fiber1').value = state.fiber1;
+        $('ctrl-fiber2').value = state.fiber2;
+        $('ctrl-blend').value = state.blendPct;
+        $('val-blend').textContent = `${Math.round(state.blendPct)}%`;
+        $('ctrl-dtex').value = state.dtex;
+        $('val-dtex').textContent = state.dtex.toFixed(2);
+        $('ctrl-staple').value = state.staple;
+        $('val-staple').textContent = `${Math.round(state.staple)} mm`;
+
+        $('ctrl-single-tpm').value = state.singleTpm;
+        $('num-single-tpm').value = Math.round(state.singleTpm);
+        $('ctrl-ply-tpm').value = state.plyTpm;
+        $('num-ply-tpm').value = Math.round(state.plyTpm);
+
+        $('ctrl-cvm').value = state.cvm;
+        $('val-cvm').textContent = `${state.cvm.toFixed(1)}%`;
+        $('ctrl-slub').checked = state.slub;
+        $('slub-subpanel').classList.toggle('hidden', !state.slub);
+        $('slub-subpanel').classList.toggle('flex', state.slub);
+        $('ctrl-slub-dia').value = state.slubDia;
+        $('val-slub-dia').textContent = `${state.slubDia.toFixed(1)}x`;
+        $('ctrl-slub-len').value = state.slubLen;
+        $('val-slub-len').textContent = `${state.slubLen.toFixed(1)} mm`;
+        $('ctrl-slub-on-slub').checked = state.slubOnSlub;
+
+        $('ctrl-zoom').value = state.zoom;
+        $('val-zoom').textContent = `${state.zoom} px/mm`;
+
+        $('ctrl-colormode').value = state.colorMode;
+        $('ctrl-melpct').value = state.melPct;
+        $('val-melpct').textContent = `${Math.round(state.melPct)}%`;
+        $('melange-row').style.opacity = state.colorMode === 'melange' ? '1' : '0.4';
+        $('ctrl-melpct').disabled = state.colorMode !== 'melange';
+
+        $('ctrl-color1').value = state.color1;
+        $('ctrl-color2').value = state.color2;
+        $('hex-label-1').textContent = state.color1.toUpperCase();
+        $('hex-label-2').textContent = state.color2.toUpperCase();
+
+        // Segmented groups
+        document.querySelectorAll('#single-dir-group button').forEach(btn => {
+          const active = btn.dataset.dir === state.singleDir;
+          btn.className = `px-2.5 py-0.5 text-xs font-mono rounded transition-colors ${active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-slate-200'}`;
+        });
+        document.querySelectorAll('#ply-dir-group button').forEach(btn => {
+          const active = btn.dataset.dir === state.plyDir;
+          btn.className = `px-2.5 py-0.5 text-xs font-mono rounded transition-colors ${active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-slate-200'}`;
+        });
+        document.querySelectorAll('#ply-group button').forEach(btn => {
+          const active = Number(btn.dataset.ply) === state.ply;
+          btn.className = `px-2.5 py-0.5 text-xs font-mono rounded transition-colors ${active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-slate-200'}`;
+        });
+        document.querySelectorAll('#ply-mode-group button').forEach(btn => {
+          const active = (btn.dataset.custom === '1') === state.customPly;
+          btn.className = `px-2 py-0.5 text-[11px] rounded transition-colors ${active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-400 hover:text-slate-200'}`;
+        });
+
+        $('ply-twist-section').classList.toggle('hidden', state.ply <= 1);
+        renderCustomPliesPanel();
+        renderLibrary();
+
+        // KPI Cards
+        $('kpi-diameter').textContent = `${phys.d.toFixed(3)} mm`;
+        $('kpi-packing').textContent = phys.ply > 1
+          ? `φ ${phys.phi.toFixed(2)} · 1-ply ${phys.dSingle.toFixed(3)} mm`
+          : `Packing φ ${phys.phi.toFixed(2)}`;
+
+        if (phys.ply > 1) {
+          $('kpi-theta').textContent = `${phys.thetaP.toFixed(1)}° ${state.plyDir} (ply) · ${phys.thetaS.toFixed(1)}° ${state.singleDir} (1-ply)`;
+          $('kpi-alpha').textContent = `αe ${phys.alphaE.toFixed(2)} · ${Math.round(phys.plyTpm)}/${Math.round(phys.singleTpm)} TPM`;
+        } else {
+          $('kpi-theta').textContent = `${phys.thetaS.toFixed(1)}° (${state.singleDir})`;
+          $('kpi-alpha').textContent = `αe ${phys.alphaE.toFixed(2)} · ${Math.round(phys.singleTpm)} TPM`;
+        }
+
+        $('kpi-nf').textContent = `${phys.nf.toFixed(1)} fibers`;
+        $('kpi-cvlim').textContent = `CV_lim ${phys.cvLim.toFixed(1)}%`;
+
+        $('kpi-ne').textContent = `Ne ${phys.ne.toFixed(2)}`;
+        $('kpi-den').textContent = `${phys.den.toFixed(1)} Den · ${phys.tex.toFixed(1)} Tex`;
+
+        // Sub-metrics & badges
+        $('sub-rhof').textContent = `${phys.rhoF.toFixed(3)} g/cm³`;
+        $('sub-nm').textContent = `${phys.nm.toFixed(1)} Nm`;
+        $('sub-cvm').textContent = `${state.cvm.toFixed(1)}%`;
+        $('view-badge').textContent = (state.customPly && phys.ply > 1)
+          ? `Multi-Yarn · ${phys.ply}-Ply`
+          : `${SPIN_SYSTEMS[state.spin].name} · ${phys.ply}-Ply`;
+        $('cs-meta').textContent = `${Math.round(phys.nf)} dots · Ø ${phys.d.toFixed(3)} mm`;
+
+        const banner = $('spinnability-banner');
+        if (phys.spinnability.ok) {
+          banner.className = 'text-[11px] font-mono px-2.5 py-1 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+          banner.textContent = `SPINNABLE · Nf=${phys.nf.toFixed(1)}`;
+        } else {
+          banner.className = 'text-[11px] font-mono px-2.5 py-1 rounded border bg-amber-500/15 border-amber-500/40 text-amber-300';
+          banner.textContent = `WARNING · ${phys.spinnability.msg}`;
+        }
+
+        if (!fromCode) {
+          $('yarn-code-input').value = buildYarnCode(state);
+          $('code-status').textContent = 'Live Sync';
+          $('code-status').className = 'text-[10px] font-mono text-slate-400';
+        }
+
+        scheduleRender(immediate);
+      }
+
+      function initControls() {
+        Object.entries(SPIN_SYSTEMS).forEach(([k, v]) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = v.name;
+          $('ctrl-spin').appendChild(opt);
+        });
+
+        Object.entries(FIBERS).forEach(([k, v]) => {
+          [ $('ctrl-fiber1'), $('ctrl-fiber2') ].forEach(sel => {
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = `${v.name} (${v.rho.toFixed(2)})`;
+            sel.appendChild(opt);
+          });
+        });
+
+        PRESETS.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = p.label;
+          btn.className = 'px-2.5 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-sky-600/30 hover:border-sky-500/50 border border-slate-700 text-slate-200 transition-colors';
+          btn.addEventListener('click', () => {
+            Object.assign(state, p.patch);
+            state.panMm = 0;
+            syncUI(false, true);
+          });
+          $('preset-buttons').appendChild(btn);
+        });
+
+        const bindRange = (id, key, transform = Number) => {
+          $(id).addEventListener('input', (e) => {
+            state[key] = transform(e.target.value);
+            syncUI(false, false);
+          });
+        };
+
+        bindRange('ctrl-tex', 'tex');
+        $('num-tex').addEventListener('change', (e) => {
+          state.tex = clamp(parseFloat(e.target.value) || 2, 2, 300);
+          syncUI();
+        });
+
+        $('ctrl-spin').addEventListener('change', (e) => {
+          const sys = SPIN_SYSTEMS[e.target.value];
+          state.spin = e.target.value;
+          state.phi = sys.phi;
+          state.hair = sys.hair;
+          if (e.target.value === 'filament') state.singleTpm = sys.defaultTpm;
+          syncUI();
+        });
+
+        bindRange('ctrl-phi', 'phi');
+        bindRange('ctrl-hair', 'hair');
+        $('ctrl-fiber1').addEventListener('change', (e) => { state.fiber1 = e.target.value; syncUI(); });
+        $('ctrl-fiber2').addEventListener('change', (e) => { state.fiber2 = e.target.value; syncUI(); });
+        bindRange('ctrl-blend', 'blendPct');
+        bindRange('ctrl-dtex', 'dtex');
+        bindRange('ctrl-staple', 'staple');
+
+        bindRange('ctrl-single-tpm', 'singleTpm');
+        $('num-single-tpm').addEventListener('change', (e) => {
+          state.singleTpm = clamp(parseFloat(e.target.value) || 0, 0, 2500);
+          syncUI();
+        });
+
+        bindRange('ctrl-ply-tpm', 'plyTpm');
+        $('num-ply-tpm').addEventListener('change', (e) => {
+          state.plyTpm = clamp(parseFloat(e.target.value) || 0, 0, 2000);
+          syncUI();
+        });
+
+        document.querySelectorAll('#single-dir-group button').forEach(btn => {
+          btn.addEventListener('click', () => { state.singleDir = btn.dataset.dir; syncUI(); });
+        });
+        document.querySelectorAll('#ply-dir-group button').forEach(btn => {
+          btn.addEventListener('click', () => { state.plyDir = btn.dataset.dir; syncUI(); });
+        });
+
+        document.querySelectorAll('#ply-group button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const prevPly = state.ply;
+            const nextPly = Number(btn.dataset.ply);
+            state.ply = nextPly;
+            if (prevPly === 1 && nextPly > 1) {
+              state.plyDir = state.singleDir === 'Z' ? 'S' : 'Z';
+              state.plyTpm = clamp(Math.round(state.singleTpm * 0.7), 0, 2000);
+            }
+            syncUI();
+          });
+        });
+
+        document.querySelectorAll('#ply-mode-group button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const wantCustom = btn.dataset.custom === '1';
+            if (wantCustom && !state.customPly) {
+              const singleTex = clamp(state.tex / state.ply, 2, 300);
+              for (let p = 0; p < 3; p++) {
+                if (!state.plySpecs[p]) state.plySpecs[p] = snapshotSpec(state, singleTex);
+              }
+            }
+            state.customPly = wantCustom;
+            syncUI();
+          });
+        });
+
+        bindRange('ctrl-cvm', 'cvm');
+        $('ctrl-slub').addEventListener('change', (e) => { state.slub = e.target.checked; syncUI(); });
+        bindRange('ctrl-slub-dia', 'slubDia');
+        bindRange('ctrl-slub-len', 'slubLen');
+        $('ctrl-slub-on-slub').addEventListener('change', (e) => { state.slubOnSlub = e.target.checked; syncUI(); });
+
+        bindRange('ctrl-zoom', 'zoom');
+        $('ctrl-colormode').addEventListener('change', (e) => { state.colorMode = e.target.value; syncUI(); });
+        bindRange('ctrl-melpct', 'melPct');
+        $('ctrl-color1').addEventListener('input', (e) => { state.color1 = e.target.value; syncUI(false, false); });
+        $('ctrl-color2').addEventListener('input', (e) => { state.color2 = e.target.value; syncUI(false, false); });
+
+        // Drag-to-pan on Longitudinal View & double-click reset
+        const longCanvas = $('canvas-longitudinal');
+        let dragStartX = null;
+        let dragStartPan = 0;
+        longCanvas.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return;
+          dragStartX = e.clientX;
+          dragStartPan = state.panMm;
+          longCanvas.setPointerCapture(e.pointerId);
+        });
+        longCanvas.addEventListener('pointermove', (e) => {
+          if (dragStartX === null) return;
+          const dx = e.clientX - dragStartX;
+          state.panMm = dragStartPan - dx / state.zoom;
+          scheduleRender(false);
+        });
+        const endDrag = (e) => {
+          if (dragStartX === null) return;
+          dragStartX = null;
+          if (longCanvas.hasPointerCapture && longCanvas.hasPointerCapture(e.pointerId)) {
+            longCanvas.releasePointerCapture(e.pointerId);
+          }
+        };
+        longCanvas.addEventListener('pointerup', endDrag);
+        longCanvas.addEventListener('pointercancel', endDrag);
+        longCanvas.addEventListener('dblclick', () => {
+          state.panMm = 0;
+          scheduleRender(true);
+        });
+
+        $('btn-copy-code').addEventListener('click', async () => {
+          const code = $('yarn-code-input').value;
+          try {
+            await navigator.clipboard.writeText(code);
+          } catch {
+            $('yarn-code-input').select();
+            document.execCommand('copy');
+          }
+          $('code-status').textContent = 'Copied!';
+          $('code-status').className = 'text-[10px] font-mono text-sky-400';
+          setTimeout(() => {
+            $('code-status').textContent = 'Live Sync';
+            $('code-status').className = 'text-[10px] font-mono text-slate-400';
+          }, 1500);
+        });
+
+        $('btn-load-code').addEventListener('click', () => {
+          const res = parseYarnCode($('yarn-code-input').value);
+          if (res.error) {
+            $('code-status').textContent = res.error;
+            $('code-status').className = 'text-[10px] font-mono text-rose-400';
+            return;
+          }
+          Object.assign(state, res.patch);
+          state.customPly = false;
+          syncUI(true);
+          $('code-status').textContent = 'Loaded!';
+          $('code-status').className = 'text-[10px] font-mono text-emerald-400';
+        });
+
+        $('btn-download-yrn').addEventListener('click', () => {
+          const code = buildYarnCode(state);
+          const phys = computePhysics(state);
+          const blob = new Blob([code + '\n'], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = `yarn_${state.spin}_${Number(phys.tex).toFixed(1)}tex.yrn`;
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        $('btn-export-png').addEventListener('click', () => {
+          const link = document.createElement('a');
+          link.download = `yarn_${state.spin}_${Number(state.tex).toFixed(1)}tex.png`;
+          link.href = $('canvas-longitudinal').toDataURL('image/png');
+          link.click();
+        });
+
+        // Library events
+        $('btn-save-yarn').addEventListener('click', () => {
+          const nameInput = $('lib-yarn-name');
+          const phys = computePhysics(state);
+          const fallbackName = `${Number(phys.tex).toFixed(1)} tex ${FIBERS[state.fiber1].name}`;
+          const name = (nameInput.value || '').trim() || fallbackName;
+          const entry = {
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name,
+            code: buildYarnCode(state),
+            color1: state.color1,
+            color2: state.color2,
+            colorMode: state.colorMode,
+            summary: `${Number(phys.tex).toFixed(1)} tex · ${FIBERS[state.fiber1].name} · ${state.singleDir} · ${SPIN_SYSTEMS[state.spin].name}`,
+            savedAt: new Date().toISOString()
+          };
+          const list = loadLibrary();
+          list.unshift(entry);
+          saveLibrary(list);
+          nameInput.value = '';
+          renderLibrary();
+        });
+
+        $('btn-export-lib').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(loadLibrary(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = 'yarn_library.json';
+          link.href = url;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+
+        $('btn-import-lib').addEventListener('click', () => $('file-import-lib').click());
+        $('file-import-lib').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '[]'));
+              if (Array.isArray(parsed)) {
+                const valid = parsed.filter(x => x && typeof x.code === 'string' && !parseYarnCode(x.code).error);
+                const existing = loadLibrary();
+                const seen = new Set(existing.map(x => x.id));
+                const merged = [...valid.filter(x => !seen.has(x.id)), ...existing];
+                saveLibrary(merged);
+                renderLibrary();
+              }
+            } catch { /* ignore invalid JSON */ }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        window.addEventListener('resize', () => syncUI(true));
+      }
+
+      window.YarnStudio = {
+        getState: () => ({ ...state, plySpecs: state.plySpecs.map(s => ({ ...s })) }),
+        computePhysics: () => computePhysics(state),
+        buildYarnCode: () => buildYarnCode(state),
+        parseYarnCode,
+        getLibrary: loadLibrary,
+        setPan: (mm) => {
+          state.panMm = Number(mm) || 0;
+          scheduleRender(true);
+        },
+        setPlySpec: (idx, codeOrPatch) => {
+          if (idx < 0 || idx > 2) return;
+          if (typeof codeOrPatch === 'string') {
+            const res = parseYarnCode(codeOrPatch);
+            if (!res.error) state.plySpecs[idx] = snapshotSpec({ ...state, ...res.patch }, res.patch.tex);
+          } else if (codeOrPatch && typeof codeOrPatch === 'object') {
+            state.plySpecs[idx] = { ...state.plySpecs[idx], ...codeOrPatch };
+          }
+          syncUI(false, true);
+        },
+        setPreset: (idx) => {
+          if (PRESETS[idx]) {
+            Object.assign(state, PRESETS[idx].patch);
+            state.panMm = 0;
+            syncUI(false, true);
+          }
+        }
+      };
+
+      initControls();
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
