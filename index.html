@@ -1750,7 +1750,7 @@
                     <option value="pin1_5">Pinstripe 1:5</option>
                     <option value="melange">Melange / Heather</option>
                     <option value="marled">Marled / Ply Twist</option>
-                    <option value="custom_order">Custom Order (e.g. 4A 4B)</option>
+                    <option value="custom_order">Custom Stripe Order (A–Z)</option>
                   </select>
                 </div>
               </div>
@@ -1766,25 +1766,29 @@
 
               <div class="ui-col-2 pt-0.5">
                 <div class="ui-row-between">
-                  <span class="text-xs font-medium ui-text">Warp Color</span>
+                  <span id="warpColor1Label" class="text-xs font-medium ui-text">Warp Color</span>
                   <div class="ui-flex-center">
                     <input id="warpColor" type="color" />
                     <input id="warpColorHex" type="text" maxlength="7" class="ui-input w-20 font-mono uppercase" />
                   </div>
                 </div>
                 <div id="warpSecondaryColorRow" class="hidden ui-row-between">
-                  <span class="text-xs font-medium ui-muted">Secondary / Melange</span>
+                  <span id="warpColor2Label" class="text-xs font-medium ui-muted">Secondary / Melange</span>
                   <div class="ui-flex-center">
                     <input id="warpColor2" type="color" />
                     <input id="warpColor2Hex" type="text" maxlength="7" class="ui-input w-20 font-mono uppercase" />
                   </div>
                 </div>
-                <div id="warpCustomOrderRow" class="hidden ui-row-between gap-2">
-                  <label for="warpCustomOrder" class="text-xs font-medium ui-muted shrink-0">Order (A/B)</label>
-                  <div class="ui-flex-center min-w-0">
-                    <input id="warpCustomOrder" type="text" value="2A 2B" placeholder="e.g. 4A 4B" class="ui-input w-28 font-mono" />
-                    <span id="warpOrderRepeatBadge" class="ui-badge shrink-0">4</span>
+                <div id="warpExtraColorsList" class="hidden ui-col-2"></div>
+                <div id="warpCustomOrderRow" class="hidden ui-col-15">
+                  <div class="ui-row-between gap-2">
+                    <label for="warpCustomOrder" class="text-xs font-medium ui-muted shrink-0"><span class="term-help" tabindex="0" data-help="Enter thread counts + color letters A–Z (up to 26 colors, 1–1000 per block, 2048 max repeat). Groups like 4(2A 1B) 12C or (2A 1B)x4 are also supported.">Order (A–Z)</span></label>
+                    <div class="ui-flex-center">
+                      <span id="warpOrderRepeatBadge" class="ui-badge shrink-0">4 ends · 2 col</span>
+                      <button id="warpAddStripeColorBtn" type="button" class="ui-btn shrink-0">+ Color C</button>
+                    </div>
                   </div>
+                  <input id="warpCustomOrder" type="text" maxlength="2000" value="2A 2B" placeholder="e.g. 12A 4B 2C 4B or 4(2A 1B) 8C" class="ui-input w-full font-mono" />
                 </div>
                 <div id="warpMelangeRow" class="hidden ui-col-1">
                   <div class="ui-row-between text-xs">
@@ -1795,6 +1799,10 @@
                     <input id="warpMelangeRange" type="range" min="0" max="100" step="1" class="flex-1 min-w-0" />
                     <input id="warpMelangeNum" type="number" min="0" max="100" step="1" aria-label="Warp Melange Blend Percent" class="ui-input slider-num-input" />
                   </div>
+                </div>
+                <div id="warpSwatchTargetRow" class="hidden ui-row-between text-xs">
+                  <span class="ui-muted shrink-0">Swatch target</span>
+                  <div id="warpSwatchTargets" class="ui-flex-wrap justify-end"></div>
                 </div>
                 <div id="warpSwatches" class="ui-flex-wrap"></div>
               </div>
@@ -1865,7 +1873,7 @@
                     <option value="pin1_5">Pinstripe 1:5</option>
                     <option value="melange">Melange / Heather</option>
                     <option value="marled">Marled / Ply Twist</option>
-                    <option value="custom_order">Custom Order (e.g. 4A 4B)</option>
+                    <option value="custom_order">Custom Stripe Order (A–Z)</option>
                   </select>
                 </div>
               </div>
@@ -1881,25 +1889,29 @@
 
               <div class="ui-col-2 pt-0.5">
                 <div class="ui-row-between">
-                  <span class="text-xs font-medium ui-text">Weft Color</span>
+                  <span id="weftColor1Label" class="text-xs font-medium ui-text">Weft Color</span>
                   <div class="ui-flex-center">
                     <input id="weftColor" type="color" />
                     <input id="weftColorHex" type="text" maxlength="7" class="ui-input w-20 font-mono uppercase" />
                   </div>
                 </div>
                 <div id="weftSecondaryColorRow" class="hidden ui-row-between">
-                  <span class="text-xs font-medium ui-muted">Secondary / Melange</span>
+                  <span id="weftColor2Label" class="text-xs font-medium ui-muted">Secondary / Melange</span>
                   <div class="ui-flex-center">
                     <input id="weftColor2" type="color" />
                     <input id="weftColor2Hex" type="text" maxlength="7" class="ui-input w-20 font-mono uppercase" />
                   </div>
                 </div>
-                <div id="weftCustomOrderRow" class="hidden ui-row-between gap-2">
-                  <label for="weftCustomOrder" class="text-xs font-medium ui-muted shrink-0">Order (A/B)</label>
-                  <div class="ui-flex-center min-w-0">
-                    <input id="weftCustomOrder" type="text" value="2A 2B" placeholder="e.g. 4A 4B" class="ui-input w-28 font-mono" />
-                    <span id="weftOrderRepeatBadge" class="ui-badge shrink-0">4</span>
+                <div id="weftExtraColorsList" class="hidden ui-col-2"></div>
+                <div id="weftCustomOrderRow" class="hidden ui-col-15">
+                  <div class="ui-row-between gap-2">
+                    <label for="weftCustomOrder" class="text-xs font-medium ui-muted shrink-0"><span class="term-help" tabindex="0" data-help="Enter thread counts + color letters A–Z (up to 26 colors, 1–1000 per block, 2048 max repeat). Groups like 4(2A 1B) 12C or (2A 1B)x4 are also supported.">Order (A–Z)</span></label>
+                    <div class="ui-flex-center">
+                      <span id="weftOrderRepeatBadge" class="ui-badge shrink-0">4 picks · 2 col</span>
+                      <button id="weftAddStripeColorBtn" type="button" class="ui-btn shrink-0">+ Color C</button>
+                    </div>
                   </div>
+                  <input id="weftCustomOrder" type="text" maxlength="2000" value="2A 2B" placeholder="e.g. 12A 4B 2C 4B or 4(2A 1B) 8C" class="ui-input w-full font-mono" />
                 </div>
                 <div id="weftMelangeRow" class="hidden ui-col-1">
                   <div class="ui-row-between text-xs">
@@ -1910,6 +1922,10 @@
                     <input id="weftMelangeRange" type="range" min="0" max="100" step="1" class="flex-1 min-w-0" />
                     <input id="weftMelangeNum" type="number" min="0" max="100" step="1" aria-label="Weft Melange Blend Percent" class="ui-input slider-num-input" />
                   </div>
+                </div>
+                <div id="weftSwatchTargetRow" class="hidden ui-row-between text-xs">
+                  <span class="ui-muted shrink-0">Swatch target</span>
+                  <div id="weftSwatchTargets" class="ui-flex-wrap justify-end"></div>
                 </div>
                 <div id="weftSwatches" class="ui-flex-wrap"></div>
               </div>
@@ -2235,6 +2251,7 @@
                   <option value="melange">Heather / Melange</option>
                   <option value="marled">Marled / Ply Twist</option>
                   <option value="fairisle">Fair Isle Motif</option>
+                  <option value="custom_order">Custom Feeder Stripe (A–Z)</option>
                 </select>
               </div>
             </div>
@@ -2250,18 +2267,29 @@
 
             <div class="ui-col-2">
               <div class="ui-row-between">
-                <span class="text-xs font-medium ui-text">Primary Knit Color</span>
+                <span id="knitColor1Label" class="text-xs font-medium ui-text">Primary Knit Color</span>
                 <div class="ui-flex-center">
                   <input id="knitColor" type="color" />
                   <input id="knitColorHex" type="text" maxlength="7" class="ui-input w-20 font-mono uppercase" />
                 </div>
               </div>
               <div id="knitSecondaryColorRow" class="ui-row-between">
-                <span class="text-xs font-medium ui-muted">Secondary / Inlay Color</span>
+                <span id="knitColor2Label" class="text-xs font-medium ui-muted">Secondary / Inlay Color</span>
                 <div class="ui-flex-center">
                   <input id="knitColor2" type="color" />
                   <input id="knitColor2Hex" type="text" maxlength="7" class="ui-input w-20 font-mono uppercase" />
                 </div>
+              </div>
+              <div id="knitExtraColorsList" class="hidden ui-col-2"></div>
+              <div id="knitCustomOrderRow" class="hidden ui-col-15">
+                <div class="ui-row-between gap-2">
+                  <label for="knitCustomOrder" class="text-xs font-medium ui-muted shrink-0"><span class="term-help" tabindex="0" data-help="Enter course counts + color letters A–Z (up to 26 colors, 1–1000 per block, 2048 max repeat). Groups like 4(2A 1B) 12C or (2A 1B)x4 are also supported.">Order (A–Z)</span></label>
+                  <div class="ui-flex-center">
+                    <span id="knitOrderRepeatBadge" class="ui-badge shrink-0">4 courses · 2 col</span>
+                    <button id="knitAddStripeColorBtn" type="button" class="ui-btn shrink-0">+ Color C</button>
+                  </div>
+                </div>
+                <input id="knitCustomOrder" type="text" maxlength="2000" value="2A 2B" placeholder="e.g. 12A 4B 2C 4B or 4(2A 1B) 8C" class="ui-input w-full font-mono" />
               </div>
               <div id="knitMelangeRow" class="hidden ui-col-1">
                 <div class="ui-row-between text-xs">
@@ -2272,6 +2300,10 @@
                   <input id="knitMelangeRange" type="range" min="0" max="100" step="1" class="flex-1 min-w-0" />
                   <input id="knitMelangeNum" type="number" min="0" max="100" step="1" aria-label="Knit Melange Blend Percent" class="ui-input slider-num-input" />
                 </div>
+              </div>
+              <div id="knitSwatchTargetRow" class="hidden ui-row-between text-xs">
+                <span class="ui-muted shrink-0">Swatch target</span>
+                <div id="knitSwatchTargets" class="ui-flex-wrap justify-end"></div>
               </div>
               <div id="knitSwatches" class="ui-flex-wrap"></div>
             </div>
@@ -3615,6 +3647,21 @@
     { name: 'Warm Rust', hex: '#A44A2B' }
   ];
 
+  const MAX_STRIPE_COLORS = 26;
+  const MAX_STRIPE_TOKEN_COUNT = 1000;
+  const MAX_STRIPE_GROUP_MULT = 256;
+  const MAX_STRIPE_REPEAT = 2048;
+  const DEFAULT_STRIPE_PALETTE = [
+    '#1E3A5F', '#EAE4D3', '#9E2A2B', '#D4A373', '#4F5D3B', '#5D8AA8',
+    '#A44A2B', '#2B2E34', '#F4F5F7', '#6D597A', '#2A9D8F', '#E9C46A',
+    '#182238', '#C4B193', '#B56576', '#355070', '#84A59D', '#7F5539',
+    '#E76F51', '#606C38', '#DDA15E', '#5F0F40', '#3D5A80', '#98C1D9',
+    '#BC6C25', '#6C757D'
+  ];
+  function stripeLetter(idx) {
+    return String.fromCharCode(65 + clamp(idx | 0, 0, MAX_STRIPE_COLORS - 1));
+  }
+
   // Matrix convention: matrix[r][c] where r = 0 is bottom pick, r = Ry-1 is top pick.
   // 1 = Warp over Weft, 0 = Weft over Warp.
   const WEAVES = {
@@ -4022,6 +4069,9 @@
     autoHealdCount: true,
     warpColor: '#1E3A5F',
     warpColor2: '#2D527C',
+    warpExtraColors: {},
+    warpColorSlots: 2,
+    warpActiveColorIdx: 0,
     warpPattern: 'solid',
     warpCustomOrder: '2A 2B',
     warpMelangePct: 25,
@@ -4033,6 +4083,9 @@
     weftPpc: 18,
     weftColor: '#EAE4D3',
     weftColor2: '#D8CEB8',
+    weftExtraColors: {},
+    weftColorSlots: 2,
+    weftActiveColorIdx: 0,
     weftPattern: 'solid',
     weftCustomOrder: '2A 2B',
     weftMelangePct: 25,
@@ -4065,7 +4118,11 @@
     knitFiber: 'cotton_combed',
     knitColor: '#4A779D',
     knitColor2: '#CBD5E1',
+    knitExtraColors: {},
+    knitColorSlots: 2,
+    knitActiveColorIdx: 0,
     knitPattern: 'solid',
+    knitCustomOrder: '2A 2B',
     knitMelangePct: 25,
     knitPly: 1,
     knitFlatten: 0.92,
@@ -5089,32 +5146,253 @@
     return { minShafts, shaftOfCol, pegMatrix, isStraightDraw: minShafts === Rx };
   }
 
-  function parseCustomColorOrder(str) {
-    const tokens = String(str || '').trim().split(/[\s,;/]+/).filter(Boolean);
-    const seq = [];
-    for (let t = 0; t < tokens.length && seq.length < 256; t++) {
-      if (!/^(?:\d*[ABab])+$/.test(tokens[t])) continue;
-      const re = /(\d*)([ABab])/g;
-      let m;
-      while ((m = re.exec(tokens[t])) && seq.length < 256) {
-        let count = 1;
-        if (m[1]) {
-          const rawCount = parseInt(m[1], 10);
-          if (!Number.isFinite(rawCount) || rawCount <= 0) continue;
-          count = clamp(rawCount, 1, 64);
-        }
-        const val = m[2].toUpperCase() === 'B' ? 1 : 0;
-        for (let i = 0; i < count && seq.length < 256; i++) seq.push(val);
-      }
-    }
-    return seq.length > 0 ? seq : [0, 0, 1, 1];
+  function getSlotStripeHex(slot, idx) {
+    const i = clamp(idx | 0, 0, MAX_STRIPE_COLORS - 1);
+    const p1 = slot === 'knit' ? 'knitColor' : (slot === 'warp' ? 'warpColor' : 'weftColor');
+    const p2 = slot === 'knit' ? 'knitColor2' : (slot === 'warp' ? 'warpColor2' : 'weftColor2');
+    const ex = slot === 'knit' ? 'knitExtraColors' : (slot === 'warp' ? 'warpExtraColors' : 'weftExtraColors');
+    if (i === 0) return state[p1] || DEFAULT_STRIPE_PALETTE[0];
+    if (i === 1) return state[p2] || DEFAULT_STRIPE_PALETTE[1];
+    const map = state[ex];
+    return (map && map[stripeLetter(i)]) || DEFAULT_STRIPE_PALETTE[i] || '#94A3B8';
   }
 
-  function getThreadColor(idx, baseRgb, secRgb, pattern, customOrderStr) {
+  function setSlotStripeHex(slot, idx, rawHex) {
+    const i = clamp(idx | 0, 0, MAX_STRIPE_COLORS - 1);
+    const hex = normalizeHex(rawHex, getSlotStripeHex(slot, i));
+    const p1 = slot === 'knit' ? 'knitColor' : (slot === 'warp' ? 'warpColor' : 'weftColor');
+    const p2 = slot === 'knit' ? 'knitColor2' : (slot === 'warp' ? 'warpColor2' : 'weftColor2');
+    const ex = slot === 'knit' ? 'knitExtraColors' : (slot === 'warp' ? 'warpExtraColors' : 'weftExtraColors');
+    if (i === 0) {
+      state[p1] = hex;
+      if (typeof syncSlotSimFromState === 'function') syncSlotSimFromState(slot, 'color1');
+    } else if (i === 1) {
+      state[p2] = hex;
+      if (typeof syncSlotSimFromState === 'function') syncSlotSimFromState(slot, 'color2');
+    } else {
+      const letter = stripeLetter(i);
+      state[ex] = { ...(state[ex] || {}), [letter]: hex };
+    }
+    return hex;
+  }
+
+  function buildSlotPaletteRgbs(slot) {
+    const rgbs = new Array(MAX_STRIPE_COLORS);
+    for (let i = 0; i < MAX_STRIPE_COLORS; i++) {
+      rgbs[i] = hexToRgb(getSlotStripeHex(slot, i));
+    }
+    return rgbs;
+  }
+
+  const CUSTOM_ORDER_CACHE_MAX = 64;
+  const customOrderCache = new Map();
+
+  function parseCustomOrderInfo(str) {
+    const rawKey = String(str || '');
+    const cached = customOrderCache.get(rawKey);
+    if (cached) {
+      customOrderCache.delete(rawKey);
+      customOrderCache.set(rawKey, cached);
+      return cached;
+    }
+
+    const s = rawKey.trim();
+    const len = s.length;
+    let pos = 0;
+    let truncated = false;
+    const out = [];
+
+    function skipDelims() {
+      while (pos < len) {
+        const ch = s[pos];
+        if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === ',' || ch === ';' || ch === '/' || ch === '+' || ch === '-' || ch === ':') {
+          pos++;
+        } else {
+          break;
+        }
+      }
+    }
+
+    function readDigits() {
+      const start = pos;
+      while (pos < len && s[pos] >= '0' && s[pos] <= '9') pos++;
+      return start < pos ? s.slice(start, pos) : '';
+    }
+
+    function appendSeq(arr, mult) {
+      if (!arr.length || mult <= 0) return;
+      const m = clamp(mult, 1, MAX_STRIPE_GROUP_MULT);
+      for (let r = 0; r < m; r++) {
+        for (let i = 0; i < arr.length; i++) {
+          if (out.length >= MAX_STRIPE_REPEAT) {
+            truncated = true;
+            return;
+          }
+          out.push(arr[i]);
+        }
+      }
+    }
+
+    function parseGroup(depth, target) {
+      while (pos < len) {
+        skipDelims();
+        if (pos >= len) break;
+        const ch = s[pos];
+        if (ch === ')') {
+          if (depth > 0) {
+            pos++;
+            break;
+          }
+          pos++;
+          continue;
+        }
+        const loopStartPos = pos;
+        const numStr = readDigits();
+        let hasNum = numStr.length > 0;
+        let numVal = hasNum ? parseInt(numStr, 10) : 1;
+        if (hasNum && (!Number.isFinite(numVal) || numVal < 0)) numVal = 0;
+
+        // Optional * or × between prefix multiplier and '('
+        let afterMultPos = pos;
+        while (afterMultPos < len && (s[afterMultPos] === ' ' || s[afterMultPos] === '\t')) afterMultPos++;
+        const hasMulOp = afterMultPos < len && (s[afterMultPos] === '*' || s[afterMultPos] === '×');
+        if (hasMulOp && hasNum) {
+          let afterOpPos = afterMultPos + 1;
+          while (afterOpPos < len && (s[afterOpPos] === ' ' || s[afterOpPos] === '\t')) afterOpPos++;
+          if (afterOpPos < len && s[afterOpPos] === '(') {
+            pos = afterOpPos;
+          }
+        }
+
+        if (pos < len && s[pos] === '(') {
+          pos++; // consume '('
+          const sub = depth < 4 ? [] : null;
+          parseGroup(depth + 1, sub || target);
+          let mult = hasNum ? numVal : 1;
+          // Check suffix multiplier: (2A 1B)x4, (2A 1B)*4, (2A 1B)×4, (2A 1B)4
+          let pSuf = pos;
+          while (pSuf < len && (s[pSuf] === ' ' || s[pSuf] === '\t')) pSuf++;
+          let sufMultStr = '';
+          let sufEnd = pSuf;
+          if (pSuf < len && (s[pSuf] === 'x' || s[pSuf] === 'X' || s[pSuf] === '*' || s[pSuf] === '×')) {
+            let pDig = pSuf + 1;
+            while (pDig < len && (s[pDig] === ' ' || s[pDig] === '\t')) pDig++;
+            const dStart = pDig;
+            while (pDig < len && s[pDig] >= '0' && s[pDig] <= '9') pDig++;
+            if (pDig > dStart) {
+              sufMultStr = s.slice(dStart, pDig);
+              sufEnd = pDig;
+            }
+          } else if (pSuf < len && s[pSuf] >= '0' && s[pSuf] <= '9') {
+            const dStart = pSuf;
+            let pDig = pSuf;
+            while (pDig < len && s[pDig] >= '0' && s[pDig] <= '9') pDig++;
+            // Only treat trailing digits as group suffix multiplier if NOT followed by A-Z (which starts next token)
+            if (!(pDig < len && ((s[pDig] >= 'A' && s[pDig] <= 'Z') || (s[pDig] >= 'a' && s[pDig] <= 'z') || s[pDig] === '('))) {
+              sufMultStr = s.slice(dStart, pDig);
+              sufEnd = pDig;
+            }
+          }
+          if (sufMultStr) {
+            const sVal = parseInt(sufMultStr, 10);
+            pos = sufEnd;
+            mult = (!hasNum) ? (Number.isFinite(sVal) ? sVal : 0) : (mult * (Number.isFinite(sVal) ? sVal : 0));
+          }
+          if (sub && sub.length > 0 && mult > 0) {
+            const m = clamp(mult, 1, MAX_STRIPE_GROUP_MULT);
+            if (depth === 0) {
+              appendSeq(sub, m);
+            } else {
+              for (let r = 0; r < m; r++) {
+                for (let i = 0; i < sub.length; i++) {
+                  if (target.length >= MAX_STRIPE_REPEAT) {
+                    truncated = true;
+                    break;
+                  }
+                  target.push(sub[i]);
+                }
+                if (truncated) break;
+              }
+            }
+          }
+          continue;
+        }
+
+        if (pos < len) {
+          const code = s.charCodeAt(pos);
+          const isUpper = code >= 65 && code <= 90;
+          const isLower = code >= 97 && code <= 122;
+          if (isUpper || isLower) {
+            const colorIdx = isUpper ? (code - 65) : (code - 97);
+            pos++;
+            if (hasNum && numVal <= 0) continue;
+            const count = clamp(hasNum ? numVal : 1, 1, MAX_STRIPE_TOKEN_COUNT);
+            for (let i = 0; i < count; i++) {
+              if (target.length >= MAX_STRIPE_REPEAT) {
+                truncated = true;
+                break;
+              }
+              target.push(colorIdx);
+            }
+            continue;
+          }
+        }
+
+        // Strict monotonic progress fallback for unrecognized characters
+        if (pos === loopStartPos) pos++;
+      }
+    }
+
+    parseGroup(0, out);
+
+    let result;
+    if (out.length === 0) {
+      result = {
+        seq: new Uint8Array([0, 0, 1, 1]),
+        maxColorIdx: 1,
+        usedMask: 3,
+        uniqueCount: 2,
+        truncated: false,
+        valid: false
+      };
+    } else {
+      const seq = Uint8Array.from(out);
+      let usedMask = 0;
+      let maxColorIdx = 0;
+      let uniqueCount = 0;
+      for (let i = 0; i < seq.length; i++) {
+        const c = seq[i];
+        const bit = 1 << c;
+        if ((usedMask & bit) === 0) {
+          usedMask |= bit;
+          uniqueCount++;
+        }
+        if (c > maxColorIdx) maxColorIdx = c;
+      }
+      result = { seq, maxColorIdx, usedMask, uniqueCount, truncated, valid: true };
+    }
+
+    customOrderCache.set(rawKey, result);
+    if (customOrderCache.size > CUSTOM_ORDER_CACHE_MAX) {
+      const oldest = customOrderCache.keys().next().value;
+      customOrderCache.delete(oldest);
+    }
+    return result;
+  }
+
+  function parseCustomColorOrder(str) {
+    return parseCustomOrderInfo(str).seq;
+  }
+
+  function getThreadColor(idx, baseRgb, secRgb, pattern, customOrderStr, paletteRgbs) {
     if (pattern === 'solid' || pattern === 'melange') return baseRgb;
     if (pattern === 'custom_order') {
       const seq = parseCustomColorOrder(customOrderStr);
-      return seq[wrapMod(idx, seq.length)] ? secRgb : baseRgb;
+      const code = seq[wrapMod(idx, seq.length)];
+      if (code === 0) return baseRgb;
+      if (code === 1) return secRgb;
+      if (paletteRgbs && paletteRgbs[code]) return paletteRgbs[code];
+      return hexToRgb(DEFAULT_STRIPE_PALETTE[code] || '#94A3B8');
     }
     if (pattern === 'stripe2') return ((idx & 2) === 0) ? baseRgb : secRgb;
     if (pattern === 'stripe4') return ((idx & 4) === 0) ? baseRgb : secRgb;
@@ -5661,6 +5939,8 @@
     const weftRgb1 = hexToRgb(state.weftColor);
     const weftRgb2 = hexToRgb(state.weftColor2);
     const weftRgb3 = thirdMarledColor(weftRgb1, weftRgb2);
+    const warpPaletteRgbs = state.warpPattern === 'custom_order' ? buildSlotPaletteRgbs('warp') : null;
+    const weftPaletteRgbs = state.weftPattern === 'custom_order' ? buildSlotPaletteRgbs('weft') : null;
     const bgRgb = resolveBackdropRgb();
 
     const aspect1 = h1 / w1;
@@ -5932,7 +6212,7 @@
       if (isWarp && state.side === 'back') {
         colorIdx = tileWrap ? (tileWrap.tilesX - 1 - hit.tIdx) : (-1 - hit.tIdx);
       }
-      const baseSrc = getThreadColor(colorIdx, rgb1, rgb2, pattern, customOrder);
+      const baseSrc = getThreadColor(colorIdx, rgb1, rgb2, pattern, customOrder, isWarp ? warpPaletteRgbs : weftPaletteRgbs);
       const melAlong = (!isWarp && state.side === 'back')
         ? (tileWrap ? tileWrap.tileMmW - alongMm : -alongMm)
         : alongMm;
@@ -6090,7 +6370,10 @@
 
     const pitch = isAlongWeft ? phys.p1 : phys.p2;
     const repeatLen = isAlongWeft ? phys.Rx : phys.Ry;
-    const count = repeatLen <= 5 ? Math.max(4, repeatLen * 2) : Math.min(12, repeatLen);
+    const crossPatPeriod = isAlongWeft
+      ? getPatternPeriod(state.warpPattern, state.warpCustomOrder)
+      : getPatternPeriod(state.weftPattern, state.weftCustomOrder);
+    const count = getRepeatSampleCount(repeatLen, crossPatPeriod);
     const spanMm = count * pitch;
     const pxPerMm = sharedPxPerMm;
 
@@ -6101,6 +6384,8 @@
     const warpRgb2 = hexToRgb(state.warpColor2);
     const weftRgb1 = hexToRgb(state.weftColor);
     const weftRgb2 = hexToRgb(state.weftColor2);
+    const warpPaletteRgbs = state.warpPattern === 'custom_order' ? buildSlotPaletteRgbs('warp') : null;
+    const weftPaletteRgbs = state.weftPattern === 'custom_order' ? buildSlotPaletteRgbs('weft') : null;
     const warpProps = phys.warpProps || resolveSlotYarnProps('warp');
     const weftProps = phys.weftProps || resolveSlotYarnProps('weft');
     const crossProps = isAlongWeft ? warpProps : weftProps;
@@ -6109,8 +6394,8 @@
     const crossRgb1 = isAlongWeft ? warpRgb1 : weftRgb1;
     const crossRgb2 = isAlongWeft ? warpRgb2 : weftRgb2;
     const longRgb = isAlongWeft
-      ? getThreadColor(0, weftRgb1, weftRgb2, state.weftPattern, state.weftCustomOrder)
-      : getThreadColor(state.side === 'back' ? -1 : 0, warpRgb1, warpRgb2, state.warpPattern, state.warpCustomOrder);
+      ? getThreadColor(0, weftRgb1, weftRgb2, state.weftPattern, state.weftCustomOrder, weftPaletteRgbs)
+      : getThreadColor(state.side === 'back' ? -1 : 0, warpRgb1, warpRgb2, state.warpPattern, state.warpCustomOrder, warpPaletteRgbs);
     const longColor = `rgb(${Math.round(longRgb[0])},${Math.round(longRgb[1])},${Math.round(longRgb[2])})`;
 
     const longH = (isAlongWeft ? phys.h2 : phys.h1) * pxPerMm;
@@ -6133,12 +6418,12 @@
         const warpUp = getMatrixCell(idx, 0, phys.Rx, phys.Ry) === 1;
         zCenterMm = warpUp ? phys.A1 : -phys.A1;
         cIdx = state.side === 'back' ? (-1 - idx) : idx;
-        cRgb = getThreadColor(cIdx, warpRgb1, warpRgb2, state.warpPattern, state.warpCustomOrder);
+        cRgb = getThreadColor(cIdx, warpRgb1, warpRgb2, state.warpPattern, state.warpCustomOrder, warpPaletteRgbs);
       } else {
         const warpUp = getMatrixCell(0, -idx, phys.Rx, phys.Ry) === 1;
         zCenterMm = warpUp ? -phys.A2 : phys.A2;
         cIdx = idx;
-        cRgb = getThreadColor(cIdx, weftRgb1, weftRgb2, state.weftPattern, state.weftCustomOrder);
+        cRgb = getThreadColor(cIdx, weftRgb1, weftRgb2, state.weftPattern, state.weftCustomOrder, weftPaletteRgbs);
       }
       const cy = midY - zCenterMm * pxPerMm;
       const rx = Math.max(1.5, crossW * 0.5);
@@ -6584,10 +6869,13 @@
     return { xStarts, colWidths: weights.map(w => w * phys.pitchW), zShift, repeatWidthMm: sumW * phys.pitchW };
   }
 
-  function getKnitColor(c, r, isInlay, mainRgb1, mainRgb2, phys) {
+  function getKnitColor(c, r, isInlay, mainRgb1, mainRgb2, phys, knitPaletteRgbs) {
     if (isInlay) return mainRgb2;
     const pat = state.knitPattern;
     if (pat === 'solid') return mainRgb1;
+    if (pat === 'custom_order') {
+      return getThreadColor(r, mainRgb1, mainRgb2, 'custom_order', state.knitCustomOrder, knitPaletteRgbs || buildSlotPaletteRgbs('knit'));
+    }
     if (pat === 'stripe2') return ((wrapMod(r, 4) < 2)) ? mainRgb1 : mainRgb2;
     if (pat === 'stripe4') return ((wrapMod(r, 8) < 4)) ? mainRgb1 : mainRgb2;
     if (pat === 'fairisle') {
@@ -6642,6 +6930,7 @@
     const mainRgb1 = hexToRgb(state.knitColor);
     const mainRgb2 = hexToRgb(state.knitColor2);
     const mainRgb3 = thirdMarledColor(mainRgb1, mainRgb2);
+    const knitPaletteRgbs = state.knitPattern === 'custom_order' ? buildSlotPaletteRgbs('knit') : null;
     const bgRgb = resolveBackdropRgb();
     const hairLegacy = kF.hair * 1.3;
     const slubLegacy = kF.slub * 1.25;
@@ -6956,7 +7245,7 @@
       const fibN = smoothNoise1D(nyPly * 7.0 + hit.sCourseMm * 1.2 + wrapC * 5.3 + wrapR * 2.9, 1301) - 0.5;
       const fibShade = 1 + fibN * (props.isFil ? 0.08 : (0.10 + 0.35 * stapleLegacy));
 
-      const baseSrc = getKnitColor(patWrapC, wrapR, hit.isInlay, mainRgb1, mainRgb2, phys);
+      const baseSrc = getKnitColor(patWrapC, wrapR, hit.isInlay, mainRgb1, mainRgb2, phys, knitPaletteRgbs);
       const mxQ = tileWrap ? Math.floor(wrapMod(xMm / tileWrap.tileMmW, 1) * Math.max(1, Math.round(tileWrap.tileMmW * 20))) : Math.round(xMm * 20);
       const myQ = tileWrap ? Math.floor(wrapMod(yMm / tileWrap.tileMmH, 1) * Math.max(1, Math.round(tileWrap.tileMmH * 20))) : Math.round(yMm * 20);
       const melShade = (hit.isInlay && state.side === 'back') ? (0.94 + 0.08 * hash2D(mxQ, myQ)) : 1.0;
@@ -7241,6 +7530,7 @@
     const knitProps = phys.knitProps || resolveSlotYarnProps('knit');
     const mainRgb1 = hexToRgb(state.knitColor);
     const mainRgb2 = hexToRgb(state.knitColor2);
+    const knitPaletteRgbs = state.knitPattern === 'custom_order' ? buildSlotPaletteRgbs('knit') : null;
     for (let c = 0; c < walesCount; c++) {
       const cyc = Math.floor(c / phys.Rx);
       const mc = c % phys.Rx;
@@ -7248,7 +7538,7 @@
       const wColPx = colLayout.colWidths[mc] * pxPerMm;
       const ch = resolveGroundStitch(getActiveKnitCell(c, sampleR, phys), phys);
       const legOffsets = [0.30, 0.70];
-      const legRgb = getKnitColor(c, sampleR, false, mainRgb1, mainRgb2, phys);
+      const legRgb = getKnitColor(c, sampleR, false, mainRgb1, mainRgb2, phys, knitPaletteRgbs);
 
       if (ch === 'M') {
         // Held wale leg ellipses (slightly recessed opacity) + crisp horizontal Miss/Float segment
@@ -7334,10 +7624,13 @@
     ctx.strokeStyle = axisColor; ctx.lineWidth = 1 * dpr; ctx.setLineDash([4 * dpr, 4 * dpr]);
     ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(W, midY); ctx.stroke(); ctx.setLineDash([]);
 
-    const coursesCount = phys.Ry <= 4 ? Math.max(4, phys.Ry * 2) : Math.min(7, phys.Ry);
+    const baseCourses = phys.Ry <= 4 ? Math.max(4, phys.Ry * 2) : Math.min(7, phys.Ry);
+    const knitPatY = getKnitPatternPeriod().y;
+    const coursesCount = knitPatY > 1 ? Math.max(baseCourses, Math.min(10, knitPatY)) : baseCourses;
     const spanMm = coursesCount * phys.pitchC;
     const startX = (W - spanMm * pxPerMm) * 0.5;
     const mainRgb1 = hexToRgb(state.knitColor), mainRgb2 = hexToRgb(state.knitColor2);
+    const knitPaletteRgbs = state.knitPattern === 'custom_order' ? buildSlotPaletteRgbs('knit') : null;
     const rLegPx = Math.max(1.8, phys.wYarn * 0.5 * pxPerMm);
     const rZPx = Math.max(1.8, phys.hYarn * 0.5 * pxPerMm);
     const zScalePx = Math.max(rZPx * 1.4, phys.clothThickness * 0.36 * pxPerMm);
@@ -7377,7 +7670,7 @@
     const knitProps = phys.knitProps || resolveSlotYarnProps('knit');
     // Overlapping interlocking side-profile Omega loops across consecutive courses
     for (let r = 0; r < coursesCount; r++) {
-      const rgb = getKnitColor(sampleC, r, false, mainRgb1, mainRgb2, phys);
+      const rgb = getKnitColor(sampleC, r, false, mainRgb1, mainRgb2, phys, knitPaletteRgbs);
       const col = `rgb(${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])})`;
       const ch = resolveGroundStitch(getActiveKnitCell(sampleC, r, phys), phys);
       const x0 = startX + r * phys.pitchC * pxPerMm;
@@ -7466,9 +7759,9 @@
         pxPerMmX: src.width / safeMmW,
         pxPerMmY: src.height / safeMmH
       });
-      if ((src.width <= 32 && src.height <= 32) || src.width <= 16 || src.height <= 16) break;
-      const nextW = Math.max(8, Math.round(src.width * 0.5));
-      const nextH = Math.max(8, Math.round(src.height * 0.5));
+      if (src.width <= 32 && src.height <= 32) break;
+      const nextW = src.width > 16 ? Math.max(8, Math.round(src.width * 0.5)) : src.width;
+      const nextH = src.height > 16 ? Math.max(8, Math.round(src.height * 0.5)) : src.height;
       if (nextW === src.width && nextH === src.height) break;
       const next = document.createElement('canvas');
       next.width = nextW;
@@ -7482,25 +7775,41 @@
     return mips;
   }
 
+  function resolveSafeTilePeriod(rawPer, patPer, structPer) {
+    if (rawPer > 0 && rawPer <= MAX_STRIPE_REPEAT) return rawPer;
+    if (patPer > 1 && patPer <= MAX_STRIPE_REPEAT) {
+      const lStruct = lcm(structPer, patPer);
+      if (lStruct > 0 && lStruct <= MAX_STRIPE_REPEAT) return lStruct;
+      return Math.max(1, Math.floor(MAX_STRIPE_REPEAT / patPer)) * patPer;
+    }
+    return clamp(rawPer > 0 ? rawPer : structPer, 1, MAX_STRIPE_REPEAT);
+  }
+
   function buildMipmappedTile(phys, isFast = false) {
     const rawEpd = (phys.warpEpcEff || state.warpEpc) / Math.max(0.5, phys.reedDpcEff || state.reedDpc);
     const epd = clamp((Number.isFinite(rawEpd) && rawEpd > 0) ? rawEpd : 1, 0.25, 32);
-    const reedRepeatEnds = clamp(Math.max(1, Math.round(epd * 4)), 1, 64);
+    let reedScale = 4;
+    for (let k = 1; k <= 4; k++) {
+      if (Math.abs(epd * k - Math.round(epd * k)) < 0.05) { reedScale = k; break; }
+    }
+    const reedRepeatEnds = epd <= 1.02 ? 1 : clamp(Math.max(1, Math.round(epd * reedScale)), 1, 64);
     const rxInt = Math.max(1, Math.round(Number(phys.Rx) || 1));
     const ryInt = Math.max(1, Math.round(Number(phys.Ry) || 1));
     const patX = Math.max(1, Math.round(Number(getPatternPeriod(state.warpPattern, state.warpCustomOrder)) || 1));
     const patY = Math.max(1, Math.round(Number(getPatternPeriod(state.weftPattern, state.weftCustomOrder)) || 1));
     const rawPerX = lcm(lcm(rxInt, patX), reedRepeatEnds);
     const rawPerY = lcm(ryInt, patY);
-    const perX = clamp(rawPerX > 0 ? rawPerX : rxInt, 1, 96);
-    const perY = clamp(rawPerY > 0 ? rawPerY : ryInt, 1, 96);
-    let multX = Math.max(1, Math.ceil(16 / perX));
-    let multY = Math.max(1, Math.ceil(16 / perY));
+    const perX = resolveSafeTilePeriod(rawPerX, patX, rxInt);
+    const perY = resolveSafeTilePeriod(rawPerY, patY, ryInt);
+    const maxMultX = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perX));
+    const maxMultY = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perY));
+    let multX = Math.min(maxMultX, Math.max(1, Math.ceil(16 / perX)));
+    let multY = Math.min(maxMultY, Math.max(1, Math.ceil(16 / perY)));
     if (state.weftPattern === 'melange') {
-      multX = Math.max(multX, Math.min(Math.ceil(48 / perX), Math.ceil(12 / Math.max(0.15, perX * phys.p1))));
+      multX = Math.min(maxMultX, Math.max(multX, Math.min(Math.ceil(48 / perX), Math.ceil(12 / Math.max(0.15, perX * phys.p1)))));
     }
     if (state.warpPattern === 'melange') {
-      multY = Math.max(multY, Math.min(Math.ceil(48 / perY), Math.ceil(12 / Math.max(0.15, perY * phys.p2))));
+      multY = Math.min(maxMultY, Math.max(multY, Math.min(Math.ceil(48 / perY), Math.ceil(12 / Math.max(0.15, perY * phys.p2)))));
     }
     const tilesX = perX * multX;
     const tilesY = perY * multY;
@@ -7508,15 +7817,18 @@
     const tileMmW = Math.max(1e-3, tilesX * phys.p1);
     const tileMmH = Math.max(1e-3, tilesY * phys.p2);
 
-    const desiredPxPerMm = 16 / Math.max(1e-3, Math.min(phys.p1, phys.p2));
-    const maxPx = isFast ? 180 : 340;
-    const minPx = isFast ? 84 : 128;
-    const capPx = isFast ? 190 : 360;
-    const maxScale = maxPx / Math.max(tileMmW, tileMmH);
-    const minScale = minPx / Math.min(tileMmW, tileMmH);
-    const tileScale = Math.min(capPx / Math.max(tileMmW, tileMmH), Math.max(minScale, Math.min(maxScale, desiredPxPerMm)));
-    const targetPxW = Math.max(4, Math.round(tileMmW * tileScale));
-    const targetPxH = Math.max(4, Math.round(tileMmH * tileScale));
+    const desiredPxPerMm = (isFast ? 10 : 16) / Math.max(1e-3, Math.min(phys.p1, phys.p2));
+    const maxDimPx = isFast ? 1152 : 2560;
+    const maxAreaPx = isFast ? 52000 : 230400;
+    const minShortPx = isFast ? 48 : 80;
+    const hardCapScale = Math.min(
+      maxDimPx / Math.max(tileMmW, tileMmH),
+      Math.sqrt(maxAreaPx / Math.max(1e-6, tileMmW * tileMmH))
+    );
+    const minScale = minShortPx / Math.min(tileMmW, tileMmH);
+    const tileScale = Math.min(hardCapScale, Math.max(minScale, desiredPxPerMm));
+    const targetPxW = clamp(Math.round(tileMmW * tileScale), 4, maxDimPx);
+    const targetPxH = clamp(Math.round(tileMmH * tileScale), 4, maxDimPx);
 
     const tileCanvas = document.createElement('canvas');
     tileCanvas.width = targetPxW;
@@ -7541,6 +7853,7 @@
   }
 
   function getKnitPatternPeriod() {
+    if (state.knitPattern === 'custom_order') return { x: 1, y: getPatternPeriod('custom_order', state.knitCustomOrder) };
     if (state.knitPattern === 'stripe2') return { x: 1, y: 4 };
     if (state.knitPattern === 'stripe4') return { x: 1, y: 8 };
     if (state.knitPattern === 'fairisle') return { x: 8, y: 8 };
@@ -7556,17 +7869,19 @@
     const pyInt = Math.max(1, Math.round(Number(pPer.y) || 1));
     const rawPerX = lcm(rxInt, pxInt);
     const rawPerY = lcm(ryInt, pyInt);
-    const perX = clamp(rawPerX > 0 ? rawPerX : rxInt, 1, 96);
-    const perY = clamp(rawPerY > 0 ? rawPerY : ryInt, 1, 96);
+    const perX = resolveSafeTilePeriod(rawPerX, pxInt, rxInt);
+    const perY = resolveSafeTilePeriod(rawPerY, pyInt, ryInt);
     const colLayout = buildKnitColumnLayout(phys);
-    const multX = Math.max(1, Math.ceil(8 / perX));
-    let multY = Math.max(1, Math.ceil(8 / perY));
+    const maxMultX = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perX));
+    const maxMultYCap = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perY));
+    const multX = Math.min(maxMultX, Math.max(1, Math.ceil(8 / perX)));
+    let multY = Math.min(maxMultYCap, Math.max(1, Math.ceil(8 / perY)));
     if (state.knitPattern === 'melange') {
-      multY = Math.max(multY, Math.min(Math.ceil(28 / perY), Math.ceil(12 / Math.max(0.15, perY * phys.pitchC))));
+      multY = Math.min(maxMultYCap, Math.max(multY, Math.min(Math.ceil(28 / perY), Math.ceil(12 / Math.max(0.15, perY * phys.pitchC)))));
     }
-    if (Math.abs(phys.spiralityDeg || 0) >= 1.5) {
+    if (Math.abs(phys.spiralityDeg || 0) >= 1.5 && perY <= 96) {
       const absTan = Math.abs(Math.tan(((phys.spiralityDeg || 0) * Math.PI) / 180));
-      const maxMultY = Math.max(multY, Math.min(48, Math.floor(96 / perY)));
+      const maxMultY = Math.max(multY, Math.min(48, Math.floor(Math.min(MAX_STRIPE_REPEAT, 96) / perY)));
       let bestMultY = multY;
       let bestErr = 1e9;
       for (let m = multY; m <= maxMultY; m++) {
@@ -7582,19 +7897,23 @@
       multY = bestMultY;
     }
     const tilesX = perX * multX;
-    const tilesY = Math.min(96, perY * multY);
+    const tilesY = Math.min(MAX_STRIPE_REPEAT, perY * multY);
 
     const tileMmW = Math.max(1e-3, (tilesX / rxInt) * colLayout.repeatWidthMm);
     const tileMmH = Math.max(1e-3, tilesY * phys.pitchC);
 
-    const desiredPxPerMm = (isFast ? 16 : 28) / Math.max(1e-3, Math.min(phys.pitchW, phys.pitchC));
-    const maxPx = isFast ? 180 : 320;
-    const minPx = isFast ? 72 : 128;
-    const maxScale = maxPx / Math.max(tileMmW, tileMmH);
-    const minScale = minPx / Math.min(tileMmW, tileMmH);
-    const tileScale = Math.min(maxPx / Math.max(tileMmW, tileMmH), Math.max(minScale, Math.min(maxScale, desiredPxPerMm)));
-    const targetPxW = Math.max(4, Math.round(tileMmW * tileScale));
-    const targetPxH = Math.max(4, Math.round(tileMmH * tileScale));
+    const desiredPxPerMm = (isFast ? 14 : 24) / Math.max(1e-3, Math.min(phys.pitchW, phys.pitchC));
+    const maxDimPx = isFast ? 1152 : 2560;
+    const maxAreaPx = isFast ? 52000 : 230400;
+    const minShortPx = isFast ? 48 : 80;
+    const hardCapScale = Math.min(
+      maxDimPx / Math.max(tileMmW, tileMmH),
+      Math.sqrt(maxAreaPx / Math.max(1e-6, tileMmW * tileMmH))
+    );
+    const minScale = minShortPx / Math.min(tileMmW, tileMmH);
+    const tileScale = Math.min(hardCapScale, Math.max(minScale, desiredPxPerMm));
+    const targetPxW = clamp(Math.round(tileMmW * tileScale), 4, maxDimPx);
+    const targetPxH = clamp(Math.round(tileMmH * tileScale), 4, maxDimPx);
 
     const tileCanvas = document.createElement('canvas');
     tileCanvas.width = targetPxW;
@@ -7630,7 +7949,7 @@
           state.lightSource,
           state.knitStructure, state.knitBedMode, state.knitGating, state.knitMatrix,
           phys.tex, phys.inlayTex, phys.elastanePct,
-          state.knitFiber, state.knitPattern, state.knitColor, state.knitColor2, state.knitMelangePct, state.knitPly,
+          state.knitFiber, state.knitPattern, state.knitCustomOrder, state.knitColor, state.knitColor2, state.knitExtraColors, state.knitMelangePct, state.knitPly,
           phys.wpc, phys.cpc, phys.stitchLenMm, phys.spiralityDeg || 0,
           state.knitFlatten, state.knitTpm, state.knitTwistDir, state.knitYarnSim
         ])
@@ -7639,9 +7958,9 @@
           state.lightSource,
           state.matrix, state.warpTex, state.warpEpc, state.reedDpc, state.healdDpc, state.endsPerDent,
           state.warpFiber, state.warpPattern, state.warpCustomOrder, state.warpMelangePct, state.warpPly,
-          state.warpColor, state.warpColor2, state.weftTex, state.weftPpc, state.weftFiber,
+          state.warpColor, state.warpColor2, state.warpExtraColors, state.weftTex, state.weftPpc, state.weftFiber,
           state.weftPattern, state.weftCustomOrder, state.weftMelangePct, state.weftPly,
-          state.weftColor, state.weftColor2, state.warpFlatten, state.weftFlatten,
+          state.weftColor, state.weftColor2, state.weftExtraColors, state.warpFlatten, state.weftFlatten,
           state.warpTpm, state.weftTpm, state.warpTwistDir, state.weftTwistDir,
           state.autoCrimp, state.crimpBalance,
           state.fabricStateMode, state.warpShrinkPct, state.weftShrinkPct,
@@ -8385,8 +8704,9 @@
   // =========================================================================
   // 6. Cross-Section Dispatch
   // =========================================================================
-  function getRepeatSampleCount(repeatLen) {
-    return repeatLen <= 5 ? Math.max(4, repeatLen * 2) : Math.min(12, repeatLen);
+  function getRepeatSampleCount(repeatLen, patPeriod = 1) {
+    const base = repeatLen <= 5 ? Math.max(4, repeatLen * 2) : Math.min(12, repeatLen);
+    return patPeriod > 1 ? Math.max(base, Math.min(12, patPeriod)) : base;
   }
 
   function renderCrossSections(phys) {
@@ -8402,7 +8722,9 @@
     if (state.construction === 'knit') {
       const colLayout = buildKnitColumnLayout(phys);
       const walesCount = phys.Rx <= 4 ? Math.max(4, phys.Rx * 2) : Math.min(8, phys.Rx);
-      const coursesCount = phys.Ry <= 4 ? Math.max(4, phys.Ry * 2) : Math.min(7, phys.Ry);
+      const baseCourses = phys.Ry <= 4 ? Math.max(4, phys.Ry * 2) : Math.min(7, phys.Ry);
+      const knitPatY = getKnitPatternPeriod().y;
+      const coursesCount = knitPatY > 1 ? Math.max(baseCourses, Math.min(10, knitPatY)) : baseCourses;
       const courseSpan = (walesCount / phys.Rx) * colLayout.repeatWidthMm;
       const maxSpan = Math.max(courseSpan, coursesCount * phys.pitchC);
       const sharedPx = Math.min(
@@ -8412,8 +8734,8 @@
       renderKnitCourseCut('crossWeftCanvas', phys, sharedPx);
       renderKnitWaleCut('crossWarpCanvas', phys, sharedPx);
     } else {
-      const spanWeft = getRepeatSampleCount(phys.Rx) * phys.p1;
-      const spanWarp = getRepeatSampleCount(phys.Ry) * phys.p2;
+      const spanWeft = getRepeatSampleCount(phys.Rx, getPatternPeriod(state.warpPattern, state.warpCustomOrder)) * phys.p1;
+      const spanWarp = getRepeatSampleCount(phys.Ry, getPatternPeriod(state.weftPattern, state.weftCustomOrder)) * phys.p2;
       const maxSpan = Math.max(spanWeft, spanWarp);
       const sharedPxPerMm = Math.min(
         (minW - 28 * dpr) / Math.max(0.2, maxSpan),
@@ -8508,9 +8830,24 @@
         el.appendChild(b);
       });
     }
-    buildSwatches('warpSwatches', hex => { state.warpColor = hex; syncSlotSimFromState('warp', 'color1'); state.activePreset = null; syncUI(); scheduleRender(null, true); });
-    buildSwatches('weftSwatches', hex => { state.weftColor = hex; syncSlotSimFromState('weft', 'color1'); state.activePreset = null; syncUI(); scheduleRender(null, true); });
-    buildSwatches('knitSwatches', hex => { state.knitColor = hex; syncSlotSimFromState('knit', 'color1'); state.activePreset = null; syncUI(); scheduleRender(null, true); });
+    function pickSwatchColor(slot, hex) {
+      const patProp = slot === 'knit' ? 'knitPattern' : (slot === 'warp' ? 'warpPattern' : 'weftPattern');
+      const activeProp = slot === 'knit' ? 'knitActiveColorIdx' : (slot === 'warp' ? 'warpActiveColorIdx' : 'weftActiveColorIdx');
+      const slotsProp = slot === 'knit' ? 'knitColorSlots' : (slot === 'warp' ? 'warpColorSlots' : 'weftColorSlots');
+      const hasKnitInlay = slot === 'knit' && state.knitMatrix.some(row => row.includes('I'));
+      const pat = state[patProp];
+      const maxIdx = pat === 'custom_order'
+        ? Math.max(1, clamp(state[slotsProp] || 2, 2, MAX_STRIPE_COLORS) - 1)
+        : ((pat !== 'solid' || hasKnitInlay) ? 1 : 0);
+      const targetIdx = clamp(state[activeProp] || 0, 0, maxIdx);
+      setSlotStripeHex(slot, targetIdx, hex);
+      state.activePreset = null;
+      syncUI();
+      scheduleRender(null, true);
+    }
+    buildSwatches('warpSwatches', hex => pickSwatchColor('warp', hex));
+    buildSwatches('weftSwatches', hex => pickSwatchColor('weft', hex));
+    buildSwatches('knitSwatches', hex => pickSwatchColor('knit', hex));
   }
 
   function renderDraftGrid() {
@@ -8649,7 +8986,11 @@
       state.knitAutoStitchLen = p.knitAutoStitchLen !== undefined ? p.knitAutoStitchLen : true;
       state.knitColor = p.knitColor;
       state.knitColor2 = p.knitColor2;
+      state.knitExtraColors = {};
+      state.knitColorSlots = 2;
+      state.knitActiveColorIdx = 0;
       state.knitPattern = p.knitPattern;
+      state.knitCustomOrder = p.knitCustomOrder !== undefined ? p.knitCustomOrder : '2A 2B';
       state.knitMelangePct = p.knitMelangePct !== undefined ? p.knitMelangePct : 25;
       state.knitFlatten = p.knitFlatten;
       state.knitTpm = stdTpmForYarn(p.knitTex, p.knitFiber, p.knitTwistMult);
@@ -8664,6 +9005,9 @@
       state.warpEpc = p.warpEpc;
       state.warpColor = p.warpColor;
       state.warpColor2 = p.warpColor2;
+      state.warpExtraColors = {};
+      state.warpColorSlots = 2;
+      state.warpActiveColorIdx = 0;
       state.warpPattern = p.warpPattern;
       state.warpCustomOrder = p.warpCustomOrder !== undefined ? p.warpCustomOrder : '2A 2B';
       state.warpMelangePct = p.warpMelangePct !== undefined ? p.warpMelangePct : 25;
@@ -8674,6 +9018,9 @@
       state.weftPpc = p.weftPpc;
       state.weftColor = p.weftColor;
       state.weftColor2 = p.weftColor2;
+      state.weftExtraColors = {};
+      state.weftColorSlots = 2;
+      state.weftActiveColorIdx = 0;
       state.weftPattern = p.weftPattern;
       state.weftCustomOrder = p.weftCustomOrder !== undefined ? p.weftCustomOrder : '2A 2B';
       state.weftMelangePct = p.weftMelangePct !== undefined ? p.weftMelangePct : 25;
@@ -8710,6 +9057,186 @@
   function styleToggleGroup(activeBtn, inactiveBtn) {
     activeBtn.className = 'ui-seg-active transition-colors';
     inactiveBtn.className = 'ui-seg-idle transition-colors';
+  }
+
+  function syncStripeColorControls(slot, unitWord, defaultLabel1, defaultLabel2, showSecondary, skipInputId) {
+    const isKnit = slot === 'knit';
+    const isWarp = slot === 'warp';
+    const patProp = isKnit ? 'knitPattern' : (isWarp ? 'warpPattern' : 'weftPattern');
+    const orderProp = isKnit ? 'knitCustomOrder' : (isWarp ? 'warpCustomOrder' : 'weftCustomOrder');
+    const slotsProp = isKnit ? 'knitColorSlots' : (isWarp ? 'warpColorSlots' : 'weftColorSlots');
+    const activeProp = isKnit ? 'knitActiveColorIdx' : (isWarp ? 'warpActiveColorIdx' : 'weftActiveColorIdx');
+    const extraProp = isKnit ? 'knitExtraColors' : (isWarp ? 'warpExtraColors' : 'weftExtraColors');
+    const pat = state[patProp];
+    const isCustom = pat === 'custom_order';
+
+    const lbl1 = document.getElementById(`${slot}Color1Label`);
+    const lbl2 = document.getElementById(`${slot}Color2Label`);
+    if (lbl1) lbl1.textContent = isCustom ? 'Color A' : defaultLabel1;
+    if (lbl2) lbl2.textContent = isCustom ? 'Color B' : defaultLabel2;
+
+    const customRow = document.getElementById(`${slot}CustomOrderRow`);
+    if (customRow) customRow.classList.toggle('hidden', !isCustom);
+    const orderInput = document.getElementById(`${slot}CustomOrder`);
+    if (orderInput && skipInputId !== `${slot}CustomOrder` && document.activeElement !== orderInput) {
+      orderInput.value = state[orderProp];
+    }
+
+    const extraList = document.getElementById(`${slot}ExtraColorsList`);
+    const info = parseCustomOrderInfo(state[orderProp]);
+    let visibleCount = 2;
+
+    if (isCustom) {
+      visibleCount = clamp(Math.max(2, state[slotsProp] || 2, info.maxColorIdx + 1), 2, MAX_STRIPE_COLORS);
+      state[slotsProp] = visibleCount;
+      const badge = document.getElementById(`${slot}OrderRepeatBadge`);
+      if (badge) {
+        badge.textContent = `${info.seq.length}${info.truncated ? '+' : ''} ${unitWord} · ${info.uniqueCount} col`;
+      }
+      const addBtn = document.getElementById(`${slot}AddStripeColorBtn`);
+      if (addBtn) {
+        if (visibleCount < MAX_STRIPE_COLORS) {
+          addBtn.disabled = false;
+          addBtn.textContent = `+ Color ${stripeLetter(visibleCount)}`;
+        } else {
+          addBtn.disabled = true;
+          addBtn.textContent = 'Max A–Z';
+        }
+      }
+      if (extraList) {
+        const extraCount = visibleCount - 2;
+        extraList.classList.toggle('hidden', extraCount <= 0);
+        // Reconcile DOM rows without losing focus on active hex input
+        while (extraList.children.length > extraCount) {
+          extraList.removeChild(extraList.lastElementChild);
+        }
+        while (extraList.children.length < extraCount) {
+          const idx = 2 + extraList.children.length;
+          const letter = stripeLetter(idx);
+          const row = document.createElement('div');
+          row.className = 'ui-row-between';
+          row.dataset.stripeIdx = String(idx);
+
+          const labelWrap = document.createElement('div');
+          labelWrap.className = 'ui-flex-center gap-1';
+          const lbl = document.createElement('span');
+          lbl.className = 'text-xs font-medium ui-muted';
+          lbl.textContent = `Color ${letter}`;
+          const unusedNote = document.createElement('span');
+          unusedNote.className = 'text-xs ui-muted opacity-60 hidden';
+          unusedNote.textContent = 'unused';
+          labelWrap.appendChild(lbl);
+          labelWrap.appendChild(unusedNote);
+
+          const ctrlWrap = document.createElement('div');
+          ctrlWrap.className = 'ui-flex-center';
+          const picker = document.createElement('input');
+          picker.type = 'color';
+          picker.id = `${slot}StripeColor${letter}`;
+          picker.setAttribute('aria-label', `${slot} Color ${letter}`);
+          const hexInput = document.createElement('input');
+          hexInput.type = 'text';
+          hexInput.maxLength = 7;
+          hexInput.id = `${slot}StripeColor${letter}Hex`;
+          hexInput.className = 'ui-input w-20 font-mono uppercase';
+          hexInput.setAttribute('aria-label', `${slot} Color ${letter} Hex`);
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'ui-btn px-1.5 py-0.5 text-xs';
+          removeBtn.textContent = '×';
+          removeBtn.title = `Remove unused Color ${letter}`;
+          removeBtn.setAttribute('aria-label', `Remove Color ${letter}`);
+
+          picker.addEventListener('focus', () => { state[activeProp] = idx; });
+          hexInput.addEventListener('focus', () => { state[activeProp] = idx; });
+          picker.addEventListener('input', () => {
+            state[activeProp] = idx;
+            const hex = setSlotStripeHex(slot, idx, picker.value);
+            hexInput.value = hex;
+            state.activePreset = null;
+            syncUI(hexInput.id);
+            scheduleRender(hexInput.id, true);
+          });
+          hexInput.addEventListener('change', () => {
+            state[activeProp] = idx;
+            const hex = setSlotStripeHex(slot, idx, hexInput.value);
+            hexInput.value = hex;
+            picker.value = hex;
+            state.activePreset = null;
+            syncUI();
+            scheduleRender(null, true);
+          });
+          removeBtn.addEventListener('click', () => {
+            const curInfo = parseCustomOrderInfo(state[orderProp]);
+            if (idx < Math.max(2, curInfo.maxColorIdx + 1)) return;
+            const nextExtra = { ...(state[extraProp] || {}) };
+            for (let k = idx; k < MAX_STRIPE_COLORS; k++) delete nextExtra[stripeLetter(k)];
+            state[extraProp] = nextExtra;
+            state[slotsProp] = Math.max(2, idx);
+            if ((state[activeProp] || 0) >= state[slotsProp]) state[activeProp] = Math.max(0, state[slotsProp] - 1);
+            state.activePreset = null;
+            syncUI();
+            scheduleRender(null, true);
+          });
+
+          ctrlWrap.appendChild(picker);
+          ctrlWrap.appendChild(hexInput);
+          ctrlWrap.appendChild(removeBtn);
+          row.appendChild(labelWrap);
+          row.appendChild(ctrlWrap);
+          extraList.appendChild(row);
+        }
+        const minLockedCount = Math.max(2, info.maxColorIdx + 1);
+        for (let i = 0; i < extraList.children.length; i++) {
+          const idx = 2 + i;
+          const row = extraList.children[i];
+          const hex = getSlotStripeHex(slot, idx);
+          const picker = row.querySelector('input[type="color"]');
+          const hexInput = row.querySelector('input[type="text"]');
+          const unusedNote = row.children[0].children[1];
+          const removeBtn = row.querySelector('button');
+          if (picker && document.activeElement !== picker) picker.value = hex;
+          if (hexInput && skipInputId !== hexInput.id && document.activeElement !== hexInput) hexInput.value = hex;
+          const isUsed = (info.usedMask & (1 << idx)) !== 0;
+          if (unusedNote) unusedNote.classList.toggle('hidden', isUsed);
+          if (removeBtn) {
+            const canRemove = idx >= minLockedCount;
+            removeBtn.disabled = !canRemove;
+            removeBtn.classList.toggle('opacity-60', !canRemove);
+          }
+        }
+      }
+    } else if (extraList) {
+      extraList.classList.add('hidden');
+    }
+
+    const swatchTargetRow = document.getElementById(`${slot}SwatchTargetRow`);
+    const swatchTargets = document.getElementById(`${slot}SwatchTargets`);
+    const targetCount = isCustom ? visibleCount : (showSecondary ? 2 : 0);
+    if (swatchTargetRow && swatchTargets) {
+      swatchTargetRow.classList.toggle('hidden', targetCount === 0);
+      if (targetCount > 0) {
+        const clampedActive = clamp(state[activeProp] || 0, 0, targetCount - 1);
+        state[activeProp] = clampedActive;
+        const sig = `${targetCount}|${clampedActive}`;
+        if (swatchTargets.dataset.sig !== sig) {
+          swatchTargets.dataset.sig = sig;
+          swatchTargets.innerHTML = '';
+          for (let i = 0; i < targetCount; i++) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = stripeLetter(i);
+            b.title = `Apply quick swatches to Color ${stripeLetter(i)}`;
+            b.className = (i === clampedActive ? 'ui-seg-active' : 'ui-seg-idle') + ' px-1.5 py-0.5 text-xs font-mono';
+            b.addEventListener('click', () => {
+              state[activeProp] = i;
+              syncUI();
+            });
+            swatchTargets.appendChild(b);
+          }
+        }
+      }
+    }
   }
 
   function syncUI(skipInputId = null) {
@@ -8818,9 +9345,7 @@
     document.getElementById('warpColor2').value = state.warpColor2;
     { const _h = document.getElementById('warpColor2Hex'); if (_h && skipInputId !== 'warpColor2Hex' && document.activeElement !== _h) _h.value = state.warpColor2; }
     toggleHiddenFlex(document.getElementById('warpSecondaryColorRow'), state.warpPattern !== 'solid');
-    toggleHiddenFlex(document.getElementById('warpCustomOrderRow'), state.warpPattern === 'custom_order');
-    if (skipInputId !== 'warpCustomOrder') document.getElementById('warpCustomOrder').value = state.warpCustomOrder;
-    document.getElementById('warpOrderRepeatBadge').textContent = `${getPatternPeriod('custom_order', state.warpCustomOrder)} ends`;
+    syncStripeColorControls('warp', 'ends', 'Warp Color', 'Secondary / Melange', state.warpPattern !== 'solid', skipInputId);
     document.getElementById('warpMelangeRow').classList.toggle('hidden', state.warpPattern !== 'melange');
     document.getElementById('warpMelangeRange').value = state.warpMelangePct;
     if (skipInputId !== 'warpMelangeNum') { const _e = document.getElementById('warpMelangeNum'); if (_e && document.activeElement !== _e) _e.value = state.warpMelangePct; }
@@ -8831,9 +9356,7 @@
     document.getElementById('weftColor2').value = state.weftColor2;
     { const _h = document.getElementById('weftColor2Hex'); if (_h && skipInputId !== 'weftColor2Hex' && document.activeElement !== _h) _h.value = state.weftColor2; }
     toggleHiddenFlex(document.getElementById('weftSecondaryColorRow'), state.weftPattern !== 'solid');
-    toggleHiddenFlex(document.getElementById('weftCustomOrderRow'), state.weftPattern === 'custom_order');
-    if (skipInputId !== 'weftCustomOrder') document.getElementById('weftCustomOrder').value = state.weftCustomOrder;
-    document.getElementById('weftOrderRepeatBadge').textContent = `${getPatternPeriod('custom_order', state.weftCustomOrder)} picks`;
+    syncStripeColorControls('weft', 'picks', 'Weft Color', 'Secondary / Melange', state.weftPattern !== 'solid', skipInputId);
     document.getElementById('weftMelangeRow').classList.toggle('hidden', state.weftPattern !== 'melange');
     document.getElementById('weftMelangeRange').value = state.weftMelangePct;
     if (skipInputId !== 'weftMelangeNum') { const _e = document.getElementById('weftMelangeNum'); if (_e && document.activeElement !== _e) _e.value = state.weftMelangePct; }
@@ -8907,6 +9430,7 @@
     { const _h = document.getElementById('knitColor2Hex'); if (_h && skipInputId !== 'knitColor2Hex' && document.activeElement !== _h) _h.value = state.knitColor2; }
     const hasKnitInlay = state.knitMatrix.some(row => row.includes('I'));
     toggleHiddenFlex(document.getElementById('knitSecondaryColorRow'), state.knitPattern !== 'solid' || hasKnitInlay);
+    syncStripeColorControls('knit', 'courses', 'Primary Knit Color', 'Secondary / Inlay Color', state.knitPattern !== 'solid' || hasKnitInlay, skipInputId);
     document.getElementById('knitMelangeRow').classList.toggle('hidden', state.knitPattern !== 'melange');
     document.getElementById('knitMelangeRange').value = state.knitMelangePct;
     if (skipInputId !== 'knitMelangeNum') { const _e = document.getElementById('knitMelangeNum'); if (_e && document.activeElement !== _e) _e.value = state.knitMelangePct; }
@@ -9264,6 +9788,9 @@
       [state.warpEpc, state.weftPpc] = [state.weftPpc, state.warpEpc];
       [state.warpColor, state.weftColor] = [state.weftColor, state.warpColor];
       [state.warpColor2, state.weftColor2] = [state.weftColor2, state.warpColor2];
+      [state.warpExtraColors, state.weftExtraColors] = [state.weftExtraColors, state.warpExtraColors];
+      [state.warpColorSlots, state.weftColorSlots] = [state.weftColorSlots, state.warpColorSlots];
+      [state.warpActiveColorIdx, state.weftActiveColorIdx] = [state.weftActiveColorIdx, state.warpActiveColorIdx];
       [state.warpPattern, state.weftPattern] = [state.weftPattern, state.warpPattern];
       [state.warpCustomOrder, state.weftCustomOrder] = [state.weftCustomOrder, state.warpCustomOrder];
       [state.warpMelangePct, state.weftMelangePct] = [state.weftMelangePct, state.warpMelangePct];
@@ -9453,6 +9980,26 @@
     }
     bindCustomOrder('warpCustomOrder', 'warpCustomOrder');
     bindCustomOrder('weftCustomOrder', 'weftCustomOrder');
+    bindCustomOrder('knitCustomOrder', 'knitCustomOrder');
+
+    function bindAddStripeColor(btnId, slot) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const slotsProp = slot === 'knit' ? 'knitColorSlots' : (slot === 'warp' ? 'warpColorSlots' : 'weftColorSlots');
+      const activeProp = slot === 'knit' ? 'knitActiveColorIdx' : (slot === 'warp' ? 'warpActiveColorIdx' : 'weftActiveColorIdx');
+      btn.addEventListener('click', () => {
+        const cur = clamp(state[slotsProp] || 2, 2, MAX_STRIPE_COLORS);
+        if (cur >= MAX_STRIPE_COLORS) return;
+        state[slotsProp] = cur + 1;
+        state[activeProp] = cur;
+        state.activePreset = null;
+        syncUI();
+        scheduleRender(null, true);
+      });
+    }
+    bindAddStripeColor('warpAddStripeColorBtn', 'warp');
+    bindAddStripeColor('weftAddStripeColorBtn', 'weft');
+    bindAddStripeColor('knitAddStripeColorBtn', 'knit');
 
     document.getElementById('warpMelangeRange').addEventListener('input', e => {
       state.warpMelangePct = Number(e.target.value);
@@ -9473,7 +10020,24 @@
     function bindColor(pickerId, hexId, prop, slot, simField) {
       const pEl = document.getElementById(pickerId);
       const hEl = document.getElementById(hexId);
+      const slotIdx = simField === 'color2' ? 1 : 0;
+      const activeProp = slot === 'knit' ? 'knitActiveColorIdx' : (slot === 'warp' ? 'warpActiveColorIdx' : 'weftActiveColorIdx');
+      const setActive = () => {
+        if (state[activeProp] !== slotIdx) {
+          state[activeProp] = slotIdx;
+          const tWrap = document.getElementById(`${slot}SwatchTargets`);
+          if (tWrap && tWrap.children.length > slotIdx) {
+            for (let i = 0; i < tWrap.children.length; i++) {
+              tWrap.children[i].className = (i === slotIdx ? 'ui-seg-active' : 'ui-seg-idle') + ' px-1.5 py-0.5 text-xs font-mono';
+            }
+            tWrap.dataset.sig = `${tWrap.children.length}|${slotIdx}`;
+          }
+        }
+      };
+      pEl.addEventListener('focus', setActive);
+      hEl.addEventListener('focus', setActive);
       pEl.addEventListener('input', () => {
+        setActive();
         state[prop] = pEl.value.toUpperCase();
         hEl.value = state[prop];
         syncSlotSimFromState(slot, simField);
@@ -9482,6 +10046,7 @@
         scheduleRender(null, true);
       });
       hEl.addEventListener('change', () => {
+        setActive();
         state[prop] = normalizeHex(hEl.value, state[prop]);
         hEl.value = state[prop];
         pEl.value = state[prop];
