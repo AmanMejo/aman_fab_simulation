@@ -1,0 +1,1609 @@
+/* ============================================================================
+ * Textile CAD Studio — Standalone 3D Woven, Knitted & Draped Cloth Builder
+ * File: webgl/fabric3d.js
+ * Global: window.TextileFabric3D
+ * Zero external dependencies. Reuses window.TextileWebGL2 math when available,
+ * with self-contained fallbacks for standalone Node VM tests.
+ * ============================================================================ */
+(function (root) {
+  'use strict';
+
+  // --------------------------------------------------------------------------
+  // 1. Constants & Buffer Layout Contract
+  // --------------------------------------------------------------------------
+  const BUFFER_LAYOUT = Object.freeze({
+    pos:   { components: 3, type: 'Float32Array', desc: 'Vertex position (x, y, z) in mm' },
+    norm:  { components: 3, type: 'Float32Array', desc: 'Unit vertex normal (nx, ny, nz)' },
+    tan:   { components: 3, type: 'Float32Array', desc: 'Unit fiber tangent (tx, ty, tz)' },
+    col:   { components: 3, type: 'Float32Array', desc: 'Vertex RGB color [0..1]' },
+    fiber: { components: 4, type: 'Float32Array', desc: 'Optical params (specGain, specPow, velvet, fiberKind)' },
+    ao:    { components: 1, type: 'Float32Array', desc: 'Ambient occlusion [0..1]' },
+    uv:    { components: 2, type: 'Float32Array', desc: 'Surface / micro-relief UV (mm or 0..1)' }
+  });
+
+  const DEFAULT_FIBER_OPTICS = {
+    cotton:    { name: 'Cotton',    rho: 1.54, curl: 0.72, specPow: 7,  specGain: 0.05,  velvet: 0.24, rough: 0.048, stiff: 0.98, kind: 0.0 },
+    polyester: { name: 'Polyester', rho: 1.38, curl: 0.20, specPow: 24, specGain: 0.38,  velvet: 0.10, rough: 0.018, stiff: 1.00, kind: 1.0 },
+    wool:      { name: 'Wool',      rho: 1.31, curl: 0.95, specPow: 5,  specGain: 0.025, velvet: 0.42, rough: 0.068, stiff: 0.74, kind: 2.0 },
+    linen:     { name: 'Linen',     rho: 1.50, curl: 0.14, specPow: 14, specGain: 0.14,  velvet: 0.14, rough: 0.054, stiff: 1.46, kind: 3.0 },
+    silk:      { name: 'Silk',      rho: 1.34, curl: 0.32, specPow: 34, specGain: 0.56,  velvet: 0.07, rough: 0.008, stiff: 0.46, kind: 4.0 },
+    viscose:   { name: 'Viscose',   rho: 1.52, curl: 0.28, specPow: 20, specGain: 0.34,  velvet: 0.11, rough: 0.015, stiff: 0.58, kind: 5.0 },
+    nylon:     { name: 'Nylon',     rho: 1.14, curl: 0.22, specPow: 22, specGain: 0.30,  velvet: 0.10, rough: 0.015, stiff: 0.84, kind: 6.0 }
+  };
+
+  const DEFAULT_SPIN_PROFILES = {
+    ring_carded:  { phi: 0.58, hair: 6.5, wrapper: false, b1: 10.4, b2: 2.25, f2: 0.080, loopShare: 0.62 },
+    ring_combed:  { phi: 0.64, hair: 4.5, wrapper: false, b1: 12.4, b2: 2.55, f2: 0.045, loopShare: 0.68 },
+    compact_ring: { phi: 0.72, hair: 2.2, wrapper: false, b1: 15.8, b2: 3.15, f2: 0.014, loopShare: 0.80 },
+    rotor:        { phi: 0.54, hair: 3.6, wrapper: true,  b1: 13.8, b2: 2.85, f2: 0.024, loopShare: 0.78 },
+    air_jet:      { phi: 0.62, hair: 2.8, wrapper: true,  b1: 16.4, b2: 3.25, f2: 0.012, loopShare: 0.84 },
+    filament:     { phi: 0.82, hair: 0.0, wrapper: false, b1: 22.0, b2: 4.50, f2: 0.002, loopShare: 0.88 }
+  };
+
+  const WOVEN_STRUCTURES = {
+    plain: {
+      name: 'Plain Weave (1/1)',
+      matrix: [[1, 0], [0, 1]]
+    },
+    twill22: {
+      name: 'Twill 2/2 Z',
+      matrix: [
+        [1, 1, 0, 0],
+        [0, 1, 1, 0],
+        [0, 0, 1, 1],
+        [1, 0, 0, 1]
+      ]
+    },
+    denim31: {
+      name: 'Denim 3/1 Z',
+      matrix: [
+        [1, 1, 1, 0],
+        [0, 1, 1, 1],
+        [1, 0, 1, 1],
+        [1, 1, 0, 1]
+      ]
+    },
+    satin5: {
+      name: '5-End Satin',
+      matrix: [
+        [1, 0, 0, 0, 0],
+        [0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 1],
+        [0, 1, 0, 0, 0],
+        [0, 0, 0, 1, 0]
+      ]
+    },
+    herringbone: {
+      name: 'Herringbone 8',
+      matrix: [
+        [1, 1, 0, 0, 0, 0, 1, 1],
+        [0, 1, 1, 0, 0, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [1, 0, 0, 1, 1, 0, 0, 1]
+      ]
+    },
+    hopsack: {
+      name: 'Hopsack 2/2',
+      matrix: [
+        [1, 1, 0, 0],
+        [1, 1, 0, 0],
+        [0, 0, 1, 1],
+        [0, 0, 1, 1]
+      ]
+    }
+  };
+
+  const KNIT_STRUCTURES = {
+    jersey: {
+      name: 'Single Jersey',
+      isDoubleBed: false, isInterlock: false, ribContract: 0.0,
+      matrix: [['K', 'K'], ['K', 'K']]
+    },
+    rib11: {
+      name: '1×1 Rib',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.28,
+      matrix: [['K', 'P'], ['K', 'P']]
+    },
+    rib22: {
+      name: '2×2 Rib',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.36,
+      matrix: [['K', 'K', 'P', 'P'], ['K', 'K', 'P', 'P']]
+    },
+    interlock: {
+      name: 'Interlock',
+      isDoubleBed: true, isInterlock: true, ribContract: 0.14,
+      matrix: [['K', 'K'], ['K', 'K']]
+    },
+    purl: {
+      name: 'Purl / Garter 1×1',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.06,
+      matrix: [['K', 'K'], ['P', 'P']]
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // 2. Numeric, Color & Shared Engine Math Helpers
+  // --------------------------------------------------------------------------
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+  }
+  function fin(v, fb) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fb;
+  }
+  function wrapMod(n, m) {
+    const k = Math.max(1, m | 0);
+    return ((n % k) + k) % k;
+  }
+  function hash2D(a, b) {
+    let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263);
+    h = (h ^ (h >>> 13)) | 0;
+    h = Math.imul(h, 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function smoothFade(u, a, b) {
+    if (u <= a) return 1;
+    if (u >= b) return 0;
+    const t = (u - a) / (b - a);
+    return 1 - t * t * (3 - 2 * t);
+  }
+
+  function hexToRgb01(hex, fallback) {
+    const fb = fallback || [0.45, 0.56, 0.72];
+    if (Array.isArray(hex) && hex.length >= 3) {
+      const s = (hex[0] > 1.001 || hex[1] > 1.001 || hex[2] > 1.001) ? 1 / 255 : 1;
+      return [clamp(fin(hex[0], fb[0]) * s, 0, 1), clamp(fin(hex[1], fb[1]) * s, 0, 1), clamp(fin(hex[2], fb[2]) * s, 0, 1)];
+    }
+    let str = String(hex || '').trim();
+    if (!str) return fb.slice();
+    if (str[0] === '#') str = str.slice(1);
+    if (str.length === 3) str = str[0] + str[0] + str[1] + str[1] + str[2] + str[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(str)) return fb.slice();
+    const n = parseInt(str, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function thirdMarledColor01(c1, c2) {
+    const s2l = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const l2s = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+    const out = [
+      clamp(l2s(0.5 * (s2l(c1[0]) + s2l(c2[0]))), 0, 1),
+      clamp(l2s(0.5 * (s2l(c1[1]) + s2l(c2[1]))), 0, 1),
+      clamp(l2s(0.5 * (s2l(c1[2]) + s2l(c2[2]))), 0, 1)
+    ];
+    const diff = Math.abs(c1[0] - c2[0]) + Math.abs(c1[1] - c2[1]) + Math.abs(c1[2] - c2[2]);
+    if (diff < 0.35) {
+      out[0] = clamp(out[0] * 1.18 + 0.04, 0, 1);
+      out[1] = clamp(out[1] * 1.18 + 0.04, 0, 1);
+      out[2] = clamp(out[2] * 1.18 + 0.04, 0, 1);
+    }
+    return out;
+  }
+
+  function getFiberOptic(key) {
+    const ext = root && root.TextileWebGL2 && root.TextileWebGL2.FIBER_OPTICS;
+    const raw = (ext && ext[key]) || DEFAULT_FIBER_OPTICS[key] || DEFAULT_FIBER_OPTICS.cotton;
+    const base = DEFAULT_FIBER_OPTICS[key] || DEFAULT_FIBER_OPTICS.cotton;
+    return {
+      name: raw.name || base.name,
+      rho: Math.max(0.85, fin(raw.rho, base.rho)),
+      curl: clamp(fin(raw.curl, base.curl), 0, 1.5),
+      specPow: clamp(fin(raw.specPow, base.specPow), 2, 120),
+      specGain: clamp(fin(raw.specGain, base.specGain), 0, 1.5),
+      velvet: clamp(fin(raw.velvet, base.velvet), 0, 1.0),
+      rough: clamp(fin(raw.rough, base.rough), 0, 0.2),
+      stiff: clamp(fin(raw.stiff, base.stiff), 0.2, 3.0),
+      kind: fin(raw.kind, base.kind)
+    };
+  }
+
+  function getSpinProfile(key) {
+    const ext = root && root.TextileWebGL2 && root.TextileWebGL2.SPIN_PROFILES;
+    const base = DEFAULT_SPIN_PROFILES[key] || DEFAULT_SPIN_PROFILES.ring_combed;
+    const raw = (ext && ext[key]) || base;
+    return {
+      phi: clamp(fin(raw.phi, base.phi), 0.35, 0.85),
+      hair: clamp(fin(raw.hair, base.hair), 0, 12),
+      wrapper: raw.wrapper !== undefined ? !!raw.wrapper : base.wrapper,
+      b1: Math.max(2, fin(raw.b1, base.b1)),
+      b2: Math.max(0.8, fin(raw.b2, base.b2)),
+      f2: clamp(fin(raw.f2, base.f2), 0.001, 0.30),
+      loopShare: clamp(fin(raw.loopShare, base.loopShare), 0.2, 0.95)
+    };
+  }
+
+  function localUnevenDiameterFactor(zMm, cvm, slubCfg, seed) {
+    const cvmSafe = clamp(fin(cvm, 11.0), 0, 35);
+    const amp = (cvmSafe / 100) * 1.125;
+    const pBase = (seed | 0) * 0.37;
+    const n = 0.52 * Math.sin(zMm * 3.1 + 0.4 + pBase)
+      + 0.31 * Math.sin(zMm * 7.9 + 1.7 + pBase * 1.7)
+      + 0.17 * Math.sin(zMm * 17.3 + 2.9 + pBase * 2.3);
+    let factor = 1 + amp * n;
+
+    const slubOn = typeof slubCfg === 'object' && slubCfg !== null ? !!slubCfg.slub : !!slubCfg;
+    if (slubOn && slubCfg) {
+      const slubDia = clamp(fin(slubCfg.slubDia, 1.8), 1.2, 4.0);
+      const slubLen = clamp(fin(slubCfg.slubLen, 1.6), 0.4, 40.0);
+      const slubPause = clamp(fin(slubCfg.slubPause, Math.max(1.0, slubLen * 1.2 + 1.0)), 0.6, 60.0);
+      const slubRamp = clamp(fin(slubCfg.slubRamp, 0.45), 0.15, 1.0);
+      const slubJitter = clamp(fin(slubCfg.slubJitter, 35), 0, 80);
+      const slubNeck = clamp(fin(slubCfg.slubNeck, 6), 0, 25);
+      const slubOnSlub = !!slubCfg.slubOnSlub;
+      const sosMult = clamp(fin(slubCfg.sosMult, 1.35), 0.40, 2.20);
+      const sosCount = clamp(Math.round(fin(slubCfg.sosCount, 1)), 1, 4);
+      const sosWidth = clamp(fin(slubCfg.sosWidth, 36), 15, 75);
+      const sosShift = clamp(fin(slubCfg.sosShift, 0), -50, 50);
+      const basePeriod = Math.max(1.0, slubLen + slubPause);
+      const pShape = clamp(1.6 / slubRamp, 1.6, 9.0);
+      const uCut = 1.0 + 1.45 * slubRamp;
+      const jit = slubJitter / 100;
+      const seedHash = (seed | 0) * 31;
+      const local = ((zMm % basePeriod) + basePeriod) % basePeriod;
+      const idx = Math.floor(zMm / basePeriod);
+
+      for (let pass = -1; pass <= 1; pass++) {
+        const cIdx = idx + pass;
+        const cellOrigin = pass * basePeriod;
+        const availShift = Math.max(0, basePeriod - slubLen * 0.85) * 0.44;
+        const center = cellOrigin + basePeriod * 0.5 + (hash2D(cIdx + seedHash, 91) - 0.5) * 2 * jit * availShift;
+        const halfW = Math.max(0.12, slubLen * 0.5 * (1 + (hash2D(cIdx + seedHash, 137) - 0.5) * 0.50 * jit));
+        const ampMult = 1 + (hash2D(cIdx + seedHash, 149) - 0.5) * 0.34 * jit;
+        const uSigned = (local - center) / halfW;
+        const u = Math.abs(uSigned);
+        if (u < uCut) {
+          const env = Math.exp(-0.693147 * Math.pow(u, pShape)) * smoothFade(u, 0.95, uCut);
+          const carrierAmp = Math.max(0.1, (slubDia - 1) * ampMult);
+          factor += carrierAmp * env;
+          if (slubOnSlub && Math.abs(sosMult - 1.0) > 1e-3) {
+            const sosJit = 1 + (hash2D(cIdx + seedHash, 193) - 0.5) * 0.26 * jit;
+            const effSosMult = sosMult >= 1.0
+              ? (1 + (sosMult - 1) * sosJit)
+              : clamp(1 - (1 - sosMult) * sosJit, 0.35, 0.995);
+            const localCarrier = 1 + carrierAmp * env;
+            const sosDelta = localCarrier * (effSosMult - 1);
+            const carrierGate = clamp(env * 1.25, 0, 1);
+            const subHalfW = Math.max(0.06, (halfW * (sosWidth / 100)) / Math.max(1, sosCount * 0.72));
+            const shiftMm = (sosShift / 100) * halfW * 0.85;
+            const pSub = Math.max(2.1, pShape * 0.85);
+            let sumSubEnv = 0;
+            for (let q = 0; q < sosCount; q++) {
+              const baseOff = sosCount > 1 ? (-0.58 + (1.16 * q) / (sosCount - 1)) * halfW : 0;
+              const qJit = (hash2D(cIdx * 13 + q + seedHash, 173) - 0.5) * 0.22 * jit * halfW;
+              const uSub = Math.abs(local - (center + baseOff + shiftMm + qJit)) / subHalfW;
+              if (uSub < 2.3) {
+                sumSubEnv += Math.exp(-0.693147 * Math.pow(uSub, pSub)) * smoothFade(uSub, 1.05, 2.3);
+              }
+            }
+            if (sumSubEnv > 0) {
+              const subMask = sosMult >= 1.0 ? Math.min(1.15, sumSubEnv) : Math.min(1.0, sumSubEnv);
+              factor += sosDelta * carrierGate * subMask;
+            }
+          }
+        }
+        if (slubNeck > 0 && uSigned > 0.4 && uSigned < uCut + 1.6) {
+          const uNeckCenter = 1.05 + 0.65 * slubRamp;
+          const uNeck = (uSigned - uNeckCenter) / 0.52;
+          if (Math.abs(uNeck) < 2.5) factor -= (slubNeck / 100) * Math.exp(-uNeck * uNeck);
+        }
+      }
+    }
+    const out = factor > 5.4 ? (5.4 + 0.9 * Math.tanh((factor - 5.4) / 0.9)) : factor;
+    return Math.max(0.40, out);
+  }
+
+  function evalUneven(zMm, cvm, cfg, seed) {
+    const ext = root && root.TextileWebGL2 && root.TextileWebGL2.unevenDiameterFactor;
+    if (typeof ext === 'function') {
+      const v = ext(zMm, cvm, cfg, seed);
+      if (Number.isFinite(v) && v > 0) return v;
+    }
+    return localUnevenDiameterFactor(zMm, cvm, cfg, seed);
+  }
+
+  function localComputeOzkayaHddp(params) {
+    const spin = params.spin || 'ring_combed';
+    const sp = getSpinProfile(spin);
+    const f1 = getFiberOptic(params.fiber1 || 'cotton');
+    const f2 = getFiberOptic(params.fiber2 || 'polyester');
+    const w1 = clamp(fin(params.blendPct, 100), 0, 100) / 100;
+    const rhoF = 1 / ((w1 / f1.rho) + ((1 - w1) / f2.rho));
+    const ply = clamp(Math.round(fin(params.ply, 1)), 1, 3);
+    const plyTpm = clamp(fin(params.plyTpm, 0), 0, 4000);
+    const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
+    const hRaw = clamp(fin(params.hair, sp.hair), 0, 12);
+    const hEff = hRaw * trapFactor;
+    const dtex = clamp(fin(params.dtex, 1.5), 0.6, 8.0);
+    const dFibMm = Math.sqrt((4 * dtex) / (10000 * Math.PI * Math.max(0.85, rhoF)));
+    if (hEff <= 0.02 || spin === 'filament') {
+      return { A1: 0, b1: 18, A2: 0, b2: 3.5, thw: 0, pOuter: 0, hairReachMm: 0, dFibMm, loopShare: sp.loopShare };
+    }
+    const texSingle = Math.max(0.5, fin(params.tex, 25) / ply);
+    const neS = 590.54 / texSingle;
+    const alphaE = (clamp(fin(params.singleTpm, 780), 0, 4000) / 39.3700787) / Math.sqrt(Math.max(0.05, neS));
+    const stp = clamp(fin(params.staple, 30), 15, 80);
+    const b1 = sp.b1 * clamp(0.84 + 0.055 * alphaE, 0.80, 1.24) * clamp(Math.pow(30 / stp, 0.16), 0.84, 1.16);
+    const b2 = sp.b2 * clamp(0.88 + 0.035 * alphaE, 0.84, 1.18) * clamp(Math.pow(30 / stp, 0.25), 0.78, 1.20);
+    const uniAreaMm = 0.5 * hEff * dFibMm;
+    const A1 = clamp((1 - sp.f2) * uniAreaMm * b1, 0, 0.85);
+    const A2 = clamp(sp.f2 * uniAreaMm * b2, 0, 0.16);
+    const thw = (2 / 0.014) * ((A1 / b1) + (A2 / b2));
+    const denomN = (1 - sp.f2) * b1 + sp.f2 * b2;
+    const pOuter = denomN > 0 ? (sp.f2 * b2) / denomN : 0;
+    const eps = 0.0042;
+    const hairReachMm = clamp(Math.max(A1 > eps ? Math.log(A1 / eps) / b1 : 0, A2 > eps ? Math.log(A2 / eps) / b2 : 0), 0.025, 0.48);
+    return { A1, b1, A2, b2, thw, pOuter, hairReachMm, dFibMm, loopShare: sp.loopShare };
+  }
+
+  function evalHddp(params) {
+    const ext = root && root.TextileWebGL2 && root.TextileWebGL2.computeOzkayaHddp;
+    if (typeof ext === 'function') {
+      const h = ext(params);
+      if (h && Number.isFinite(h.b1) && Number.isFinite(h.b2)) {
+        const sp = getSpinProfile(params.spin || 'ring_combed');
+        const b1 = Math.max(2, fin(h.b1, fin(h.hddpB1, sp.b1)));
+        const b2 = Math.max(0.8, fin(h.b2, fin(h.hddpB2, sp.b2)));
+        const f2Val = clamp(fin(h.f2, sp.f2), 0, 0.5);
+        const denomN = (1 - f2Val) * b1 + f2Val * b2;
+        const pOuterFallback = denomN > 0 ? (f2Val * b2) / denomN : 0;
+        const rawReach = h.hairReachMm !== undefined ? h.hairReachMm : h.reachMm;
+        const localFb = localComputeOzkayaHddp(params);
+        return {
+          A1: Math.max(0, fin(h.A1, fin(h.hddpA1, 0))),
+          b1,
+          A2: Math.max(0, fin(h.A2, fin(h.hddpA2, 0))),
+          b2,
+          thw: Math.max(0, fin(h.thw, fin(h.hddpThw, 0))),
+          pOuter: clamp(fin(h.pOuter, pOuterFallback), 0, 0.5),
+          hairReachMm: Math.max(0, fin(rawReach, localFb.hairReachMm)),
+          dFibMm: Math.max(0.005, fin(h.dFibMm, localFb.dFibMm)),
+          loopShare: clamp(fin(h.loopShare, sp.loopShare), 0.2, 0.95)
+        };
+      }
+    }
+    return localComputeOzkayaHddp(params);
+  }
+
+  function normalizeYarnSpec(raw, defaults) {
+    const def = defaults || {};
+    const fiber1 = String(raw.fiber1 || def.fiber1 || 'cotton');
+    const fiber2 = String(raw.fiber2 || def.fiber2 || 'polyester');
+    const spin = String(raw.spin || def.spin || 'ring_combed');
+    const sp = getSpinProfile(spin);
+    const f1 = getFiberOptic(fiber1);
+    const f2 = getFiberOptic(fiber2);
+    const blendPct = clamp(fin(raw.blendPct, fin(def.blendPct, 100)), 0, 100);
+    const w1 = blendPct / 100;
+    const rhoF = 1 / ((w1 / f1.rho) + ((1 - w1) / f2.rho));
+    const phi = clamp(fin(raw.phi, fin(def.phi, sp.phi)), 0.35, 0.85);
+    const tex = clamp(fin(raw.tex, fin(def.tex, 32)), 2, 400);
+    const ply = clamp(Math.round(fin(raw.ply, fin(def.ply, 1))), 1, 3);
+    const texSingle = tex / ply;
+    const dSingle = Math.sqrt((4 * texSingle) / (Math.PI * 1000 * rhoF * phi));
+    const rSingle = dSingle * 0.5;
+    const orbitR = ply === 1 ? 0 : (ply === 2 ? rSingle : rSingle / (Math.sqrt(3) * 0.5));
+    const d = Math.max(dSingle, (orbitR + rSingle) * 2);
+    const singleTpm = clamp(fin(raw.singleTpm, fin(def.singleTpm, spin === 'filament' ? 120 : 760)), 0, 4000);
+    const singleDir = (raw.singleDir || def.singleDir) === 'S' ? 'S' : 'Z';
+    const plyTpm = clamp(fin(raw.plyTpm, fin(def.plyTpm, ply > 1 ? Math.round(singleTpm * 0.68) : 0)), 0, 4000);
+    const plyDir = (raw.plyDir || def.plyDir) === 'Z' ? 'Z' : 'S';
+    const hair = spin === 'filament' ? 0 : clamp(fin(raw.hair, fin(def.hair, sp.hair)), 0, 12);
+    const cvm = clamp(fin(raw.cvm, fin(def.cvm, spin === 'filament' ? 1.5 : 11.5)), 0, 35);
+    const color1 = hexToRgb01(raw.color1 !== undefined ? raw.color1 : def.color1, [0.16, 0.28, 0.46]);
+    const color2 = hexToRgb01(raw.color2 !== undefined ? raw.color2 : def.color2, [0.85, 0.82, 0.75]);
+    const color3 = thirdMarledColor01(color1, color2);
+    const colorMode = (raw.colorMode || def.colorMode || 'solid');
+    const melangePct = clamp(fin(raw.melangePct, fin(def.melangePct, 25)), 0, 100);
+    const dtex = clamp(fin(raw.dtex, fin(def.dtex, 1.5)), 0.8, 6.0);
+    const staple = clamp(fin(raw.staple, fin(def.staple, fiber1 === 'wool' ? 42 : 30)), 15, 80);
+
+    const spec = {
+      fiber1, fiber2, blendPct, spin, sp, f1, f2,
+      rhoF, phi, tex, texSingle, ply, dSingle, rSingle, orbitR, d,
+      singleTpm, singleDir, singleDirSign: singleDir === 'S' ? -1 : 1,
+      plyTpm, plyDir, plyDirSign: plyDir === 'S' ? -1 : 1,
+      hair, cvm, dtex, staple,
+      color1, color2, color3, colorMode, melangePct,
+      slub: !!(raw.slub !== undefined ? raw.slub : def.slub),
+      slubDia: clamp(fin(raw.slubDia, fin(def.slubDia, 1.8)), 1.2, 4.0),
+      slubLen: clamp(fin(raw.slubLen, fin(def.slubLen, 1.6)), 0.4, 40.0),
+      slubPause: clamp(fin(raw.slubPause, fin(def.slubPause, 2.8)), 0.6, 60.0),
+      slubRamp: clamp(fin(raw.slubRamp, fin(def.slubRamp, 0.45)), 0.15, 1.0),
+      slubJitter: clamp(fin(raw.slubJitter, fin(def.slubJitter, 35)), 0, 80),
+      slubNeck: clamp(fin(raw.slubNeck, fin(def.slubNeck, 6)), 0, 25),
+      slubOnSlub: !!(raw.slubOnSlub !== undefined ? raw.slubOnSlub : def.slubOnSlub),
+      sosMult: clamp(fin(raw.sosMult, fin(def.sosMult, 1.35)), 0.40, 2.20),
+      sosCount: clamp(Math.round(fin(raw.sosCount, fin(def.sosCount, 1))), 1, 4),
+      sosWidth: clamp(fin(raw.sosWidth, fin(def.sosWidth, 36)), 15, 75),
+      sosShift: clamp(fin(raw.sosShift, fin(def.sosShift, 0)), -50, 50)
+    };
+    spec.hddp = evalHddp(spec);
+    return spec;
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. Lightweight Dynamic Mesh Builder & mergeMeshChunks
+  // --------------------------------------------------------------------------
+  function createMeshWriter(estTris) {
+    let cap = Math.max(256, (estTris | 0) || 1024);
+    let pos = new Float32Array(cap * 9);
+    let norm = new Float32Array(cap * 9);
+    let tan = new Float32Array(cap * 9);
+    let col = new Float32Array(cap * 9);
+    let fiber = new Float32Array(cap * 12);
+    let ao = new Float32Array(cap * 3);
+    let uv = new Float32Array(cap * 6);
+    let triCount = 0;
+
+    function grow() {
+      const next = Math.max(cap * 2, cap + 1024);
+      const growArr = (arr, stride) => {
+        const n = new Float32Array(next * stride);
+        n.set(arr);
+        return n;
+      };
+      pos = growArr(pos, 9);
+      norm = growArr(norm, 9);
+      tan = growArr(tan, 9);
+      col = growArr(col, 9);
+      fiber = growArr(fiber, 12);
+      ao = growArr(ao, 3);
+      uv = growArr(uv, 6);
+      cap = next;
+    }
+
+    function pushVert(idx, x, y, z, nx, ny, nz, tx, ty, tz, r, g, b, f0, f1, f2, f3, a, u, v) {
+      const i3 = idx * 3;
+      const i4 = idx * 4;
+      const i2 = idx * 2;
+      pos[i3] = x; pos[i3 + 1] = y; pos[i3 + 2] = z;
+      const nLen = Math.hypot(nx, ny, nz);
+      if (nLen > 1e-6) {
+        norm[i3] = nx / nLen; norm[i3 + 1] = ny / nLen; norm[i3 + 2] = nz / nLen;
+      } else {
+        norm[i3] = 0; norm[i3 + 1] = 0; norm[i3 + 2] = 1;
+      }
+      const tLen = Math.hypot(tx, ty, tz);
+      if (tLen > 1e-6) {
+        tan[i3] = tx / tLen; tan[i3 + 1] = ty / tLen; tan[i3 + 2] = tz / tLen;
+      } else {
+        tan[i3] = 1; tan[i3 + 1] = 0; tan[i3 + 2] = 0;
+      }
+      col[i3] = r; col[i3 + 1] = g; col[i3 + 2] = b;
+      fiber[i4] = f0; fiber[i4 + 1] = f1; fiber[i4 + 2] = f2; fiber[i4 + 3] = f3;
+      ao[idx] = a;
+      uv[i2] = u; uv[i2 + 1] = v;
+    }
+
+    function pushTri(
+      x0, y0, z0, nx0, ny0, nz0, tx0, ty0, tz0, r0, g0, b0, fp0, ao0, u0, v0,
+      x1, y1, z1, nx1, ny1, nz1, tx1, ty1, tz1, r1, g1, b1, fp1, ao1, u1, v1,
+      x2, y2, z2, nx2, ny2, nz2, tx2, ty2, tz2, r2, g2, b2, fp2, ao2, u2, v2
+    ) {
+      if (triCount >= cap) grow();
+      const base = triCount * 3;
+      pushVert(base,     x0, y0, z0, nx0, ny0, nz0, tx0, ty0, tz0, r0, g0, b0, fp0[0], fp0[1], fp0[2], fp0[3], ao0, u0, v0);
+      pushVert(base + 1, x1, y1, z1, nx1, ny1, nz1, tx1, ty1, tz1, r1, g1, b1, fp1[0], fp1[1], fp1[2], fp1[3], ao1, u1, v1);
+      pushVert(base + 2, x2, y2, z2, nx2, ny2, nz2, tx2, ty2, tz2, r2, g2, b2, fp2[0], fp2[1], fp2[2], fp2[3], ao2, u2, v2);
+      triCount++;
+    }
+
+    function pushQuad(v0, v1, v2, v3) {
+      // v = [x, y, z, nx, ny, nz, tx, ty, tz, r, g, b, fp, ao, u, v]
+      pushTri(
+        v0[0], v0[1], v0[2], v0[3], v0[4], v0[5], v0[6], v0[7], v0[8], v0[9], v0[10], v0[11], v0[12], v0[13], v0[14], v0[15],
+        v1[0], v1[1], v1[2], v1[3], v1[4], v1[5], v1[6], v1[7], v1[8], v1[9], v1[10], v1[11], v1[12], v1[13], v1[14], v1[15],
+        v2[0], v2[1], v2[2], v2[3], v2[4], v2[5], v2[6], v2[7], v2[8], v2[9], v2[10], v2[11], v2[12], v2[13], v2[14], v2[15]
+      );
+      pushTri(
+        v0[0], v0[1], v0[2], v0[3], v0[4], v0[5], v0[6], v0[7], v0[8], v0[9], v0[10], v0[11], v0[12], v0[13], v0[14], v0[15],
+        v2[0], v2[1], v2[2], v2[3], v2[4], v2[5], v2[6], v2[7], v2[8], v2[9], v2[10], v2[11], v2[12], v2[13], v2[14], v2[15],
+        v3[0], v3[1], v3[2], v3[3], v3[4], v3[5], v3[6], v3[7], v3[8], v3[9], v3[10], v3[11], v3[12], v3[13], v3[14], v3[15]
+      );
+    }
+
+    function finalize(strandCount, hairCount) {
+      const pOut = pos.subarray(0, triCount * 9).slice();
+      const nOut = norm.subarray(0, triCount * 9).slice();
+      const tOut = tan.subarray(0, triCount * 9).slice();
+      const cOut = col.subarray(0, triCount * 9).slice();
+      const fOut = fiber.subarray(0, triCount * 12).slice();
+      const aOut = ao.subarray(0, triCount * 3).slice();
+      const uOut = uv.subarray(0, triCount * 6).slice();
+      return {
+        pos: pOut, norm: nOut, tan: tOut, col: cOut, fiber: fOut, ao: aOut, uv: uOut,
+        triCount, strandCount: strandCount | 0, hairCount: hairCount | 0,
+        bounds: computeBounds(pOut)
+      };
+    }
+
+    return { pushTri, pushQuad, finalize, get triCount() { return triCount; } };
+  }
+
+  function computeBounds(posArr) {
+    if (!posArr || posArr.length < 3) {
+      return { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 1 };
+    }
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (let i = 0; i < posArr.length; i += 3) {
+      const x = posArr[i], y = posArr[i + 1], z = posArr[i + 2];
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (y < minY) minY = y; if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+    if (!Number.isFinite(minX)) {
+      return { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 1 };
+    }
+    const cx = 0.5 * (minX + maxX);
+    const cy = 0.5 * (minY + maxY);
+    const cz = 0.5 * (minZ + maxZ);
+    const radius = Math.max(0.1, 0.5 * Math.hypot(maxX - minX, maxY - minY, maxZ - minZ));
+    return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ], center: [cx, cy, cz], radius };
+  }
+
+  function mergeMeshChunks(chunks) {
+    const valid = (Array.isArray(chunks) ? chunks : []).filter(c => c && c.triCount > 0 && c.pos);
+    if (valid.length === 0) {
+      return {
+        pos: new Float32Array(0), norm: new Float32Array(0), tan: new Float32Array(0),
+        col: new Float32Array(0), fiber: new Float32Array(0), ao: new Float32Array(0), uv: new Float32Array(0),
+        triCount: 0, strandCount: 0, hairCount: 0,
+        bounds: { min: [0, 0, 0], max: [0, 0, 0], center: [0, 0, 0], radius: 1 }
+      };
+    }
+    let totalTris = 0, totalStrands = 0, totalHairs = 0;
+    for (let i = 0; i < valid.length; i++) {
+      totalTris += valid[i].triCount | 0;
+      totalStrands += valid[i].strandCount | 0;
+      totalHairs += valid[i].hairCount | 0;
+    }
+    const pos = new Float32Array(totalTris * 9);
+    const norm = new Float32Array(totalTris * 9);
+    const tan = new Float32Array(totalTris * 9);
+    const col = new Float32Array(totalTris * 9);
+    const fiber = new Float32Array(totalTris * 12);
+    const ao = new Float32Array(totalTris * 3);
+    const uv = new Float32Array(totalTris * 6);
+
+    let offT = 0;
+    for (let i = 0; i < valid.length; i++) {
+      const c = valid[i];
+      const n3 = c.triCount * 9;
+      const n4 = c.triCount * 12;
+      const n1 = c.triCount * 3;
+      const n2 = c.triCount * 6;
+      const copySafe = (dst, src, off, len, fb) => {
+        if (!src) {
+          for (let k = 0; k < len; k++) dst[off + k] = fb;
+          return;
+        }
+        const m = Math.min(len, src.length);
+        for (let k = 0; k < m; k++) {
+          const v = src[k];
+          dst[off + k] = Number.isFinite(v) ? v : fb;
+        }
+        for (let k = m; k < len; k++) dst[off + k] = fb;
+      };
+      copySafe(pos, c.pos, offT * 9, n3, 0);
+      copySafe(norm, c.norm, offT * 9, n3, 0);
+      copySafe(tan, c.tan, offT * 9, n3, 0);
+      copySafe(col, c.col, offT * 9, n3, 0.5);
+      copySafe(fiber, c.fiber, offT * 12, n4, 0.1);
+      copySafe(ao, c.ao, offT * 3, n1, 1.0);
+      copySafe(uv, c.uv, offT * 6, n2, 0);
+      offT += c.triCount;
+    }
+    return {
+      pos, norm, tan, col, fiber, ao, uv,
+      triCount: totalTris,
+      strandCount: totalStrands,
+      hairCount: totalHairs,
+      bounds: computeBounds(pos)
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. Shared 3D Fiber-Bundle Ribbon & Ozkaya Hair Ribbon Helpers
+  // --------------------------------------------------------------------------
+  function assignBundleFiberAndColor(spec, plyIdx, laneIdx, threadSeed) {
+    const isSecFiber = spec.blendPct < 100 && hash2D(threadSeed * 31 + laneIdx, plyIdx * 17 + 7) >= (spec.blendPct / 100);
+    const fo = isSecFiber ? spec.f2 : spec.f1;
+    const isFil = spec.spin === 'filament';
+    const fp = [
+      isFil ? Math.max(0.28, fo.specGain) : fo.specGain,
+      isFil ? Math.max(20, fo.specPow) : fo.specPow,
+      isFil ? Math.min(0.10, fo.velvet) : fo.velvet,
+      fo.kind
+    ];
+    let baseRgb = spec.color1;
+    if (spec.colorMode === 'marled' && spec.ply > 1) {
+      baseRgb = [spec.color1, spec.color2, spec.color3][wrapMod(plyIdx, 3)];
+    } else if (spec.colorMode === 'melange') {
+      const mPct = spec.melangePct / 100;
+      if (hash2D(threadSeed * 23 + laneIdx * 3, plyIdx * 41 + 11) < mPct) {
+        baseRgb = spec.color2;
+      }
+    }
+    const toneJitter = (hash2D(threadSeed * 19 + laneIdx, plyIdx * 29 + 53) - 0.5) * (isFil ? 0.04 : (fo.kind === 3.0 ? 0.16 : 0.09));
+    return {
+      fp,
+      r: clamp(baseRgb[0] * (1 + toneJitter), 0, 1),
+      g: clamp(baseRgb[1] * (1 + toneJitter), 0, 1),
+      b: clamp(baseRgb[2] * (1 + toneJitter), 0, 1)
+    };
+  }
+
+  function buildOrthonormalFrame(tx, ty, tz, refX, refY, refZ) {
+    const tLen = Math.hypot(tx, ty, tz) || 1;
+    const utx = tx / tLen, uty = ty / tLen, utz = tz / tLen;
+    let bx = refX, by = refY, bz = refZ;
+    const d = bx * utx + by * uty + bz * utz;
+    bx -= d * utx; by -= d * uty; bz -= d * utz;
+    let bLen = Math.hypot(bx, by, bz);
+    if (bLen < 1e-4) {
+      if (Math.abs(utx) < 0.85) { bx = 0; by = utz; bz = -uty; }
+      else { bx = -utz; by = 0; bz = utx; }
+      bLen = Math.hypot(bx, by, bz) || 1;
+    }
+    bx /= bLen; by /= bLen; bz /= bLen;
+    const nx = uty * bz - utz * by;
+    const ny = utz * bx - utx * bz;
+    const nz = utx * by - uty * bx;
+    return [utx, uty, utz, bx, by, bz, nx, ny, nz];
+  }
+
+  // Emit one tapered 3D Ozkaya (2007) hair ribbon anchored on a yarn frame
+  // Uses vUv.x in [0..1] (root->tip) and vUv.y in [-1..+1] (left->right edge) matching engine.js
+  function emitOzkayaHairRibbon(writer, originX, originY, originZ, radX, radY, radZ, tanX, tanY, tanZ, sideX, sideY, sideZ, outLenMm, axDriftMm, ribbonW, rgb, fp, curl, seedA, seedB, isLoop, segs) {
+    const nSegs = Math.max(4, segs | 0);
+    let prevL = null, prevR = null;
+    const archPhase = (seedA - 0.5) * 2.2;
+    for (let s = 0; s <= nSegs; s++) {
+      const t = s / nSegs;
+      let reach, drift;
+      if (isLoop) {
+        reach = outLenMm * Math.sin(Math.PI * t);
+        drift = axDriftMm * (t - 0.5);
+      } else {
+        reach = outLenMm * Math.pow(t, 0.85);
+        drift = axDriftMm * Math.pow(t, 1.25);
+      }
+      const sCurve = curl * 0.10 * outLenMm * Math.sin(t * 5.8 + archPhase);
+      const px = originX + radX * reach + tanX * drift + sideX * sCurve;
+      const py = originY + radY * reach + tanY * drift + sideY * sCurve;
+      const pz = originZ + radZ * reach + tanZ * drift + sideZ * sCurve;
+      const hw = ribbonW * (isLoop ? (0.68 + 0.32 * Math.sin(Math.PI * t)) : Math.max(0.14, 1 - 0.84 * t));
+
+      const dtX = tanX * (axDriftMm / nSegs) + radX * (isLoop ? Math.PI * outLenMm * Math.cos(Math.PI * t) / nSegs : outLenMm / nSegs);
+      const dtY = tanY * (axDriftMm / nSegs) + radY * (isLoop ? Math.PI * outLenMm * Math.cos(Math.PI * t) / nSegs : outLenMm / nSegs);
+      const dtZ = tanZ * (axDriftMm / nSegs) + radZ * (isLoop ? Math.PI * outLenMm * Math.cos(Math.PI * t) / nSegs : outLenMm / nSegs);
+      const hLen = Math.hypot(dtX, dtY, dtZ) || 1;
+      const htx = dtX / hLen, hty = dtY / hLen, htz = dtZ / hLen;
+      const rimAO = 0.72 + 0.28 * (isLoop ? Math.sin(Math.PI * t) : t);
+      const bright = 0.92 + 0.14 * (isLoop ? Math.sin(Math.PI * t) : t) + (seedB - 0.5) * 0.06;
+      const rC = clamp(rgb[0] * bright, 0, 1);
+      const gC = clamp(rgb[1] * bright, 0, 1);
+      const bC = clamp(rgb[2] * bright, 0, 1);
+
+      // Cross-width UV MUST span [-1, +1] for engine.js ribbon normal/edge-fade shader
+      const curL = [
+        px - sideX * hw, py - sideY * hw, pz - sideZ * hw,
+        radX, radY, radZ, htx, hty, htz, rC, gC, bC, fp, rimAO, t, -1.0
+      ];
+      const curR = [
+        px + sideX * hw, py + sideY * hw, pz + sideZ * hw,
+        radX, radY, radZ, htx, hty, htz, rC, gC, bC, fp, rimAO, t, 1.0
+      ];
+      if (prevL) writer.pushQuad(prevL, prevR, curR, curL);
+      prevL = curL;
+      prevR = curR;
+    }
+  }
+
+  // Emit one helical multi-fiber yarn along a sampled 3D centerline
+  // centers: array of { x, y, z, tx, ty, tz, rx, ry, rz, sMm, ao, halfW, halfH }
+  function emitMultiStrandYarn(writer, centers, spec, bundlesPerPly, threadSeed, hairBudget, isClosedRing) {
+    const nPts = centers.length;
+    if (nPts < 2) return 0;
+    const plyCount = spec.ply;
+    const hddp = spec.hddp;
+    const isFil = spec.spin === 'filament';
+    const isRotor = spec.spin === 'rotor';
+    const isAirJet = spec.spin === 'air_jet';
+    const strandTwistPerMm = isAirJet ? 0 : (spec.singleTpm / 1000);
+    const plyTwistPerMm = spec.plyTpm / 1000;
+    const totalBundles = plyCount * bundlesPerPly;
+    const bAngleBase = (2 * Math.PI) / Math.max(1, bundlesPerPly);
+    // True Bishop / Parallel-Transport frames eliminate ring pinches & flips on vertical warps & tight knit bends
+    const frames = new Array(nPts);
+    {
+      const c0 = centers[0];
+      frames[0] = buildOrthonormalFrame(c0.tx, c0.ty, c0.tz, c0.rx, c0.ry, c0.rz);
+      for (let i = 1; i < nPts; i++) {
+        const c = centers[i];
+        const tLen = Math.hypot(c.tx, c.ty, c.tz) || 1;
+        const utx = c.tx / tLen, uty = c.ty / tLen, utz = c.tz / tLen;
+        const prev = frames[i - 1];
+        let bx = prev[3], by = prev[4], bz = prev[5];
+        const dotBT = bx * utx + by * uty + bz * utz;
+        bx -= dotBT * utx; by -= dotBT * uty; bz -= dotBT * utz;
+        let bLen = Math.hypot(bx, by, bz);
+        if (bLen < 1e-4) {
+          frames[i] = buildOrthonormalFrame(utx, uty, utz, c.rx, c.ry, c.rz);
+        } else {
+          bx /= bLen; by /= bLen; bz /= bLen;
+          const nx = uty * bz - utz * by;
+          const ny = utz * bx - utx * bz;
+          const nz = utx * by - uty * bx;
+          frames[i] = [utx, uty, utz, bx, by, bz, nx, ny, nz];
+        }
+      }
+    }
+
+    // Precompute slub diameter factor AND properly integrated helical/ply phase (NEVER multiply localTw * large sMm seed!)
+    const slubArr = new Float32Array(nPts);
+    const strandPhaseArr = new Float32Array(nPts);
+    const plyPhaseArr = new Float32Array(nPts);
+    const strandSeedPhase = (threadSeed * 1.97) % (Math.PI * 2);
+    const plySeedPhase = (threadSeed * 1.13) % (Math.PI * 2);
+    let accStrandP = strandSeedPhase;
+    let accPlyP = plySeedPhase;
+    for (let i = 0; i < nPts; i++) {
+      const mLocal = spec.cvm > 0.05 || spec.slub
+        ? evalUneven(centers[i].sMm, spec.cvm, spec, threadSeed)
+        : 1.0;
+      slubArr[i] = mLocal;
+      if (i > 0) {
+        const ds = Math.max(0, centers[i].sMm - centers[i - 1].sMm);
+        const mAvg = Math.max(0.42, 0.5 * (slubArr[i - 1] + mLocal));
+        const locTw = isAirJet ? 0 : (strandTwistPerMm / Math.pow(mAvg, 0.72));
+        accStrandP += spec.singleDirSign * 2 * Math.PI * locTw * ds;
+        accPlyP += spec.plyDirSign * 2 * Math.PI * plyTwistPerMm * ds;
+      }
+      strandPhaseArr[i] = accStrandP;
+      plyPhaseArr[i] = accPlyP;
+    }
+
+    // Compute max per-segment helical twist step so inner core stays strictly inside outer ribbon chords (zero ring-slicing!)
+    let maxDSmm = 0;
+    for (let i = 1; i < nPts; i++) {
+      const ds = Math.abs(centers[i].sMm - centers[i - 1].sMm);
+      if (ds > maxDSmm) maxDSmm = ds;
+    }
+    const maxStepAng = 2 * Math.PI * (strandTwistPerMm + plyTwistPerMm) * maxDSmm;
+    const chordSag = Math.max(0.50, Math.cos(Math.min(Math.PI * 0.48, maxStepAng * 0.55)));
+    const safeCoreRatio = clamp(Math.min(0.64, chordSag * 0.78), 0.36, 0.64);
+
+    // Deep-shadowed solid inner core tube inside every ply so yarns never look hollow or show smooth grey bands
+    const coreSides = plyCount > 1 ? 6 : 8;
+    const coreColBase = spec.colorMode === 'melange'
+      ? [
+          0.5 * (spec.color1[0] + spec.color2[0]) * 0.60,
+          0.5 * (spec.color1[1] + spec.color2[1]) * 0.60,
+          0.5 * (spec.color1[2] + spec.color2[2]) * 0.60
+        ]
+      : [spec.color1[0] * 0.60, spec.color1[1] * 0.60, spec.color1[2] * 0.60];
+    const coreFp = [spec.f1.specGain * 0.25, Math.max(4, spec.f1.specPow * 0.7), spec.f1.velvet * 0.5, spec.f1.kind];
+    for (let p = 0; p < plyCount; p++) {
+      const plyPhase0 = (2 * Math.PI * p) / plyCount + threadSeed * 1.13;
+      const plyOrbitFrac = plyCount === 1 ? 0 : (spec.orbitR / Math.max(1e-4, spec.d * 0.5));
+      const plyRadFrac = plyCount === 1 ? 1.0 : (spec.rSingle / Math.max(1e-4, spec.d * 0.5));
+      const coreRScale = plyRadFrac * safeCoreRatio;
+      const pCol = (spec.colorMode === 'marled' && plyCount > 1)
+        ? [spec.color1, spec.color2, spec.color3][wrapMod(p, 3)].map(v => v * 0.60)
+        : coreColBase;
+      const ringVerts = new Array(nPts);
+      const ringCenters = new Array(nPts);
+      for (let i = 0; i < nPts; i++) {
+        const c = centers[i];
+        const fr = frames[i];
+        const mLocal = Math.max(0.45, slubArr[i]);
+        const effHW = c.halfW * mLocal;
+        const effHH = c.halfH * mLocal;
+        const plyAng = plyPhase0 + (plyPhaseArr[i] - plySeedPhase);
+        const pCy = Math.cos(plyAng) * plyOrbitFrac * effHW;
+        const pCz = Math.sin(plyAng) * plyOrbitFrac * effHH;
+        const cx = c.x + fr[3] * pCy + fr[6] * pCz;
+        const cy = c.y + fr[4] * pCy + fr[7] * pCz;
+        const cz = c.z + fr[5] * pCy + fr[8] * pCz;
+        ringCenters[i] = [cx, cy, cz];
+        const aoCoreBase = clamp(c.ao * 0.56, 0.18, 0.64);
+        const verts = new Array(coreSides + 1);
+        for (let k = 0; k <= coreSides; k++) {
+          const ang = (k / coreSides) * Math.PI * 2;
+          const groove = 0.84 + 0.16 * Math.sin(ang * 3 + c.sMm * 14 * (spec.singleDirSign || 1));
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          const ox = fr[3] * ca * effHW * coreRScale + fr[6] * sa * effHH * coreRScale;
+          const oy = fr[4] * ca * effHW * coreRScale + fr[7] * sa * effHH * coreRScale;
+          const oz = fr[5] * ca * effHW * coreRScale + fr[8] * sa * effHH * coreRScale;
+          const nLen = Math.hypot(ox, oy, oz) || 1;
+          verts[k] = [
+            cx + ox, cy + oy, cz + oz,
+            ox / nLen, oy / nLen, oz / nLen,
+            fr[0], fr[1], fr[2],
+            pCol[0], pCol[1], pCol[2],
+            coreFp, aoCoreBase * groove, c.sMm, 0.0
+          ];
+        }
+        ringVerts[i] = verts;
+      }
+      for (let i = 0; i < nPts - 1; i++) {
+        const r0 = ringVerts[i], r1 = ringVerts[i + 1];
+        for (let k = 0; k < coreSides; k++) {
+          writer.pushQuad(r0[k], r0[k + 1], r1[k + 1], r1[k]);
+        }
+      }
+      // Flat end-caps on cut ends (prevents hollow pipe look on woven/open yarns)
+      if (!isClosedRing && nPts >= 2) {
+        const f0 = frames[0], fN = frames[nPts - 1];
+        const c0 = ringCenters[0], cN = ringCenters[nPts - 1];
+        const r0 = ringVerts[0], rN = ringVerts[nPts - 1];
+        for (let k = 0; k < coreSides; k++) {
+          writer.pushTri(
+            c0[0], c0[1], c0[2], -f0[0], -f0[1], -f0[2], f0[3], f0[4], f0[5], pCol[0] * 0.88, pCol[1] * 0.88, pCol[2] * 0.88, coreFp, 0.62, 0, 0,
+            r0[k + 1][0], r0[k + 1][1], r0[k + 1][2], -f0[0], -f0[1], -f0[2], f0[3], f0[4], f0[5], pCol[0] * 0.88, pCol[1] * 0.88, pCol[2] * 0.88, coreFp, 0.62, 0, 0,
+            r0[k][0], r0[k][1], r0[k][2], -f0[0], -f0[1], -f0[2], f0[3], f0[4], f0[5], pCol[0] * 0.88, pCol[1] * 0.88, pCol[2] * 0.88, coreFp, 0.62, 0, 0
+          );
+          writer.pushTri(
+            cN[0], cN[1], cN[2], fN[0], fN[1], fN[2], fN[3], fN[4], fN[5], pCol[0] * 0.88, pCol[1] * 0.88, pCol[2] * 0.88, coreFp, 0.62, 0, 0,
+            rN[k][0], rN[k][1], rN[k][2], fN[0], fN[1], fN[2], fN[3], fN[4], fN[5], pCol[0] * 0.88, pCol[1] * 0.88, pCol[2] * 0.88, coreFp, 0.62, 0, 0,
+            rN[k + 1][0], rN[k + 1][1], rN[k + 1][2], fN[0], fN[1], fN[2], fN[3], fN[4], fN[5], pCol[0] * 0.88, pCol[1] * 0.88, pCol[2] * 0.88, coreFp, 0.62, 0, 0
+          );
+        }
+      }
+    }
+
+    // Outer helical overlapping fiber ribbons hugging the solid core seamlessly
+    for (let p = 0; p < plyCount; p++) {
+      const plyPhase0 = (2 * Math.PI * p) / plyCount + threadSeed * 1.13;
+      const plyOrbitFrac = plyCount === 1 ? 0 : (spec.orbitR / Math.max(1e-4, spec.d * 0.5));
+      const plyRadFrac = plyCount === 1 ? 1.0 : (spec.rSingle / Math.max(1e-4, spec.d * 0.5));
+
+      for (let b = 0; b < bundlesPerPly; b++) {
+        const meta = assignBundleFiberAndColor(spec, p, b, threadSeed);
+        const phaseOff = b * bAngleBase + (hash2D(threadSeed * 43 + b, p * 71 + 3) - 0.5) * 0.36;
+        const migFreq = isFil ? 0 : (0.55 + hash2D(b + threadSeed * 7, p + 19) * 0.8);
+        const migPhase = hash2D(b * 13 + threadSeed, p * 23 + 5) * 6.283;
+        const ribbonHalfWidthScale = clamp((0.80 + (1.55 / Math.sqrt(bundlesPerPly))) * 1.68, 1.48, 2.48);
+        const creaseShade = 0.82 + 0.18 * hash2D(b * 5 + 3, p + threadSeed * 11);
+
+        let prevL = null, prevR = null;
+        for (let i = 0; i < nPts; i++) {
+          const c = centers[i];
+          const fr = frames[i];
+          const utx = fr[0], uty = fr[1], utz = fr[2];
+          const bx = fr[3], by = fr[4], bz = fr[5];
+          const nx = fr[6], ny = fr[7], nz = fr[8];
+
+          const mLocal = Math.max(0.45, slubArr[i]);
+          const effHW = c.halfW * mLocal;
+          const effHH = c.halfH * mLocal;
+
+          const plyAng = plyPhase0 + (plyPhaseArr[i] - plySeedPhase);
+          const pCy = Math.cos(plyAng) * plyOrbitFrac;
+          const pCz = Math.sin(plyAng) * plyOrbitFrac;
+
+          // Subtle radial migration hugging the inner core tube (integrated twist phase — zero ringing!)
+          const localTw = isAirJet ? 0 : (strandTwistPerMm / Math.max(0.42, Math.pow(mLocal, 0.72)));
+          const sAng = phaseOff + strandPhaseArr[i];
+          const mig = isFil ? 0.94 : (0.86 + 0.12 * (0.5 + 0.5 * Math.sin(c.sMm * migFreq + migPhase)));
+          const locR = plyRadFrac * mig;
+          const lY = pCy + Math.cos(sAng) * locR;
+          const lZ = pCz + Math.sin(sAng) * locR;
+
+          // World-space offset inside elliptical flattened cross-section
+          const offY = lY * effHW;
+          const offZ = lZ * effHH;
+          const px = c.x + bx * offY + nx * offZ;
+          const py = c.y + by * offY + ny * offZ;
+          const pz = c.z + bz * offY + nz * offZ;
+
+          // Outward radial normal of fiber ribbon on ply
+          const rOy = Math.cos(sAng) / Math.max(1e-4, effHW);
+          const rOz = Math.sin(sAng) / Math.max(1e-4, effHH);
+          let rnX = bx * rOy + nx * rOz;
+          let rnY = by * rOy + ny * rOz;
+          let rnZ = bz * rOy + nz * rOz;
+          const rnL = Math.hypot(rnX, rnY, rnZ) || 1;
+          rnX /= rnL; rnY /= rnL; rnZ /= rnL;
+
+          // Ribbon width vector tangent to ply circumference (widen so ribbons overlap cleanly)
+          const wOy = -Math.sin(sAng) * effHW * plyRadFrac;
+          const wOz =  Math.cos(sAng) * effHH * plyRadFrac;
+          const wMag = Math.hypot(wOy, wOz) || 1;
+          const wx = (bx * wOy + nx * wOz) / wMag;
+          const wy = (by * wOy + ny * wOz) / wMag;
+          const wz = (bz * wOy + nz * wOz) / wMag;
+          const rHalfW = Math.max(0.012, (wMag * bAngleBase * 0.56) * ribbonHalfWidthScale);
+
+          // Helical fiber tangent
+          const helSlope = spec.singleDirSign * Math.atan(2 * Math.PI * spec.rSingle * mLocal * localTw);
+          const cosH = Math.cos(helSlope), sinH = Math.sin(helSlope);
+          const txF = utx * cosH + wx * sinH;
+          const tyF = uty * cosH + wy * sinH;
+          const tzF = utz * cosH + wz * sinH;
+
+          // Micro-staple break gap darkening (non-filament)
+          let stapleGap = 1.0;
+          if (!isFil) {
+            const stp = Math.sin(c.sMm * 1.45 + b * 2.7 + threadSeed * 0.9);
+            if (stp < -0.92) stapleGap = 0.74;
+          }
+          const valleyAO = (0.78 + 0.22 * mig) * creaseShade * stapleGap;
+          const aoVal = clamp(c.ao * valleyAO, 0.26, 1.0);
+          const uCord = c.sMm;
+
+          // Slight crown tilt on left/right ribbon edges for cylindrical fiber separation
+          const edgeTilt = 0.32;
+          const nLx = rnX - wx * edgeTilt, nLy = rnY - wy * edgeTilt, nLz = rnZ - wz * edgeTilt;
+          const nRx = rnX + wx * edgeTilt, nRy = rnY + wy * edgeTilt, nRz = rnZ + wz * edgeTilt;
+
+          // Ribbon cross-width UV spans [-1, +1] matching engine.js shader!
+          const curL = [
+            px - wx * rHalfW, py - wy * rHalfW, pz - wz * rHalfW,
+            nLx, nLy, nLz, txF, tyF, tzF,
+            meta.r, meta.g, meta.b, meta.fp, aoVal * 0.86, uCord, -1.0
+          ];
+          const curR = [
+            px + wx * rHalfW, py + wy * rHalfW, pz + wz * rHalfW,
+            nRx, nRy, nRz, txF, tyF, tzF,
+            meta.r, meta.g, meta.b, meta.fp, aoVal * 0.98, uCord, 1.0
+          ];
+          if (prevL) writer.pushQuad(prevL, prevR, curR, curL);
+          prevL = curL;
+          prevR = curR;
+        }
+      }
+    }
+
+    // Subtle Rotor (OE) belly-bands or Air-Jet (MVS) fascia wraps
+    if ((isRotor || isAirJet) && nPts >= 4) {
+      const wrapStep = isAirJet ? 2 : 3;
+      const wCol = [spec.color1[0] * 0.88, spec.color1[1] * 0.88, spec.color1[2] * 0.88];
+      const wFp = [spec.f1.specGain, spec.f1.specPow, spec.f1.velvet, spec.f1.kind];
+      for (let i = 1; i < nPts - 1; i += wrapStep) {
+        if (hash2D(i + threadSeed * 17, isAirJet ? 901 : 809) > (isAirJet ? 0.65 : 0.42)) continue;
+        const c = centers[i];
+        const fr = frames[i];
+        const mLocal = slubArr[i];
+        const effHW = c.halfW * mLocal * 1.04;
+        const effHH = c.halfH * mLocal * 1.04;
+        const bandW = Math.max(0.012, spec.d * (isAirJet ? 0.14 : 0.10));
+        const turns = isAirJet ? 1.0 : 0.75;
+        const segs = 7;
+        let prevL = null, prevR = null;
+        for (let s = 0; s <= segs; s++) {
+          const t = s / segs;
+          const ang = t * Math.PI * 2 * turns + hash2D(i, threadSeed) * 6.283;
+          const cx = Math.cos(ang), sy = Math.sin(ang);
+          const ox = fr[3] * cx * effHW + fr[6] * sy * effHH;
+          const oy = fr[4] * cx * effHW + fr[7] * sy * effHH;
+          const oz = fr[5] * cx * effHW + fr[8] * sy * effHH;
+          const axShift = (t - 0.5) * bandW * (isAirJet ? 3.5 : 1.6);
+          const px = c.x + ox + fr[0] * axShift;
+          const py = c.y + oy + fr[1] * axShift;
+          const pz = c.z + oz + fr[2] * axShift;
+          const rnL = Math.hypot(ox, oy, oz) || 1;
+          const rnX = ox / rnL, rnY = oy / rnL, rnZ = oz / rnL;
+          const hW = bandW * 0.42;
+          const curL = [px - fr[0] * hW, py - fr[1] * hW, pz - fr[2] * hW, rnX, rnY, rnZ, -sy * fr[3] + cx * fr[6], -sy * fr[4] + cx * fr[7], -sy * fr[5] + cx * fr[8], wCol[0], wCol[1], wCol[2], wFp, c.ao * 0.88, t, -1.0];
+          const curR = [px + fr[0] * hW, py + fr[1] * hW, pz + fr[2] * hW, rnX, rnY, rnZ, -sy * fr[3] + cx * fr[6], -sy * fr[4] + cx * fr[7], -sy * fr[5] + cx * fr[8], wCol[0], wCol[1], wCol[2], wFp, c.ao * 0.88, t, 1.0];
+          if (prevL) writer.pushQuad(prevL, prevR, curR, curL);
+          prevL = curL;
+          prevR = curR;
+        }
+      }
+    }
+
+    // 3D Ozkaya, Acar & Jackson (2007) Bi-Exponential HDDP Hair Ribbons
+    let emittedHairs = 0;
+    if (hairBudget > 0 && hddp.hairReachMm > 0.01 && hddp.A1 + hddp.A2 > 1e-4 && !isFil) {
+      const ribbonW = clamp(hddp.dFibMm * 0.42, 0.0045, 0.0075);
+      const hRgb = [
+        spec.colorMode === 'melange' ? 0.5 * (spec.color1[0] + spec.color2[0]) : spec.color1[0],
+        spec.colorMode === 'melange' ? 0.5 * (spec.color1[1] + spec.color2[1]) : spec.color1[1],
+        spec.colorMode === 'melange' ? 0.5 * (spec.color1[2] + spec.color2[2]) : spec.color1[2]
+      ];
+      const hFp = [spec.f1.specGain * 0.72, spec.f1.specPow, Math.min(0.80, spec.f1.velvet * 1.35 + 0.08), spec.f1.kind + 0.5];
+      for (let h = 0; h < hairBudget; h++) {
+        const uIdx = hash2D(threadSeed * 53 + h, 701);
+        const i = clamp(Math.floor(uIdx * (nPts - 1)), 0, nPts - 2);
+        const c = centers[i];
+        const fr = frames[i];
+        const az = hash2D(threadSeed * 89 + h, 719) * Math.PI * 2;
+        const ca = Math.cos(az), sa = Math.sin(az);
+        const mLocal = Math.max(0.45, slubArr[i]);
+        const ox = fr[3] * ca * c.halfW * mLocal * 0.94 + fr[6] * sa * c.halfH * mLocal * 0.94;
+        const oy = fr[4] * ca * c.halfW * mLocal * 0.94 + fr[7] * sa * c.halfH * mLocal * 0.94;
+        const oz = fr[5] * ca * c.halfW * mLocal * 0.94 + fr[8] * sa * c.halfH * mLocal * 0.94;
+        const rLen = Math.hypot(ox, oy, oz) || 1;
+        const rx = ox / rLen, ry = oy / rLen, rz = oz / rLen;
+
+        // Side vector perpendicular to radial & tangent
+        let sx = fr[1] * rz - fr[2] * ry;
+        let sy = fr[2] * rx - fr[0] * rz;
+        let sz = fr[0] * ry - fr[1] * rx;
+        const sLen = Math.hypot(sx, sy, sz) || 1;
+        sx /= sLen; sy /= sLen; sz /= sLen;
+
+        const uZone = hash2D(threadSeed * 97 + h, 733);
+        const uRad = hash2D(threadSeed * 101 + h, 743);
+        const uSpan = hash2D(threadSeed * 103 + h, 751);
+        const uLoop = hash2D(threadSeed * 107 + h, 761);
+        const dirSign = spec.ply > 1 ? spec.plyDirSign : spec.singleDirSign;
+        const slubLoft = mLocal >= 1.0 ? (1 + clamp(mLocal - 1, 0, 2.5) * 0.18) : clamp(0.84 + 0.16 * mLocal, 0.80, 1.0);
+
+        if (uZone >= hddp.pOuter) {
+          const outLenMm = clamp((-Math.log(1 - uRad * 0.985) / hddp.b1) * slubLoft, 0.025, 0.28);
+          const isLoop = uLoop < hddp.loopShare;
+          const axDriftMm = dirSign * outLenMm * (isLoop ? (2.1 + 2.0 * uSpan) : (1.1 + 1.3 * uSpan));
+          emitOzkayaHairRibbon(writer, c.x + ox, c.y + oy, c.z + oz, rx, ry, rz, fr[0], fr[1], fr[2], sx, sy, sz, outLenMm, axDriftMm, ribbonW, hRgb, hFp, spec.f1.curl, uSpan, uRad, isLoop, 4);
+        } else {
+          const outLenMm = clamp((0.10 - Math.log(1 - uRad * 0.90) / hddp.b2) * slubLoft, 0.14, 0.56);
+          const axDriftMm = dirSign * outLenMm * (0.58 + 0.45 * uSpan);
+          emitOzkayaHairRibbon(writer, c.x + ox, c.y + oy, c.z + oz, rx, ry, rz, fr[0], fr[1], fr[2], sx, sy, sz, outLenMm, axDriftMm, ribbonW * 0.82, hRgb, hFp, spec.f1.curl, uSpan, uRad, false, 4);
+        }
+        emittedHairs++;
+      }
+    }
+    return emittedHairs;
+  }
+
+  // --------------------------------------------------------------------------
+  // 5. buildWoven3DGeometry(params)
+  // --------------------------------------------------------------------------
+  function buildWoven3DGeometry(params) {
+    const p = params || {};
+    const structKey = WOVEN_STRUCTURES[p.structure] ? p.structure : (WOVEN_STRUCTURES[p.weave] ? p.weave : 'denim31');
+    const mat = WOVEN_STRUCTURES[structKey].matrix;
+    const Ry = mat.length;
+    const Rx = mat[0].length;
+
+    const baseDef = {
+      fiber1: p.fiber1 || 'cotton',
+      fiber2: p.fiber2 || 'polyester',
+      blendPct: p.blendPct,
+      spin: p.spin || (structKey === 'denim31' ? 'rotor' : 'ring_combed'),
+      phi: p.phi, dtex: p.dtex, staple: p.staple,
+      tex: p.tex !== undefined ? p.tex : (structKey === 'denim31' ? 68 : 28),
+      ply: p.ply, singleTpm: p.singleTpm, singleDir: p.singleDir, plyTpm: p.plyTpm, plyDir: p.plyDir,
+      hair: p.hair, cvm: p.cvm,
+      colorMode: p.colorMode, melangePct: p.melangePct,
+      color1: p.color1 || '#27466f', color2: p.color2 || '#e6dfd0',
+      slub: p.slub, slubDia: p.slubDia, slubLen: p.slubLen, slubPause: p.slubPause,
+      slubRamp: p.slubRamp, slubJitter: p.slubJitter, slubNeck: p.slubNeck,
+      slubOnSlub: p.slubOnSlub, sosMult: p.sosMult, sosCount: p.sosCount, sosWidth: p.sosWidth, sosShift: p.sosShift
+    };
+
+    const warpSpec = normalizeYarnSpec(p.warp || {
+      ...baseDef,
+      fiber1: p.warpFiber || baseDef.fiber1,
+      color1: p.warpColor || baseDef.color1
+    }, baseDef);
+
+    const weftDef = {
+      ...baseDef,
+      fiber1: p.weftFiber || (structKey === 'denim31' ? 'cotton' : baseDef.fiber1),
+      color1: p.weftColor || (structKey === 'denim31' ? '#e5dfd0' : (p.color2 || '#d8d2c5')),
+      tex: p.weftTex !== undefined ? p.weftTex : baseDef.tex * (structKey === 'denim31' ? 0.86 : 1.0)
+    };
+    const weftSpec = normalizeYarnSpec(p.weft || weftDef, weftDef);
+
+    // Yarn spacing & Peirce/Kemp racetrack flattening
+    const flat1 = clamp(fin(p.warpFlatten, 0.72), 0.50, 1.0);
+    const flat2 = clamp(fin(p.weftFlatten, 0.72), 0.50, 1.0);
+    const w1Free = warpSpec.d / Math.sqrt(flat1);
+    const h1Free = warpSpec.d * Math.sqrt(flat1);
+    const w2Free = weftSpec.d / Math.sqrt(flat2);
+    const h2Free = weftSpec.d * Math.sqrt(flat2);
+
+    const p1 = Math.max(w1Free * 1.03, 10 / clamp(fin(p.warpEpc, structKey === 'denim31' ? 28 : 34), 4, 90));
+    const p2 = Math.max(w2Free * 1.03, 10 / clamp(fin(p.weftPpc, structKey === 'denim31' ? 21 : 29), 4, 90));
+    const w1 = Math.min(w1Free, p1 * 0.99);
+    const w2 = Math.min(w2Free, p2 * 0.99);
+    const h1 = Math.min((warpSpec.d * warpSpec.d) / w1, warpSpec.d * 1.35);
+    const h2 = Math.min((weftSpec.d * weftSpec.d) / w2, weftSpec.d * 1.35);
+
+    const cols = clamp(Math.round(fin(p.cols, 10)), 4, 12);
+    const rows = clamp(Math.round(fin(p.rows, 10)), 4, 12);
+    const spanX = cols * p1;
+    const spanY = rows * p2;
+
+    // Crimp amplitude balance based on flexural stiffness
+    const st1 = warpSpec.f1.stiff * Math.pow(h1, 3) * w1;
+    const st2 = weftSpec.f1.stiff * Math.pow(h2, 3) * w2;
+    const crimpBal = clamp(st2 / Math.max(1e-8, st1 + st2), 0.18, 0.82);
+    const A1 = crimpBal * (h1 + h2) * 0.50;
+    const A2 = (1 - crimpBal) * (h1 + h2) * 0.50;
+
+    const cell = (c, r) => mat[wrapMod(r, Ry)][wrapMod(c, Rx)];
+
+    const evalWarpZ = (cIdx, yMm) => {
+      const fy = yMm / p2 - 0.5;
+      const k = Math.floor(fy);
+      const t = fy - k;
+      const s0 = cell(cIdx, k) ? 1 : -1;
+      const s1 = cell(cIdx, k + 1) ? 1 : -1;
+      if (s0 === s1) {
+        return {
+          z: s0 * A1 + 0.06 * s0 * A1 * Math.sin(Math.PI * t),
+          dz: (0.06 * s0 * A1 * Math.PI / p2) * Math.cos(Math.PI * t),
+          over: s0 > 0
+        };
+      }
+      const sm = t * t * (3 - 2 * t);
+      return {
+        z: A1 * (s0 + (s1 - s0) * sm),
+        dz: A1 * (s1 - s0) * (6 * t * (1 - t) / p2),
+        over: t < 0.5 ? s0 > 0 : s1 > 0
+      };
+    };
+
+    const evalWeftZ = (rIdx, xMm) => {
+      const fx = xMm / p1 - 0.5;
+      const k = Math.floor(fx);
+      const t = fx - k;
+      const s0 = cell(k, rIdx) ? -1 : 1;
+      const s1 = cell(k + 1, rIdx) ? -1 : 1;
+      if (s0 === s1) {
+        return {
+          z: s0 * A2 + 0.06 * s0 * A2 * Math.sin(Math.PI * t),
+          dz: (0.06 * s0 * A2 * Math.PI / p1) * Math.cos(Math.PI * t),
+          over: s0 > 0
+        };
+      }
+      const sm = t * t * (3 - 2 * t);
+      return {
+        z: A2 * (s0 + (s1 - s0) * sm),
+        dz: A2 * (s1 - s0) * (6 * t * (1 - t) / p1),
+        over: t < 0.5 ? s0 > 0 : s1 > 0
+      };
+    };
+
+    // Keep total tris comfortably <= 52,000 budget (accounting for core tube per ply + hairs)
+    const warpSegs = clamp(rows * 4, 24, 38);
+    const weftSegs = clamp(cols * 4, 24, 38);
+    const totalYarns = cols + rows;
+    const wCoreSides = warpSpec.ply > 1 ? 6 : 8;
+    const fCoreSides = weftSpec.ply > 1 ? 6 : 8;
+    const hairsPerWarp = warpSpec.hddp.hairReachMm > 0.01 ? clamp(Math.round(warpSpec.hair * 3.4), 6, 30) : 0;
+    const hairsPerWeft = weftSpec.hddp.hairReachMm > 0.01 ? clamp(Math.round(weftSpec.hair * 3.4), 6, 30) : 0;
+    const estCoreAndHairTris =
+      cols * warpSpec.ply * (wCoreSides * warpSegs * 2 + wCoreSides * 2) +
+      rows * weftSpec.ply * (fCoreSides * weftSegs * 2 + fCoreSides * 2) +
+      (cols * hairsPerWarp + rows * hairsPerWeft) * 8;
+    const bundleTriBudget = Math.max(4000, 50500 - estCoreAndHairTris);
+    const avgSegs = 0.5 * (warpSegs + weftSegs);
+    const rawBundles = clamp(Math.floor(bundleTriBudget / Math.max(1, totalYarns * avgSegs * 2)), 4, 16);
+    const bundlesPerPlyW = Math.max(3, Math.floor(rawBundles / warpSpec.ply));
+    const bundlesPerPlyF = Math.max(3, Math.floor(rawBundles / weftSpec.ply));
+
+    const writer = createMeshWriter(Math.min(52000, Math.round(estCoreAndHairTris + bundleTriBudget)));
+    let totalHairs = 0;
+
+    // Warp yarns running along Y (centered around 0,0,0)
+    for (let cIdx = 0; cIdx < cols; cIdx++) {
+      const pitchJit = (hash2D(cIdx, 307) - 0.5) * 0.04 * p1;
+      const xBase = (cIdx + 0.5) * p1 - spanX * 0.5 + pitchJit;
+      const centers = new Array(warpSegs + 1);
+      for (let s = 0; s <= warpSegs; s++) {
+        const yMm = (s / warpSegs) * spanY;
+        const wz = evalWarpZ(cIdx, yMm);
+        const crush = wz.over ? 1.0 : 0.90;
+        const ao = wz.over ? 0.98 : clamp(0.38 + 0.48 * Math.abs(wz.dz), 0.38, 0.88);
+        centers[s] = {
+          x: xBase,
+          y: yMm - spanY * 0.5,
+          z: wz.z,
+          tx: 0, ty: 1, tz: wz.dz,
+          rx: 1, ry: 0, rz: 0,
+          sMm: yMm + cIdx * 7.31,
+          ao,
+          halfW: 0.5 * w1 * (wz.over ? 1.02 : 0.95),
+          halfH: 0.5 * h1 * crush
+        };
+      }
+      totalHairs += emitMultiStrandYarn(writer, centers, warpSpec, bundlesPerPlyW, cIdx + 11, hairsPerWarp, false);
+    }
+
+    // Weft yarns running along X
+    for (let rIdx = 0; rIdx < rows; rIdx++) {
+      const pitchJit = (hash2D(rIdx, 401) - 0.5) * 0.04 * p2;
+      const yBase = (rIdx + 0.5) * p2 - spanY * 0.5 + pitchJit;
+      const centers = new Array(weftSegs + 1);
+      for (let s = 0; s <= weftSegs; s++) {
+        const xMm = (s / weftSegs) * spanX;
+        const fz = evalWeftZ(rIdx, xMm);
+        const crush = fz.over ? 1.0 : 0.90;
+        const ao = fz.over ? 0.98 : clamp(0.38 + 0.48 * Math.abs(fz.dz), 0.38, 0.88);
+        centers[s] = {
+          x: xMm - spanX * 0.5,
+          y: yBase,
+          z: fz.z,
+          tx: 1, ty: 0, tz: fz.dz,
+          rx: 0, ry: 1, rz: 0,
+          sMm: xMm + rIdx * 11.17,
+          ao,
+          halfW: 0.5 * w2 * (fz.over ? 1.02 : 0.95),
+          halfH: 0.5 * h2 * crush
+        };
+      }
+      totalHairs += emitMultiStrandYarn(writer, centers, weftSpec, bundlesPerPlyF, rIdx + 101, hairsPerWeft, false);
+    }
+
+    return writer.finalize(cols * bundlesPerPlyW * warpSpec.ply + rows * bundlesPerPlyF * weftSpec.ply, totalHairs);
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. buildKnit3DGeometry(params)
+  // --------------------------------------------------------------------------
+  function catmullRom3D(knots, segsPerSpan) {
+    const out = [];
+    const n = knots.length;
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = knots[Math.max(0, i - 1)];
+      const p1 = knots[i];
+      const p2 = knots[i + 1];
+      const p3 = knots[Math.min(n - 1, i + 2)];
+      for (let s = 0; s < segsPerSpan; s++) {
+        const t = s / segsPerSpan;
+        const t2 = t * t, t3 = t2 * t;
+        out.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+          0.5 * (2 * p1[2] + (-p0[2] + p2[2]) * t + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * t2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * t3)
+        ]);
+      }
+    }
+    out.push(knots[n - 1].slice());
+    return out;
+  }
+
+  const LOOP_K_SPLINE = catmullRom3D([
+    [0.00, -0.04, -0.62],
+    [0.16,  0.02, -0.26],
+    [0.31,  0.16,  0.60],
+    [0.23,  0.48,  0.80],
+    [0.15,  0.84,  0.66],
+    [0.22,  1.06,  0.04],
+    [0.36,  1.22, -0.58],
+    [0.50,  1.26, -0.74],
+    [0.64,  1.22, -0.58],
+    [0.78,  1.06,  0.04],
+    [0.85,  0.84,  0.66],
+    [0.77,  0.48,  0.80],
+    [0.69,  0.16,  0.60],
+    [0.84,  0.02, -0.26],
+    [1.00, -0.04, -0.62]
+  ], 1);
+
+  const LOOP_P_SPLINE = catmullRom3D([
+    [0.00, -0.04,  0.52],
+    [0.16,  0.02,  0.40],
+    [0.29,  0.18, -0.28],
+    [0.25,  0.50, -0.52],
+    [0.18,  0.82, -0.44],
+    [0.18,  1.02,  0.22],
+    [0.34,  1.16,  0.54],
+    [0.50,  1.20,  0.58],
+    [0.66,  1.16,  0.54],
+    [0.82,  1.02,  0.22],
+    [0.82,  0.82, -0.44],
+    [0.75,  0.50, -0.52],
+    [0.71,  0.18, -0.28],
+    [0.84,  0.02,  0.40],
+    [1.00, -0.04,  0.52]
+  ], 1);
+
+  function buildKnit3DGeometry(params) {
+    const p = params || {};
+    const structKey = KNIT_STRUCTURES[p.structure] ? p.structure : 'jersey';
+    const st = KNIT_STRUCTURES[structKey];
+    const spec = normalizeYarnSpec(p, {
+      fiber1: 'cotton', spin: 'ring_combed', tex: 28,
+      color1: '#4a779d', color2: '#d5dde6'
+    });
+
+    const wpc = clamp(fin(p.wpc, 17), 4, 50);
+    const cpc = clamp(fin(p.cpc, 22), 4, 60);
+    const pitchW = 10 / wpc;
+    const pitchC = 10 / cpc;
+    const cols = clamp(Math.round(fin(p.cols, 7)), 3, 10);
+    const rows = clamp(Math.round(fin(p.rows, 6)), 3, 10);
+    const zScale = Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24);
+    const halfY = Math.min(pitchW * 0.24, spec.d * 0.56);
+
+    // Spirality skew on single jersey (unbalanced single-ply liveliness)
+    const skewDeg = !st.isDoubleBed
+      ? (p.spiralityDeg !== undefined ? fin(p.spiralityDeg, 0) : clamp((spec.singleDirSign * (spec.ply === 1 ? 4.2 : 0.4) * (spec.spin === 'filament' ? 0.35 : 1.0)), -12, 12))
+      : 0;
+    const skewTan = Math.tan((skewDeg * Math.PI) / 180);
+
+    // Rib lateral contraction layout
+    const colX = new Array(cols + 1).fill(0);
+    const colW = new Array(cols).fill(pitchW);
+    const colZ = new Array(cols).fill(0);
+    const Rx = st.matrix[0].length, Ry = st.matrix.length;
+    if (st.ribContract > 0.15) {
+      for (let c = 0; c < cols; c++) {
+        const ch = st.matrix[0][wrapMod(c, Rx)];
+        const w = ch === 'P' ? 0.64 : 0.94;
+        colW[c] = w * pitchW;
+        colZ[c] = ch === 'P' ? -0.45 * zScale : 0.22 * zScale;
+        colX[c + 1] = colX[c] + colW[c];
+      }
+    } else {
+      for (let c = 0; c < cols; c++) colX[c + 1] = colX[c] + pitchW;
+    }
+    const spanX = colX[cols];
+    const spanY = rows * pitchC;
+
+    const totalLoops = cols * rows * (st.isInterlock ? 2 : 1);
+    const segsPerLoop = Math.max(1, LOOP_K_SPLINE.length - 1);
+    const kCoreSides = spec.ply > 1 ? 6 : 8;
+    const coreTrisKnit = totalLoops * spec.ply * (kCoreSides * segsPerLoop * 2 + kCoreSides * 2);
+    const hairsPerLoop = spec.hddp.hairReachMm > 0.01 ? clamp(Math.round(spec.hair * 1.2), 2, 10) : 0;
+    const hairTrisKnit = totalLoops * hairsPerLoop * 8;
+    const knitBundleBudget = Math.max(4000, 39500 - coreTrisKnit - hairTrisKnit);
+    const rawKnitBundles = clamp(Math.floor(knitBundleBudget / Math.max(1, totalLoops * segsPerLoop * 2)), 4, 14);
+    const bundlesPerPly = Math.max(3, Math.floor(rawKnitBundles / spec.ply));
+
+    const writer = createMeshWriter(Math.min(42000, Math.round(coreTrisKnit + hairTrisKnit + totalLoops * bundlesPerPly * spec.ply * segsPerLoop * 2)));
+    let totalHairs = 0;
+
+    function buildLoopCourse(rIdx, isBackBed) {
+      const y0 = rIdx * pitchC - spanY * 0.5 + (isBackBed ? -0.18 * pitchC : 0);
+      const zBed = isBackBed ? -0.62 * zScale : 0;
+      let runS = rIdx * 17.3 + (isBackBed ? 5.1 : 0);
+
+      for (let cIdx = 0; cIdx < cols; cIdx++) {
+        const ch = isBackBed ? 'P' : st.matrix[wrapMod(rIdx, Ry)][wrapMod(cIdx, Rx)];
+        const spline = ch === 'P' ? LOOP_P_SPLINE : LOOP_K_SPLINE;
+        const jitY = (hash2D(cIdx * 7 + rIdx, 541) - 0.5) * 0.04 * pitchC;
+        const jitZ = (hash2D(cIdx * 11 + rIdx, 557) - 0.5) * 0.04 * zScale;
+        const x0 = colX[cIdx] - spanX * 0.5;
+        const wC = colW[cIdx];
+        const zOff = colZ[cIdx] + zBed + jitZ;
+
+        const pts = new Array(spline.length);
+        for (let i = 0; i < spline.length; i++) {
+          const sp = spline[i];
+          const py = y0 + sp[1] * pitchC + jitY;
+          const px = x0 + sp[0] * wC + py * skewTan;
+          const pz = sp[2] * zScale * (isBackBed ? 0.72 : 1.0) + zOff;
+          pts[i] = [px, py, pz];
+        }
+
+        const centers = new Array(pts.length);
+        for (let i = 0; i < pts.length; i++) {
+          const pPrev = pts[Math.max(0, i - 1)];
+          const pNext = pts[Math.min(pts.length - 1, i + 1)];
+          if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
+          const zNorm = clamp((pts[i][2] + 0.75 * zScale) / Math.max(1e-4, 1.55 * zScale), 0, 1);
+          centers[i] = {
+            x: pts[i][0], y: pts[i][1], z: pts[i][2],
+            tx: pNext[0] - pPrev[0], ty: pNext[1] - pPrev[1], tz: pNext[2] - pPrev[2],
+            rx: 0, ry: 0, rz: 1,
+            sMm: runS,
+            ao: isBackBed ? clamp(0.38 + 0.36 * zNorm, 0.38, 0.74) : clamp(0.38 + 0.60 * zNorm, 0.38, 0.98),
+            halfW: halfY * (spec.phi < 0.55 ? 1.08 : 1.0),
+            halfH: halfY * 0.92
+          };
+        }
+        totalHairs += emitMultiStrandYarn(writer, centers, spec, bundlesPerPly, rIdx * 31 + cIdx + (isBackBed ? 300 : 17), hairsPerLoop, false);
+      }
+    }
+
+    for (let r = 0; r < rows; r++) {
+      buildLoopCourse(r, false);
+      if (st.isInterlock) buildLoopCourse(r, true);
+    }
+
+    return writer.finalize(totalLoops * bundlesPerPly * spec.ply, totalHairs);
+  }
+
+  // --------------------------------------------------------------------------
+  // 7. buildDrape3DGeometry(params) — Hanging & Cusick 30cm/18cm Pedestal
+  // --------------------------------------------------------------------------
+  function buildDrape3DGeometry(params) {
+    const p = params || {};
+    const drapeType = (p.drapeType || p.mode) === 'cusick' ? 'cusick' : 'hanging';
+    const spec = normalizeYarnSpec(p, {
+      fiber1: 'cotton', spin: 'ring_combed', tex: 36,
+      color1: '#355c82', color2: '#d9d3c5'
+    });
+
+    const isFil = spec.spin === 'filament';
+    const gsm = clamp(fin(p.gsm, spec.tex * 5.2), 35, 750);
+    const stiffness = clamp(
+      p.drapeStiffness !== undefined
+        ? fin(p.drapeStiffness, 0.42)
+        : (0.14 + 0.36 * spec.f1.stiff * Math.pow(clamp(gsm / 220, 0.2, 2.2), 0.68)),
+      0.08, 0.95
+    );
+    const folds = clamp(Math.round(9.2 - 5.2 * (0.16 + 0.72 * stiffness)), 4, 8);
+    const fp1 = [isFil ? Math.max(0.28, spec.f1.specGain) : spec.f1.specGain, isFil ? Math.max(20, spec.f1.specPow) : spec.f1.specPow, isFil ? Math.min(0.10, spec.f1.velvet) : spec.f1.velvet, spec.f1.kind];
+    const fp2 = spec.blendPct < 100
+      ? [spec.f2.specGain, spec.f2.specPow, spec.f2.velvet, spec.f2.kind]
+      : fp1;
+    const w1 = spec.blendPct / 100;
+    const blendFp = [
+      w1 * fp1[0] + (1 - w1) * fp2[0],
+      w1 * fp1[1] + (1 - w1) * fp2[1],
+      w1 * fp1[2] + (1 - w1) * fp2[2],
+      -1.0 // cloth sheet flag: engine.js skips ribbon curve/groove & renders smooth micro-weave relief
+    ];
+    const baseRgb = spec.colorMode === 'melange'
+      ? [
+          spec.color1[0] * (1 - spec.melangePct / 100) + spec.color2[0] * (spec.melangePct / 100),
+          spec.color1[1] * (1 - spec.melangePct / 100) + spec.color2[1] * (spec.melangePct / 100),
+          spec.color1[2] * (1 - spec.melangePct / 100) + spec.color2[2] * (spec.melangePct / 100)
+        ]
+      : spec.color1;
+
+    function surfaceColorAt(uMm, vMm) {
+      // Never sample sub-grid-frequency sine checkerboards per vertex (causes giant Moire/round patches!).
+      // Keep solid cloth color clean and uniform; micro-weave relief is handled anti-aliased in engine.js via fwidth().
+      const warpWeftMix = spec.colorMode === 'marled' ? 0.32 : 0.0;
+      const r = clamp(baseRgb[0] * (1 - warpWeftMix) + spec.color2[0] * warpWeftMix, 0, 1);
+      const g = clamp(baseRgb[1] * (1 - warpWeftMix) + spec.color2[1] * warpWeftMix, 0, 1);
+      const b = clamp(baseRgb[2] * (1 - warpWeftMix) + spec.color2[2] * warpWeftMix, 0, 1);
+      return [r, g, b];
+    }
+
+    function writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO) {
+      const idx = (i, j) => j * nx + i;
+      const gNorm = new Float32Array(nx * ny * 3);
+      const gTan = new Float32Array(nx * ny * 3);
+      for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++) {
+          const iL = Math.max(0, i - 1), iR = Math.min(nx - 1, i + 1);
+          const jD = Math.max(0, j - 1), jU = Math.min(ny - 1, j + 1);
+          const a = idx(iL, j) * 3, b = idx(iR, j) * 3;
+          const c = idx(i, jD) * 3, d = idx(i, jU) * 3;
+          const tux = gridPos[b] - gridPos[a], tuy = gridPos[b + 1] - gridPos[a + 1], tuz = gridPos[b + 2] - gridPos[a + 2];
+          const tvx = gridPos[d] - gridPos[c], tvy = gridPos[d + 1] - gridPos[c + 1], tvz = gridPos[d + 2] - gridPos[c + 2];
+          const tLen = Math.hypot(tux, tuy, tuz) || 1;
+          const id = idx(i, j) * 3;
+          gTan[id] = tux / tLen; gTan[id + 1] = tuy / tLen; gTan[id + 2] = tuz / tLen;
+          let nnx = tuy * tvz - tuz * tvy;
+          let nny = tuz * tvx - tux * tvz;
+          let nnz = tux * tvy - tuy * tvx;
+          const nnLen = Math.hypot(nnx, nny, nnz) || 1;
+          gNorm[id] = nnx / nnLen; gNorm[id + 1] = nny / nnLen; gNorm[id + 2] = nnz / nnLen;
+        }
+      }
+
+      const makeV = (k, flip) => {
+        const k3 = k * 3;
+        const c = surfaceColorAt(gridU[k], gridV[k]);
+        const s = flip ? -1 : 1;
+        return [
+          gridPos[k3], gridPos[k3 + 1], gridPos[k3 + 2],
+          gNorm[k3] * s, gNorm[k3 + 1] * s, gNorm[k3 + 2] * s,
+          gTan[k3], gTan[k3 + 1], gTan[k3 + 2],
+          c[0], c[1], c[2], blendFp, gridAO[k], gridU[k], gridV[k]
+        ];
+      };
+
+      for (let j = 0; j < ny - 1; j++) {
+        for (let i = 0; i < nx - 1; i++) {
+          const k00 = idx(i, j), k10 = idx(i + 1, j), k11 = idx(i + 1, j + 1), k01 = idx(i, j + 1);
+          writer.pushQuad(makeV(k00, false), makeV(k10, false), makeV(k11, false), makeV(k01, false));
+          writer.pushQuad(makeV(k00, true),  makeV(k01, true),  makeV(k11, true),  makeV(k10, true));
+        }
+      }
+    }
+
+    if (drapeType === 'cusick') {
+      // Exact ISO 9073-9 geometry: 30cm specimen (R=150mm) on 18cm pedestal (R=90mm)
+      const nAng = 96;
+      const nRad = 24;
+      const R_DISC = 90.0;
+      const R_SPEC = 150.0;
+      const gridPos = new Float32Array((nAng + 1) * (nRad + 1) * 3);
+      const gridU = new Float32Array((nAng + 1) * (nRad + 1));
+      const gridV = new Float32Array((nAng + 1) * (nRad + 1));
+      const gridAO = new Float32Array((nAng + 1) * (nRad + 1));
+      const foldDepth = (1 - stiffness * 0.72);
+      const dropMax = 56.0 * (0.58 + 0.42 * foldDepth);
+
+      for (let j = 0; j <= nRad; j++) {
+        const vr = j / nRad;
+        const rFlat = vr * R_SPEC;
+        const over = Math.max(0, (rFlat - R_DISC) / (R_SPEC - R_DISC));
+        const overCurve = over * over * (1.25 - 0.25 * over);
+        for (let i = 0; i <= nAng; i++) {
+          const theta = (i / nAng) * Math.PI * 2;
+          const lobe = Math.sin(theta * folds + 0.4 * Math.sin(theta * 2))
+            + 0.28 * Math.cos(theta * (folds + 1) - 0.8);
+          const waveNorm = clamp(0.5 + 0.36 * lobe, 0, 1);
+          const radialPull = overCurve * (R_SPEC - R_DISC) * (0.34 + 0.36 * foldDepth * (1 - waveNorm));
+          const rCur = rFlat - radialPull;
+          const yDrop = -dropMax * overCurve * (0.62 + 0.38 * (1 - waveNorm));
+          const k = j * (nAng + 1) + i;
+          const k3 = k * 3;
+          gridPos[k3] = rCur * Math.cos(theta);
+          gridPos[k3 + 1] = yDrop + 24.0;
+          gridPos[k3 + 2] = rCur * Math.sin(theta);
+          gridU[k] = rFlat * Math.cos(theta) + R_SPEC;
+          gridV[k] = rFlat * Math.sin(theta) + R_SPEC;
+          gridAO[k] = over > 0 ? clamp(0.58 + 0.42 * waveNorm + 0.14 * (1 - over), 0.42, 1.0) : 0.96;
+        }
+      }
+
+      const writer = createMeshWriter(nAng * nRad * 4 + nAng * 4);
+      writeDoubleSidedGrid(writer, nAng + 1, nRad + 1, gridPos, gridU, gridV, gridAO);
+
+      // Add subtle cylindrical 18cm pedestal cap underneath specimen (cloth-sheet safe flag -1.0)
+      const pedCol = [0.22, 0.25, 0.31];
+      const pedFp = [0.06, 12, 0.04, -1.0];
+      const pedTop = 23.0;
+      const pedBot = -42.0;
+      for (let i = 0; i < nAng; i++) {
+        const a0 = (i / nAng) * Math.PI * 2;
+        const a1 = ((i + 1) / nAng) * Math.PI * 2;
+        const x0 = R_DISC * Math.cos(a0), z0 = R_DISC * Math.sin(a0);
+        const x1 = R_DISC * Math.cos(a1), z1 = R_DISC * Math.sin(a1);
+        const nx0 = Math.cos(a0), nz0 = Math.sin(a0);
+        const nx1 = Math.cos(a1), nz1 = Math.sin(a1);
+        writer.pushQuad(
+          [x0, pedTop, z0, nx0, 0, nz0, -nz0, 0, nx0, pedCol[0], pedCol[1], pedCol[2], pedFp, 0.72, a0, 0],
+          [x1, pedTop, z1, nx1, 0, nz1, -nz1, 0, nx1, pedCol[0], pedCol[1], pedCol[2], pedFp, 0.72, a1, 0],
+          [x1, pedBot, z1, nx1, 0, nz1, -nz1, 0, nx1, pedCol[0] * 0.7, pedCol[1] * 0.7, pedCol[2] * 0.7, pedFp, 0.55, a1, 1],
+          [x0, pedBot, z0, nx0, 0, nz0, -nz0, 0, nx0, pedCol[0] * 0.7, pedCol[1] * 0.7, pedCol[2] * 0.7, pedFp, 0.55, a0, 1]
+        );
+      }
+      return writer.finalize(1, 0);
+    }
+
+    // Default: Hanging pleated studio drape (190 x 140 mm, pinned at top edge)
+    const nx = 64;
+    const ny = 48;
+    const W = 190.0;
+    const H = 142.0;
+    const gridPos = new Float32Array(nx * ny * 3);
+    const gridU = new Float32Array(nx * ny);
+    const gridV = new Float32Array(nx * ny);
+    const gridAO = new Float32Array(nx * ny);
+    const foldAmp = (1 - stiffness * 0.62) * 18.0 + 4.5;
+
+    for (let j = 0; j < ny; j++) {
+      const v = j / (ny - 1); // 0 = top pinned, 1 = bottom hem
+      const dropEnv = Math.pow(v, 0.88);
+      for (let i = 0; i < nx; i++) {
+        const u = i / (nx - 1);
+        const pleat = Math.sin(u * Math.PI * folds + 0.32 * v * Math.sin(u * 4.2))
+          + 0.25 * Math.cos(u * Math.PI * (folds * 2 - 1) - 0.5 * v);
+        const pinch = Math.sin(Math.PI * u) * 0.08 * dropEnv;
+        const x = (u - 0.5) * W * (1 - 0.14 * dropEnv * (1 - stiffness * 0.45)) + pinch * 8.0 * (u - 0.5);
+        const y = (0.5 - v) * H + (0.04 * H * (1 - Math.cos(Math.PI * (u - 0.5) * 2)) * dropEnv);
+        const z = pleat * foldAmp * (0.20 + 0.80 * dropEnv) + 4.5 * Math.sin(v * Math.PI) * (0.5 - Math.abs(u - 0.5));
+        const k = j * nx + i;
+        const k3 = k * 3;
+        gridPos[k3] = x;
+        gridPos[k3 + 1] = y;
+        gridPos[k3 + 2] = z;
+        gridU[k] = u * W;
+        gridV[k] = v * H;
+        gridAO[k] = clamp(0.62 + 0.38 * (0.5 + 0.40 * pleat) + 0.10 * (1 - v), 0.40, 1.0);
+      }
+    }
+
+    const writer = createMeshWriter((nx - 1) * (ny - 1) * 4);
+    writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO);
+    return writer.finalize(1, 0);
+  }
+
+  root.TextileFabric3D = {
+    BUFFER_LAYOUT,
+    WOVEN_STRUCTURES: Object.keys(WOVEN_STRUCTURES),
+    KNIT_STRUCTURES: Object.keys(KNIT_STRUCTURES),
+    mergeMeshChunks,
+    buildWoven3DGeometry,
+    buildKnit3DGeometry,
+    buildDrape3DGeometry
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
