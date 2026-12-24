@@ -4305,6 +4305,7 @@
     });
     closeMobileDrawer();
     window.scrollTo({ top: 0, behavior: 'auto' });
+    if (typeof window.syncNav3dHref === 'function') window.syncNav3dHref();
 
     requestAnimationFrame(() => {
       if (viewName === 'fabric' && window.FabricStudio && window.FabricStudio.onActivate) {
@@ -4312,6 +4313,7 @@
       } else if (viewName === 'yarn' && window.YarnStudio && window.YarnStudio.onActivate) {
         window.YarnStudio.onActivate();
       }
+      if (typeof window.syncNav3dHref === 'function') window.syncNav3dHref();
     });
   }
 
@@ -4349,13 +4351,20 @@
     const navWebgl3dLink = document.getElementById('navWebgl3dLink');
     if (navWebgl3dLink) {
       const syncNav3dHref = () => {
+        if (activeView === 'fabric' && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+          navWebgl3dLink.href = window.FabricStudio.build3dHref();
+          return;
+        }
         const theme = root.classList.contains('light') ? 'light' : 'dark';
-        const view = activeView === 'fabric' ? 'woven' : 'yarn';
         const yarnTa = document.getElementById('yarn-code-input');
         const code = (yarnTa && yarnTa.value && yarnTa.value.trim().startsWith('YRN1|')) ? `&code=${encodeURIComponent(yarnTa.value.trim())}` : '';
-        navWebgl3dLink.href = `./webgl/index.html?view=${view}&theme=${theme}${code}`;
+        navWebgl3dLink.href = `./webgl/index.html?view=yarn&theme=${theme}${code}`;
       };
+      window.syncNav3dHref = syncNav3dHref;
       syncNav3dHref();
+      navWebgl3dLink.addEventListener('pointerdown', syncNav3dHref);
+      navWebgl3dLink.addEventListener('mouseenter', syncNav3dHref);
+      navWebgl3dLink.addEventListener('focus', syncNav3dHref);
       navWebgl3dLink.addEventListener('click', syncNav3dHref);
       window.addEventListener('themechange', syncNav3dHref);
     }
@@ -12654,6 +12663,7 @@
         ? 'zoom-preset ui-seg-active px-2 py-1'
         : 'zoom-preset ui-seg-idle px-2 py-1';
     });
+    if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
   }
 
   function updateMetricsUI(phys, skipInputId = null) {
@@ -14909,40 +14919,192 @@
     window.applyYarnCodeToSlot = applyYarnCodeToSlot;
     window.refreshYarnStudioLibraries = refreshYarnStudioLibraries;
 
-    const open3dFabBtn = document.getElementById('openWebgl3dFabricBtn');
-    if (open3dFabBtn) {
-      const buildFabric3dHref = () => {
-        const isKnit = state.construction === 'knit';
-        const view = isKnit ? 'knit' : 'woven';
-        const theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
-        const sim = isKnit ? state.knitYarnSim : state.warpYarnSim;
-        let code = (sim && typeof sim.code === 'string' && sim.code.trim()) ? sim.code.trim() : '';
-        if (!code) {
-          const rawFib = String((isKnit ? state.knitFiber : state.warpFiber) || 'cotton_combed').toLowerCase();
-          const f1 = ['cotton', 'polyester', 'wool', 'linen', 'silk', 'viscose', 'nylon'].find(k => rawFib.includes(k)) || 'cotton';
-          const spin = rawFib.includes('rotor') ? 'rotor' : (rawFib.includes('compact') ? 'compact_ring' : (rawFib.includes('carded') ? 'ring_carded' : (rawFib.includes('filament') || f1 === 'silk' ? 'filament' : (rawFib.includes('air') ? 'air_jet' : 'ring_combed'))));
-          const tex = clamp(Number(isKnit ? state.knitTex : state.warpTex) || 20, 2, 900);
-          const tpm = Math.round(clamp(Number(isKnit ? state.knitTpm : state.warpTpm) || 700, 0, 4000));
-          const dir = Number(isKnit ? state.knitTwistDir : state.warpTwistDir) < 0 ? 'S' : 'Z';
-          const ply = clamp(Math.round(Number(isKnit ? state.knitPly : state.warpPly) || 1), 1, 3);
-          const pat = String((isKnit ? state.knitPattern : state.warpPattern) || 'solid').toLowerCase();
-          const mode = pat === 'melange' || pat === 'marled' ? pat : 'solid';
-          const mel = Math.round(clamp(Number(isKnit ? state.knitMelangePct : state.warpMelangePct) || 0, 0, 100));
-          const c1 = normalizeHex(isKnit ? state.knitColor : state.warpColor, '#cbd5e1');
-          const c2 = normalizeHex(isKnit ? state.knitColor2 : state.warpColor2, c1);
-          const hair = spin === 'filament' ? 0 : (f1 === 'wool' ? 7.0 : (f1 === 'cotton' ? 4.5 : (f1 === 'linen' ? 3.5 : 1.5)));
-          const cvm = spin === 'filament' ? 4.0 : 12.0;
-          code = ['YRN1', f1, tex.toFixed(1).replace(/\.0$/, ''), spin, tpm, dir, ply, hair.toFixed(1), cvm.toFixed(1), mode, mel, c1, c2].join('|');
-        }
-        return `./webgl/index.html?code=${encodeURIComponent(code)}&view=${view}&theme=${theme}`;
+    const rgbArrToHex = (rgb) => '#' + [0, 1, 2].map(i => clamp(Math.round(Number(rgb && rgb[i]) || 0), 0, 255).toString(16).padStart(2, '0')).join('');
+
+    const buildSlotYrn1Code = (slot) => {
+      const sim = state[`${slot}YarnSim`];
+      const props = resolveSlotYarnProps(slot);
+      const rawFib = String(state[`${slot}Fiber`] || 'cotton_combed').toLowerCase();
+      const mapFib = () => {
+        if (rawFib === 'cotton_carded') return { f1: 'cotton', spin: 'ring_carded' };
+        if (rawFib === 'cotton_combed') return { f1: 'cotton', spin: 'ring_combed' };
+        if (rawFib === 'poly_filament') return { f1: 'polyester', spin: 'filament' };
+        if (rawFib === 'poly_spun') return { f1: 'polyester', spin: 'ring_combed' };
+        if (rawFib === 'silk') return { f1: 'silk', spin: 'filament' };
+        if (rawFib === 'wool') return { f1: 'wool', spin: 'ring_carded' };
+        if (rawFib === 'linen') return { f1: 'linen', spin: 'ring_carded' };
+        if (rawFib === 'viscose') return { f1: 'viscose', spin: 'ring_combed' };
+        if (rawFib === 'nylon') return { f1: 'nylon', spin: 'filament' };
+        const fGuess = ['cotton', 'polyester', 'wool', 'linen', 'silk', 'viscose', 'nylon'].find(k => rawFib.includes(k)) || 'cotton';
+        const sGuess = rawFib.includes('rotor') ? 'rotor' : (rawFib.includes('compact') ? 'compact_ring' : (rawFib.includes('carded') ? 'ring_carded' : (rawFib.includes('filament') ? 'filament' : (rawFib.includes('air') ? 'air_jet' : 'ring_combed'))));
+        return { f1: fGuess, spin: sGuess };
       };
-      const syncFab3dHref = () => { open3dFabBtn.href = buildFabric3dHref(); };
+      const mapped = mapFib();
+      const VALID_F = ['cotton', 'polyester', 'wool', 'linen', 'silk', 'viscose', 'nylon'];
+      const f1 = (sim && VALID_F.includes(sim.fiber1)) ? sim.fiber1 : mapped.f1;
+      const f2 = (sim && VALID_F.includes(sim.fiber2)) ? sim.fiber2 : (f1 === 'polyester' ? 'cotton' : 'polyester');
+      const blendPct = (sim && Number.isFinite(Number(sim.blendPct))) ? Math.round(clamp(Number(sim.blendPct), 0, 100)) : 100;
+      const fiberField = blendPct < 100 ? `${f1}:${f2}:${blendPct}` : f1;
+      const spin = (sim && sim.spin) ? sim.spin : mapped.spin;
+      const tex = clamp(Number(state[`${slot}Tex`]) || (sim && Number(sim.tex)) || 20, 2, 900);
+      const singleTpm = Math.round(clamp(
+        (sim && Number.isFinite(Number(sim.singleTpm))) ? Number(sim.singleTpm) : (Number(state[`${slot}Tpm`]) || 700),
+        0, 4000
+      ));
+      const singleDir = (sim && (sim.singleDir === 'S' || sim.singleDir === 'Z'))
+        ? sim.singleDir
+        : (Number(state[`${slot}TwistDir`]) < 0 ? 'S' : 'Z');
+      const ply = clamp(Math.round(Number(state[`${slot}Ply`]) || (sim && Number(sim.ply)) || 1), 1, 3);
+      const pat = String(state[`${slot}Pattern`] || 'solid').toLowerCase();
+      const colorMode = pat === 'melange'
+        ? 'melange'
+        : ((sim && sim.colorMode === 'marled' && pat === 'solid') ? 'marled' : 'solid');
+      const melPct = colorMode === 'melange'
+        ? Math.round(clamp(Number(state[`${slot}MelangePct`]) || 0, 0, 100))
+        : 0;
+      const c1 = normalizeHex(state[`${slot}Color`], '#cbd5e1');
+      const c2 = normalizeHex(state[`${slot}Color2`], c1);
+      const phi = clamp(Number(props && props.phi) || (spin === 'filament' ? 0.82 : 0.62), 0.35, 0.85);
+      const dtex = clamp(Number(props && props.dtex) || (f1 === 'wool' ? 3.5 : (f1 === 'linen' ? 2.6 : 1.5)), 0.8, 6.0);
+      const staple = Math.round(clamp(Number(props && props.staple) || (f1 === 'wool' ? 45 : (f1 === 'linen' ? 42 : 30)), 15, 80));
+      const defaultHair = spin === 'filament' ? 0 : (f1 === 'wool' ? 7.0 : (f1 === 'cotton' ? 4.5 : (f1 === 'linen' ? 3.5 : 1.8)));
+      const hair = clamp(sim && Number.isFinite(Number(sim.hair)) ? Number(sim.hair) : (Number.isFinite(Number(props && props.hair)) ? Number(props.hair) : defaultHair), 0, 12);
+      const cvm = clamp(sim && Number.isFinite(Number(sim.cvm)) ? Number(sim.cvm) : (spin === 'filament' ? 2.5 : (f1 === 'linen' ? 16.5 : 11.5)), 0, 35);
+      const slub = (sim && sim.slub) ? 1 : 0;
+      const plyTpm = Math.round(clamp((sim && Number.isFinite(Number(sim.plyTpm))) ? Number(sim.plyTpm) : (ply > 1 ? Math.round(singleTpm * 0.7) : 0), 0, 4000));
+      const plyDir = (sim && (sim.plyDir === 'S' || sim.plyDir === 'Z')) ? sim.plyDir : (singleDir === 'Z' ? 'S' : 'Z');
+      const slubDia = clamp((sim && Number.isFinite(Number(sim.slubDia))) ? Number(sim.slubDia) : 1.8, 1.2, 4.0);
+      const slubLen = clamp((sim && Number.isFinite(Number(sim.slubLen))) ? Number(sim.slubLen) : 1.8, 0.4, 40.0);
+      const slubOnSlub = (sim && sim.slubOnSlub) ? 1 : 0;
+      const slubPause = clamp((sim && Number.isFinite(Number(sim.slubPause))) ? Number(sim.slubPause) : 2.6, 0.6, 60.0);
+      const slubRamp = clamp((sim && Number.isFinite(Number(sim.slubRamp))) ? Number(sim.slubRamp) : 0.45, 0.15, 1.00);
+      const slubJitter = Math.round(clamp((sim && Number.isFinite(Number(sim.slubJitter))) ? Number(sim.slubJitter) : 35, 0, 80));
+      const slubNeck = Math.round(clamp((sim && Number.isFinite(Number(sim.slubNeck))) ? Number(sim.slubNeck) : 6, 0, 25));
+      const sosMult = clamp((sim && Number.isFinite(Number(sim.sosMult))) ? Number(sim.sosMult) : 1.35, 0.40, 2.20);
+      const sosCount = clamp(Math.round((sim && Number.isFinite(Number(sim.sosCount))) ? Number(sim.sosCount) : 1), 1, 4);
+      const sosWidth = Math.round(clamp((sim && Number.isFinite(Number(sim.sosWidth))) ? Number(sim.sosWidth) : 36, 15, 75));
+      const sosShift = Math.round(clamp((sim && Number.isFinite(Number(sim.sosShift))) ? Number(sim.sosShift) : 0, -50, 50));
+      return [
+        'YRN1', fiberField, tex.toFixed(2).replace(/\.?0+$/, ''), spin,
+        singleTpm, singleDir, ply, hair.toFixed(1), cvm.toFixed(1),
+        colorMode, melPct, c1, c2, phi.toFixed(2), dtex.toFixed(2),
+        staple, slub, plyTpm, plyDir,
+        slubDia.toFixed(2).replace(/\.?0+$/, ''), slubLen.toFixed(1),
+        slubOnSlub, slubPause.toFixed(1), slubRamp.toFixed(2),
+        slubJitter, slubNeck, sosMult.toFixed(2), sosCount, sosWidth, sosShift
+      ].join('|');
+    };
+
+    const buildFabric3dHref = () => {
+      const phys = computeActivePhysics();
+      const isKnit = state.construction === 'knit';
+      const view = (state.viewMode === 'drape' && state.drapeMode === 'cusick') ? 'drape' : (isKnit ? 'knit' : 'woven');
+      const theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+      const primaryCode = buildSlotYrn1Code(isKnit ? 'knit' : 'warp');
+      const fab = {
+        v: 1,
+        k: isKnit ? 'knit' : 'woven',
+        lbl: state.activePreset || (isKnit
+          ? ((KNIT_STRUCTURES[state.knitStructure] && KNIT_STRUCTURES[state.knitStructure].name) || 'Custom Knit')
+          : ((WEAVES[state.weaveKey] && WEAVES[state.weaveKey].name) || 'Custom Weave')),
+        side: state.side === 'back' ? 'back' : 'face',
+        dm: state.drapeMode === 'cusick' ? 'cusick' : 'hanging',
+        gsm: +Number(phys.totalGsm || 160).toFixed(1),
+        stiff: +clamp((Number(phys.drapeStiffness) || 0.4) * (Number(state.qaFinishStiffMult) || 1), 0.06, 0.96).toFixed(3)
+      };
+
+      if (!isKnit) {
+        const Rx = clamp(Math.round(Number(state.matrix[0] && state.matrix[0].length) || 2), 1, 32);
+        const Ry = clamp(Math.round(Number(state.matrix.length) || 2), 1, 32);
+        const mat = [];
+        for (let r = 0; r < Ry; r++) {
+          const row = [];
+          for (let c = 0; c < Rx; c++) row.push(getMatrixCell(c, r, Rx, Ry) ? 1 : 0);
+          mat.push(row);
+        }
+        fab.wk = state.weaveKey;
+        fab.wn = ((WEAVES[state.weaveKey] && WEAVES[state.weaveKey].name) || 'Custom Draft') + (state.side === 'back' ? ' (Back)' : '');
+        fab.mat = mat;
+        fab.epc = +Number(phys.warpEpcEff || state.warpEpc).toFixed(2);
+        fab.ppc = +Number(phys.weftPpcEff || state.weftPpc).toFixed(2);
+        fab.fl1 = +Number(state.warpFlatten).toFixed(2);
+        fab.fl2 = +Number(state.weftFlatten).toFixed(2);
+        fab.cb = +Number(phys.crimpBal !== undefined ? phys.crimpBal : 0.5).toFixed(3);
+        fab.epd = +((phys.warpEpcEff || state.warpEpc) / Math.max(0.5, phys.reedDpcEff || state.reedDpc)).toFixed(2);
+        fab.weft = buildSlotYrn1Code('weft');
+        fab.wPat = state.warpPattern;
+        fab.fPat = state.weftPattern;
+        if (state.warpPattern !== 'solid' && state.warpPattern !== 'melange') {
+          const perW = clamp(getPatternPeriod(state.warpPattern, state.warpCustomOrder), 1, 64);
+          const wRgb1 = hexToRgb(state.warpColor);
+          const wRgb2 = hexToRgb(state.warpColor2);
+          const wPal = state.warpPattern === 'custom_order' ? buildSlotPaletteRgbs('warp') : null;
+          fab.wSeq = Array.from({ length: perW }, (_, i) => rgbArrToHex(getThreadColor(i, wRgb1, wRgb2, state.warpPattern, state.warpCustomOrder, wPal)));
+        }
+        if (state.weftPattern !== 'solid' && state.weftPattern !== 'melange') {
+          const perF = clamp(getPatternPeriod(state.weftPattern, state.weftCustomOrder), 1, 64);
+          const fRgb1 = hexToRgb(state.weftColor);
+          const fRgb2 = hexToRgb(state.weftColor2);
+          const fPal = state.weftPattern === 'custom_order' ? buildSlotPaletteRgbs('weft') : null;
+          fab.fSeq = Array.from({ length: perF }, (_, i) => rgbArrToHex(getThreadColor(i, fRgb1, fRgb2, state.weftPattern, state.weftCustomOrder, fPal)));
+        }
+      } else {
+        const Rx = clamp(Math.round(Number(phys.Rx) || 4), 1, 32);
+        const Ry = clamp(Math.round(Number(phys.Ry) || 4), 1, 32);
+        const kMat = [];
+        for (let r = 0; r < Ry; r++) {
+          const row = [];
+          for (let c = 0; c < Rx; c++) row.push(getActiveKnitCell(c, r, phys));
+          kMat.push(row);
+        }
+        fab.ks = state.knitStructure;
+        fab.kn = ((KNIT_STRUCTURES[state.knitStructure] && KNIT_STRUCTURES[state.knitStructure].name) || 'Custom Knit') + (state.side === 'back' ? ' (Back)' : '');
+        fab.kMat = kMat;
+        fab.db = phys.isDoubleBed ? 1 : 0;
+        fab.ig = phys.isInterlockGating ? 1 : 0;
+        fab.rc = +clamp((phys.ribContractionPct || 0) / 100, 0, 0.52).toFixed(3);
+        fab.wpc = +Number(phys.wpc).toFixed(2);
+        fab.cpc = +Number(phys.cpc).toFixed(2);
+        fab.sl = +Number(phys.stitchLenMm).toFixed(2);
+        fab.fl = +Number(state.knitFlatten).toFixed(2);
+        fab.skew = +Number(phys.spiralityDeg || 0).toFixed(2);
+        fab.inTex = +Number(phys.inlayTex || state.knitInlayTex || 35).toFixed(1);
+        fab.inCol = normalizeHex(state.knitColor2, '#cbd5e1');
+        fab.kPat = state.knitPattern;
+        if (state.knitPattern !== 'solid' && state.knitPattern !== 'melange') {
+          const kp = getKnitPatternPeriod();
+          const perX = clamp(kp.x, 1, 16);
+          const perY = clamp(kp.y, 1, 64);
+          const mRgb1 = hexToRgb(state.knitColor);
+          const mRgb2 = hexToRgb(state.knitColor2);
+          const kPal = state.knitPattern === 'custom_order' ? buildSlotPaletteRgbs('knit') : null;
+          fab.kGrid = Array.from({ length: perY }, (_, r) =>
+            Array.from({ length: perX }, (_, c) => rgbArrToHex(getKnitColor(c, r, false, mRgb1, mRgb2, phys, kPal)))
+          );
+        }
+      }
+      return `./webgl/index.html?code=${encodeURIComponent(primaryCode)}&view=${view}&theme=${theme}&fab=${encodeURIComponent(JSON.stringify(fab))}`;
+    };
+
+    const open3dFabBtn = document.getElementById('openWebgl3dFabricBtn');
+    const syncFab3dHref = () => {
+      const href = buildFabric3dHref();
+      if (open3dFabBtn) open3dFabBtn.href = href;
+      if (typeof window.syncNav3dHref === 'function') window.syncNav3dHref();
+    };
+    window.syncFabric3dLinks = syncFab3dHref;
+    if (open3dFabBtn) {
+      open3dFabBtn.addEventListener('pointerdown', syncFab3dHref);
+      open3dFabBtn.addEventListener('mouseenter', syncFab3dHref);
+      open3dFabBtn.addEventListener('focus', syncFab3dHref);
       open3dFabBtn.addEventListener('click', syncFab3dHref);
       window.addEventListener('themechange', syncFab3dHref);
     }
+    window.__buildFabric3dHref = buildFabric3dHref;
   }
 
   window.FabricStudio = {
+    build3dHref: () => (typeof window.__buildFabric3dHref === 'function' ? window.__buildFabric3dHref() : './webgl/index.html?view=woven'),
     onActivate: () => {
       if (!fabricActivated) {
         fabricActivated = true;

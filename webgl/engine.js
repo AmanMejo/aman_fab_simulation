@@ -633,7 +633,7 @@
 
     // Fiber ribbon count per ply (total 72-108 fibers across 1-3 plies)
     const fibersPerPly = ply === 1 ? 84 : (ply === 2 ? 46 : 34);
-    const zSegs = clamp(Math.round(lengthMm * 9), 30, 56);
+    const zSegs = clamp(Math.round(lengthMm * 16), 68, 112);
     const dz = lengthMm / zSegs;
     const halfLen = lengthMm * 0.5;
     const strandTwistPerMm = (singleTpm / 1000) * sp.twistMul;
@@ -678,9 +678,9 @@
 
     // Build inner solid core spine per ply so no dark pinholes peek through loose wool/staple yarns
     for (let pi = 0; pi < ply; pi++) {
-      const coreSides = 12;
+      const coreSides = 20;
       const plyRgb = (colorMode === 'marled' && ply > 1) ? [rgb1, rgb2, rgb3][pi % 3] : rgb1;
-      const coreBase = plyRgb.map(v => v * 0.82);
+      const coreBase = plyRgb.map(v => v * 0.88);
       const pOff = pi * (zSegs + 1);
       for (let s = 0; s < zSegs; s++) {
         const z0 = -halfLen + s * dz;
@@ -731,7 +731,7 @@
         const isF2 = hash2D(seedA, 3.1) >= (blendPct / 100);
         const fOpt = isF2 ? f2 : f1;
         const phase0 = (fi / fibersPerPly) * TAU + (hash2D(seedA, 5.9) - 0.5) * 0.28;
-        const layerFrac = isFil ? (0.84 + 0.16 * hash2D(seedA, 9.7)) : (0.72 + 0.28 * hash2D(seedA, 9.7));
+        const layerFrac = isFil ? (0.93 + 0.06 * hash2D(seedA, 9.7)) : (0.84 + 0.15 * hash2D(seedA, 9.7));
         const migFreq = 0.45 + hash2D(seedA, 14.3) * 0.9;
         const migPhase = hash2D(seedA, 19.1) * TAU;
         const jitterTwist = 1 + (hash2D(seedA, 27.9) - 0.5) * sp.alignJitter;
@@ -763,9 +763,9 @@
           const invTwistMod = 1 / Math.max(0.55, m * m);
           if (s > 0) phiAcc += singleDir * TAU * strandTwistPerMm * jitterTwist * invTwistMod * dz;
 
-          const mig = Math.sin(z * migFreq + migPhase) * sp.migrationAmp * 0.16;
+          const mig = Math.sin(z * migFreq + migPhase) * sp.migrationAmp * (isFil ? 0.06 : 0.12);
           const crimp = Math.sin(z * crimpFreq + phase0 * 3.1) * crimpAmp;
-          const rr = localR * clamp(layerFrac + mig, isFil ? 0.78 : 0.68, 1.04) + crimp;
+          const rr = localR * clamp(layerFrac + mig, isFil ? 0.89 : 0.78, 1.04) + crimp;
 
           const ang = phiAcc + (fOpt.kindCode === 2 ? Math.sin(z * 3.8 + phase0) * 0.04 : 0);
           const nx = Math.cos(ang), ny = Math.sin(ang);
@@ -793,14 +793,13 @@
             const gMod = ((z + halfLen + gapOffset) % gapPeriod + gapPeriod) % gapPeriod;
             if (gMod < 0.09) wMul *= 0.22;
           }
-          const hw = baseHalfW * wMul;
+          // Curved cylindrical arc placement so ribbon edges hug the round yarn cross-section smoothly
+          const dAng = clamp((TAU / fibersPerPly) * 0.82 * wMul, 0.025, 0.34);
+          const angL = ang - dAng, angR = ang + dAng;
+          const nLx = Math.cos(angL), nLy = Math.sin(angL);
+          const nRx = Math.cos(angR), nRy = Math.sin(angR);
+          const rrL = rr * 0.994;
           const radAO = clamp(0.62 + 0.38 * ((rr / Math.max(EPS, localR) - 0.58) / 0.44), 0.48, 1.0);
-
-          // Slightly tilt ribbon edge normals for rounded micro-fiber cylindrical shading
-          const nLx = nx - bx * 0.34, nLy = ny - by * 0.34, nLz = -bz * 0.34;
-          const nLl = Math.hypot(nLx, nLy, nLz) || 1;
-          const nRx = nx + bx * 0.34, nRy = ny + by * 0.34, nRz = bz * 0.34;
-          const nRl = Math.hypot(nRx, nRy, nRz) || 1;
 
           // Slight ply-crevice darkening when fiber faces inner axis of multi-ply bundle
           let plyAO = radAO;
@@ -814,16 +813,16 @@
           // Re-tint melange along length every staple segment
           const segCol = colorMode === 'melange' ? pickFiberColor(pi, fi, z, fOpt) : fCol;
           const curL = [
-            px0 - bx * hw, py0 - by * hw, z - bz * hw,
-            nLx / nLl, nLy / nLl, nLz / nLl,
+            plyCx[pOff + s] + nLx * rrL, plyCy[pOff + s] + nLy * rrL, z,
+            nLx, nLy, 0,
             tx, ty, tz,
             segCol[0], segCol[1], segCol[2],
             fOpt.specGain, fOpt.specPow, fOpt.velvet, kindParam,
             plyAO, z, -1
           ];
           const curR = [
-            px0 + bx * hw, py0 + by * hw, z + bz * hw,
-            nRx / nRl, nRy / nRl, nRz / nRl,
+            plyCx[pOff + s] + nRx * rr, plyCy[pOff + s] + nRy * rr, z,
+            nRx, nRy, 0,
             tx, ty, tz,
             segCol[0], segCol[1], segCol[2],
             fOpt.specGain, fOpt.specPow, fOpt.velvet, kindParam,
@@ -840,7 +839,7 @@
         const isAirJet = sp.fascia;
         const stepMm = isAirJet ? 0.32 : 0.62;
         const nBands = Math.max(3, Math.floor(lengthMm / stepMm));
-        const wSegs = 14;
+        const wSegs = 24;
         for (let bi = 0; bi < nBands; bi++) {
           const zCenter = -halfLen + (bi + 0.25 + hash2D(bi + pi * 29, 77) * 0.5) * stepMm;
           const si = clamp(Math.round((zCenter + halfLen) / dz), 0, zSegs);
@@ -876,7 +875,7 @@
     // Full 3D azimuth [-pi, pi] around every ply so orbiting rotates through hairs naturally
     if (hddp.hair > 0.01) {
       const targetHairs = clamp(Math.round(hddp.hair * lengthMm * 14), 40, 420);
-      const hSegs = 4;
+      const hSegs = 7;
       for (let hi = 0; hi < targetHairs; hi++) {
         const pi = Math.floor(hash2D(hi * 11.3, 17) * ply);
         const pOff = pi * (zSegs + 1);
@@ -1032,6 +1031,9 @@
   uniform vec3 uLightTint;
   uniform sampler2D uShadowMap;
   uniform float uUseShadow;
+  uniform sampler2D uPatternTex;
+  uniform float uUsePatternTex;
+  uniform vec2 uPatternRepeatMm;
 
   out vec4 fragColor;
 
@@ -1047,24 +1049,24 @@
     p3 += dot(p3, p3.yzx + 33.33);
     return fract((p3.x + p3.y) * p3.z);
   }
-  float sampleShadow9(vec4 lp, float ndotl) {
+  float sampleShadow12(vec4 lp, float ndotl) {
     if (uUseShadow < 0.5) return 1.0;
     vec3 proj = lp.xyz / max(1e-5, lp.w);
     proj = proj * 0.5 + 0.5;
     if (proj.x <= 0.0 || proj.x >= 1.0 || proj.y <= 0.0 || proj.y >= 1.0 || proj.z <= 0.0 || proj.z >= 1.0) return 1.0;
-    float bias = max(0.0025, 0.008 * (1.0 - max(0.0, ndotl)));
-    vec2 texel = vec2(1.0 / 2048.0) * 1.4;
+    float bias = max(0.0055, 0.015 * (1.0 - max(0.0, ndotl)));
+    float ang = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+    float ca = cos(ang), sa = sin(ang);
+    float rad = 1.35 / 2048.0;
     float lit = 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2(-0.7071, -0.7071) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.7071, -0.7071) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2(-0.7071,  0.7071) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.7071,  0.7071) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2(-1.45,  0.0) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 1.45,  0.0) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.0, -1.45) * texel).r) ? 1.0 : 0.0;
-    lit += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.0,  1.45) * texel).r) ? 1.0 : 0.0;
-    return mix(0.28, 1.0, lit / 9.0);
+    for (int i = 0; i < 12; i++) {
+      float r = sqrt((float(i) + 0.5) / 12.0) * rad;
+      float th = float(i) * 2.3999632;
+      vec2 d = vec2(cos(th), sin(th));
+      vec2 o = vec2(d.x * ca - d.y * sa, d.x * sa + d.y * ca) * r;
+      lit += (proj.z - bias <= texture(uShadowMap, proj.xy + o).r) ? 1.0 : 0.0;
+    }
+    return mix(0.32, 1.0, lit / 12.0);
   }
 
   void main() {
@@ -1102,18 +1104,17 @@
       float amp = isSilk > 0.5 ? 0.022 : (isWool > 0.5 ? 0.13 : 0.085);
       float uvStep = max(fwidth(vUv.x), fwidth(vUv.y));
       float pxPerCycle = 6.2831853 / max(1e-5, freq * uvStep);
-      float aaFade = smoothstep(2.2, 6.5, pxPerCycle);
+      float aaFade = smoothstep(2.4, 7.0, pxPerCycle) * (uUsePatternTex > 0.5 ? 0.45 : 1.0);
       if (aaFade > 0.005) {
         float wX = sin(vUv.x * freq);
         float wY = sin(vUv.y * freq);
         float cwX = cos(vUv.x * freq);
         float cwY = cos(vUv.y * freq);
         N = normalize(N + (T * (cwX * amp) + B * (cwY * amp)) * aaFade);
-        float gDepth = isSilk > 0.5 ? 0.03 : 0.14;
-        fiberGroove = mix(1.0, (1.0 - gDepth) + gDepth * max(abs(wX), abs(wY)), aaFade);
-      } else {
-        // Subtle macro-safe fabric tonal softness when weave cycles are sub-pixel
-        fiberGroove = 1.0;
+        if (uUsePatternTex < 0.5) {
+          float gDepth = isSilk > 0.5 ? 0.03 : 0.14;
+          fiberGroove = mix(1.0, (1.0 - gDepth) + gDepth * max(abs(wX), abs(wY)), aaFade);
+        }
       }
     } else {
       // Subtle micro-striation normal bump along fiber ribbon cross-axis (silk smooth triangular gloss!)
@@ -1127,7 +1128,9 @@
 
     vec3 L = normalize(uLightDir);
     vec3 H = normalize(L + V);
-    vec3 albedo = toLin(vColor);
+    vec3 albedo = (isCloth && uUsePatternTex > 0.5)
+      ? toLin(texture(uPatternTex, vec2(vUv.x / max(0.05, uPatternRepeatMm.x), vUv.y / max(0.05, uPatternRepeatMm.y))).rgb)
+      : toLin(vColor);
 
     // Distinct diffuse wrap: silk drops deep into glossy liquid shadows; cotton/wool wrap powdery & matte
     float ndotl = dot(N, L);
@@ -1160,8 +1163,12 @@
                       : (isPoly > 0.5 ? (0.30 + 0.70 * anisoAlign) * 0.38
                       : (isCotton > 0.5 || isWool > 0.5 ? 0.02 : 0.14)));
 
-    float specGain = vFiberParams.x * uSpecScale;
-    float specPow = max(4.0, vFiberParams.y);
+    // Screen-space Geometric Specular AA prevents sub-pixel highlight shimmer during motion
+    float nVar = clamp(length(fwidth(N)) + 0.5 * length(fwidth(T)), 0.0, 0.75);
+    float specPowRaw = max(4.0, vFiberParams.y);
+    float specPow = max(4.0, specPowRaw / (1.0 + nVar * specPowRaw * 0.26));
+    float specEnergy = sqrt(specPow / specPowRaw);
+    float specGain = vFiberParams.x * uSpecScale * specEnergy;
     float velvet = vFiberParams.z;
 
     float lobeR = pow(sinR, specPow) * specGain * (0.30 + 0.70 * max(0.0, ndotl));
@@ -1176,7 +1183,7 @@
     float ao = clamp(vAO, 0.25, 1.08) * fiberGroove;
 
     // Silk stays deeper & richer in shadow troughs so bright pearlescent sheen pops immediately
-    float shadow = sampleShadow9(vLightPos, ndotl);
+    float shadow = sampleShadow12(vLightPos, ndotl);
     float diffScale = isSilk > 0.5 ? 0.62 : (isWool > 0.5 ? 0.86 : 0.76);
     vec3 amb = mix(vec3(0.06, 0.072, 0.095), vec3(0.20, 0.22, 0.26), uIsLight);
     if (isSilk > 0.5) amb *= 0.65;
@@ -1237,19 +1244,19 @@
       vec3 proj = vLightPos.xyz / max(1e-5, vLightPos.w);
       proj = proj * 0.5 + 0.5;
       if (proj.x > 0.0 && proj.x < 1.0 && proj.y > 0.0 && proj.y < 1.0 && proj.z > 0.0 && proj.z < 1.0) {
-        vec2 texel = vec2(1.0 / 2048.0) * 1.9;
-        float bias = 0.0022;
+        float ang = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+        float ca = cos(ang), sa = sin(ang);
+        float rad = 2.4 / 2048.0;
+        float bias = 0.0020;
         float sum = 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2(-0.7071, -0.7071) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.7071, -0.7071) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2(-0.7071,  0.7071) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.7071,  0.7071) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2(-1.6, 0.0) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 1.6, 0.0) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.0, -1.6) * texel).r) ? 1.0 : 0.0;
-        sum += (proj.z - bias <= texture(uShadowMap, proj.xy + vec2( 0.0,  1.6) * texel).r) ? 1.0 : 0.0;
-        lit = sum / 9.0;
+        for (int i = 0; i < 12; i++) {
+          float rr = sqrt((float(i) + 0.5) / 12.0) * rad;
+          float th = float(i) * 2.3999632;
+          vec2 d = vec2(cos(th), sin(th));
+          vec2 o = vec2(d.x * ca - d.y * sa, d.x * sa + d.y * ca) * rr;
+          sum += (proj.z - bias <= texture(uShadowMap, proj.xy + o).r) ? 1.0 : 0.0;
+        }
+        lit = sum / 12.0;
       }
     }
     float shOcc = 1.0 - lit;
@@ -1335,20 +1342,91 @@
   }
 
   // =========================================================================
-  // 7. Smooth Orbit / Pan / Zoom Controller
+  // 7. Smooth Inertial Damped Orbit / Pan / Zoom / Pinch Controller
   // =========================================================================
-  function attachOrbitControls(canvas, onChange, initial) {
-    const orbit = Object.assign({
+  function attachOrbitControls(canvas, onChange, initial, opts) {
+    const options = (initial && typeof initial.onSettle === 'function' && !opts) ? initial : (opts || {});
+    const initPatch = (initial && typeof initial.onSettle === 'function' && !opts) ? {} : (initial || {});
+    const baseCfg = {
       yaw: 0.48,
       pitch: 0.22,
       distance: 4.8,
       target: [0, 0, 0],
       minDist: 0.8,
       maxDist: 280
-    }, initial || {});
+    };
+    const orbit = Object.assign({}, baseCfg, initPatch);
+    orbit.target = Array.isArray(orbit.target) ? orbit.target.slice() : [0, 0, 0];
+    const goal = Object.assign({}, orbit);
+    goal.target = orbit.target.slice();
 
     let dragging = false, panMode = false, lastX = 0, lastY = 0;
+    let dampingRaf = 0, lastTickTs = 0;
+    const activePtrs = new Map();
+    let pinchStartDist = 0, pinchStartGoalDist = orbit.distance;
+
+    const raf = typeof root.requestAnimationFrame === 'function' ? root.requestAnimationFrame.bind(root) : (fn => setTimeout(() => fn(Date.now()), 16));
+    const caf = typeof root.cancelAnimationFrame === 'function' ? root.cancelAnimationFrame.bind(root) : clearTimeout;
+
+    const cancelDamping = () => {
+      if (dampingRaf) { caf(dampingRaf); dampingRaf = 0; }
+      lastTickTs = 0;
+    };
+
+    const stepDamping = (ts) => {
+      dampingRaf = 0;
+      const now = ts || Date.now();
+      const dtSec = lastTickTs > 0 ? clamp((now - lastTickTs) / 1000, 0.004, 0.06) : (1 / 60);
+      lastTickTs = now;
+      const alpha = clamp(1 - Math.exp(-dtSec * 20), 0.12, 0.65);
+
+      const dYaw = goal.yaw - orbit.yaw;
+      const dPitch = goal.pitch - orbit.pitch;
+      const dDist = goal.distance - orbit.distance;
+      const dTx = goal.target[0] - orbit.target[0];
+      const dTy = goal.target[1] - orbit.target[1];
+      const dTz = goal.target[2] - orbit.target[2];
+      const maxDelta = Math.max(
+        Math.abs(dYaw), Math.abs(dPitch), Math.abs(dDist) / Math.max(1, orbit.distance),
+        Math.abs(dTx) / Math.max(1, orbit.distance), Math.abs(dTy) / Math.max(1, orbit.distance), Math.abs(dTz) / Math.max(1, orbit.distance)
+      );
+
+      if (maxDelta < 1e-4 && !dragging) {
+        orbit.yaw = goal.yaw;
+        orbit.pitch = goal.pitch;
+        orbit.distance = goal.distance;
+        orbit.target[0] = goal.target[0];
+        orbit.target[1] = goal.target[1];
+        orbit.target[2] = goal.target[2];
+        lastTickTs = 0;
+        if (onChange) onChange(orbit);
+        if (typeof options.onSettle === 'function') options.onSettle(orbit);
+        return;
+      }
+
+      orbit.yaw += dYaw * alpha;
+      orbit.pitch += dPitch * alpha;
+      orbit.distance += dDist * alpha;
+      orbit.target[0] += dTx * alpha;
+      orbit.target[1] += dTy * alpha;
+      orbit.target[2] += dTz * alpha;
+      if (onChange) onChange(orbit);
+      dampingRaf = raf(stepDamping);
+    };
+
+    const kickDamping = () => {
+      if (!dampingRaf) dampingRaf = raf(stepDamping);
+    };
+
     const onDown = (e) => {
+      activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePtrs.size === 2) {
+        const pts = Array.from(activePtrs.values());
+        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        pinchStartGoalDist = goal.distance;
+        dragging = false;
+        return;
+      }
       dragging = true;
       panMode = e.button === 2 || e.shiftKey;
       lastX = e.clientX; lastY = e.clientY;
@@ -1357,27 +1435,46 @@
       }
     };
     const onMove = (e) => {
+      if (activePtrs.has(e.pointerId)) activePtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePtrs.size === 2 && pinchStartDist > 4) {
+        const pts = Array.from(activePtrs.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (dist > 4) {
+          goal.distance = clamp(pinchStartGoalDist * (pinchStartDist / dist), orbit.minDist, orbit.maxDist);
+          kickDamping();
+        }
+        return;
+      }
       if (!dragging) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       if (panMode) {
-        const panScale = orbit.distance * 0.0018;
-        orbit.target[0] -= (Math.cos(orbit.yaw) * dx) * panScale;
-        orbit.target[1] += dy * panScale;
-        orbit.target[2] += (Math.sin(orbit.yaw) * dx) * panScale;
+        const panScale = goal.distance * 0.0018;
+        goal.target[0] -= (Math.cos(goal.yaw) * dx) * panScale;
+        goal.target[1] += dy * panScale;
+        goal.target[2] += (Math.sin(goal.yaw) * dx) * panScale;
       } else {
-        orbit.yaw -= dx * 0.0075;
-        orbit.pitch = clamp(orbit.pitch + dy * 0.0075, -1.48, 1.48);
+        goal.yaw -= dx * 0.0075;
+        goal.pitch = clamp(goal.pitch + dy * 0.0075, -1.48, 1.48);
       }
-      if (onChange) onChange(orbit);
+      kickDamping();
     };
-    const onUp = () => { dragging = false; };
+    const onUp = (e) => {
+      if (e && e.pointerId !== undefined) activePtrs.delete(e.pointerId);
+      if (activePtrs.size < 2) pinchStartDist = 0;
+      if (activePtrs.size === 0) dragging = false;
+      else if (activePtrs.size === 1) {
+        const rem = activePtrs.values().next().value;
+        lastX = rem.x; lastY = rem.y;
+        dragging = true;
+      }
+    };
     const onWheel = (e) => {
       e.preventDefault();
       const factor = Math.exp(clamp(e.deltaY, -120, 120) * 0.0016);
-      orbit.distance = clamp(orbit.distance * factor, orbit.minDist, orbit.maxDist);
-      if (onChange) onChange(orbit);
+      goal.distance = clamp(goal.distance * factor, orbit.minDist, orbit.maxDist);
+      kickDamping();
     };
     const onCtx = (e) => e.preventDefault();
 
@@ -1391,11 +1488,22 @@
 
     return {
       orbit,
-      set(patch) {
-        Object.assign(orbit, patch);
-        if (onChange) onChange(orbit);
+      set(patch, immediate = true) {
+        if (immediate !== false) cancelDamping();
+        const t = patch && Array.isArray(patch.target) ? patch.target.slice() : null;
+        Object.assign(goal, patch);
+        if (t) goal.target = t.slice();
+        if (immediate !== false) {
+          Object.assign(orbit, patch);
+          if (t) orbit.target = t.slice();
+          if (onChange) onChange(orbit);
+        } else {
+          kickDamping();
+        }
       },
       dispose() {
+        cancelDamping();
+        activePtrs.clear();
         canvas.removeEventListener('pointerdown', onDown);
         canvas.removeEventListener('pointermove', onMove);
         canvas.removeEventListener('pointerup', onUp);
@@ -1460,7 +1568,10 @@
       specScale: gl.getUniformLocation(fiberProg, 'uSpecScale'),
       lightTint: gl.getUniformLocation(fiberProg, 'uLightTint'),
       shadowMap: gl.getUniformLocation(fiberProg, 'uShadowMap'),
-      useShadow: gl.getUniformLocation(fiberProg, 'uUseShadow')
+      useShadow: gl.getUniformLocation(fiberProg, 'uUseShadow'),
+      patternTex: gl.getUniformLocation(fiberProg, 'uPatternTex'),
+      usePatternTex: gl.getUniformLocation(fiberProg, 'uUsePatternTex'),
+      patternRepeatMm: gl.getUniformLocation(fiberProg, 'uPatternRepeatMm')
     };
     const uBg = {
       isLight: gl.getUniformLocation(bgProg, 'uIsLight')
@@ -1518,6 +1629,13 @@
       gl.bindTexture(gl.TEXTURE_2D, null);
       if (!shadowOk) console.warn('[TextileWebGL2] Shadow FBO incomplete; shadows disabled.');
     }
+
+    // Hardware-mipmapped + anisotropic cloth pattern texture
+    const extAniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+    const maxAniso = extAniso ? Math.min(8, gl.getParameter(extAniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1) : 1;
+    let patternGlTex = null;
+    let hasPatternTex = false;
+    let patternRepeatMm = [10, 10];
 
     // Progressive Print-Still FBOs (created lazily on demand)
     const extColorFloat = gl.getExtension('EXT_color_buffer_float');
@@ -1605,7 +1723,7 @@
     let floorEnabled = options.floor !== undefined ? Boolean(options.floor) : true;
     let currentDof = options.dof !== undefined ? clamp(Number(options.dof) || 0, 0, 1) : 0.38;
     let isLight = Boolean(options.isLight);
-    let grain = options.grain !== undefined ? Number(options.grain) : 0.018;
+    let grain = options.grain !== undefined ? Number(options.grain) : 0.0;
     let specScale = options.specScale !== undefined ? Number(options.specScale) : 1.0;
     let lightTint = [1.0, 0.99, 0.97];
     let lightDir = [-0.45, 0.62, 0.64];
@@ -1707,6 +1825,25 @@
           if (mesh.fiber[i] < -0.5) { isDrapeMesh = true; break; }
         }
       }
+      hasPatternTex = false;
+      if (mesh.patternTex && mesh.patternTex.data && mesh.patternTex.width > 0 && mesh.patternTex.height > 0) {
+        const pt = mesh.patternTex;
+        if (!patternGlTex) patternGlTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, patternGlTex);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, pt.width, pt.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pt.data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        if (extAniso && maxAniso > 1) {
+          gl.texParameterf(gl.TEXTURE_2D, extAniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+        }
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindTexture(gl.TEXTURE_2D, null);
+        hasPatternTex = true;
+        patternRepeatMm = [Math.max(0.05, Number(pt.repeatMmX) || 10), Math.max(0.05, Number(pt.repeatMmY) || 10)];
+      }
     }
 
     function setCamera(o) {
@@ -1773,6 +1910,8 @@
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.disable(gl.CULL_FACE);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(2.5, 4.0);
       gl.clear(gl.DEPTH_BUFFER_BIT);
 
       gl.useProgram(shadowProg);
@@ -1780,6 +1919,7 @@
       gl.uniformMatrix4fv(uShadow.lightVP, false, matLightVP);
       gl.drawArrays(gl.TRIANGLES, 0, vertCount);
 
+      gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.colorMask(true, true, true, true);
       gl.bindVertexArray(null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1859,6 +1999,13 @@
         gl.uniform3f(uFiber.lightTint, lightTint[0], lightTint[1], lightTint[2]);
         gl.uniform1i(uFiber.shadowMap, 1);
         gl.uniform1f(uFiber.useShadow, hasShadow ? 1.0 : 0.0);
+        if (hasPatternTex && patternGlTex) {
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, patternGlTex);
+        }
+        gl.uniform1i(uFiber.patternTex, 2);
+        gl.uniform1f(uFiber.usePatternTex, (hasPatternTex && patternGlTex) ? 1.0 : 0.0);
+        gl.uniform2f(uFiber.patternRepeatMm, patternRepeatMm[0], patternRepeatMm[1]);
         gl.drawArrays(gl.TRIANGLES, 0, vertCount);
       }
 
@@ -2054,6 +2201,8 @@
       disposeAccumFbos();
       if (shadowFbo) { gl.deleteFramebuffer(shadowFbo); shadowFbo = null; }
       if (shadowTex) { gl.deleteTexture(shadowTex); shadowTex = null; }
+      if (patternGlTex) { gl.deleteTexture(patternGlTex); patternGlTex = null; }
+      hasPatternTex = false;
       attrNames.forEach((n) => {
         if (buffers[n]) gl.deleteBuffer(buffers[n]);
       });

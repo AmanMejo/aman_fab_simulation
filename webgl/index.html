@@ -741,6 +741,27 @@
   }
   .still-cancel:hover { border-color: var(--rose); color: var(--rose); }
   .build-badge.show { opacity: 1; }
+  .card.hidden, .field.hidden, .grid-2.hidden, .mode-hidden { display: none !important; }
+  .sidebar-mode-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .sidebar-mode-tag span.sub {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
 
   /* Responsive */
   @media (max-width: 960px) {
@@ -792,18 +813,24 @@
   </header>
 
   <main class="workspace">
-    <aside class="sidebar" aria-label="3D Fiber and Yarn Controls">
+    <aside class="sidebar" aria-label="3D Fiber, Yarn, and Fabric Controls">
+      <div class="sidebar-mode-tag" id="sidebarModeTag">
+        <span id="sidebarModeTitle">Yarn Controls</span>
+        <span class="sub" id="sidebarModeSub">3D Fiber &amp; Twist</span>
+      </div>
+
+      <!-- YARN MODE CONTROLS -->
       <!-- Presets -->
-      <section class="card">
+      <section class="card" data-modes="yarn">
         <div class="card-head">
-          <span class="card-title">Presets</span>
+          <span class="card-title">Yarn Presets</span>
           <span class="note-mini mono" id="activePresetLabel">30s Combed Cotton</span>
         </div>
         <div class="preset-grid" id="presetGrid"></div>
       </section>
 
       <!-- Fiber & Spin -->
-      <section class="card">
+      <section class="card" data-modes="yarn">
         <div class="card-head">
           <span class="card-title">Fiber &amp; Spin System</span>
         </div>
@@ -857,7 +884,7 @@
       </section>
 
       <!-- Yarn Geometry -->
-      <section class="card">
+      <section class="card" data-modes="yarn">
         <div class="card-head">
           <span class="card-title">Yarn Structure</span>
           <span class="note-mini mono" id="lblCountNe">Ne 29.5</span>
@@ -944,7 +971,7 @@
       </section>
 
       <!-- Slub & Slub-on-Slub Drawer -->
-      <section class="card slub-card">
+      <section class="card slub-card" data-modes="yarn">
         <div class="card-head">
           <span class="card-title">Slub &amp; Slub&sup2; Profile</span>
           <button type="button" class="drawer-toggle" id="btnSlubDrawer">Expand</button>
@@ -1031,7 +1058,7 @@
       </section>
 
       <!-- Color Mode -->
-      <section class="card">
+      <section class="card" data-modes="yarn">
         <div class="card-head">
           <span class="card-title">Color &amp; Dye Mode</span>
         </div>
@@ -1065,8 +1092,436 @@
         </div>
       </section>
 
-      <!-- Studio Lighting -->
-      <section class="card">
+      <!-- WOVEN FABRIC MODE CONTROLS -->
+      <section class="card hidden" data-modes="woven">
+        <div class="card-head">
+          <span class="card-title">Woven Fabric Presets</span>
+          <span class="note-mini mono" id="wovenPresetLabel">Denim 3/1</span>
+        </div>
+        <div class="preset-grid" id="wovenPresetGrid"></div>
+      </section>
+
+      <section class="card hidden" data-modes="woven">
+        <div class="card-head">
+          <span class="card-title">Woven Construction</span>
+          <span class="note-mini mono" id="lblWovenRatio">25&times;18 /cm</span>
+        </div>
+        <label class="field">
+          <span class="field-head">Weave Structure</span>
+          <select id="selWovenStruct">
+            <option value="plain">Plain Weave (1/1)</option>
+            <option value="twill22">Twill 2/2 Z (/)</option>
+            <option value="twill_2_2_s">Twill 2/2 S (\)</option>
+            <option value="denim31">Twill 3/1 Z (Denim /)</option>
+            <option value="twill_3_1_s">Twill 3/1 S (\)</option>
+            <option value="twill_2_1_z">Twill 2/1 Z (/)</option>
+            <option value="twill_1_3_z">Twill 1/3 Weft-Faced Z</option>
+            <option value="satin5">5-End Satin (Warp-Faced)</option>
+            <option value="sateen_5">5-End Sateen (Weft-Faced)</option>
+            <option value="satin_8">8-End Satin</option>
+            <option value="herringbone">Herringbone 8-End Chevron</option>
+            <option value="crowfoot_4">Crowfoot Broken Twill</option>
+            <option value="hopsack">Hopsack / Basket 2/2</option>
+            <option value="oxford_2_1">Oxford (2-End Paired)</option>
+            <option value="warp_rib">Warp Rib 2/2</option>
+            <option value="custom2d">2D Synced Custom Draft</option>
+          </select>
+        </label>
+        <div class="grid-2">
+          <div class="field">
+            <span class="field-head">View Side</span>
+            <div class="seg" id="segWovenSide">
+              <button type="button" data-val="face" class="active">Face</button>
+              <button type="button" data-val="back">Back</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Ends / Dent</span>
+            <input type="number" id="numWovenEpd" min="0.5" max="8" step="0.5" value="1" class="mono">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Warp Ends / cm (EPC)</span><span class="field-val mono" id="lblWovenEpi">63.5 EPI</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngWovenEpc" min="4" max="90" step="1" value="25">
+            <input type="number" id="numWovenEpc" min="4" max="90" step="0.5" value="25" class="mono">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Weft Picks / cm (PPC)</span><span class="field-val mono" id="lblWovenPpi">45.7 PPI</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngWovenPpc" min="4" max="90" step="1" value="18">
+            <input type="number" id="numWovenPpc" min="4" max="90" step="0.5" value="18" class="mono">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-head"><span>Warp Flatten</span></div>
+            <input type="number" id="numWovenFl1" min="0.45" max="1.00" step="0.02" value="0.72" class="mono">
+          </div>
+          <div class="field">
+            <div class="field-head"><span>Weft Flatten</span></div>
+            <input type="number" id="numWovenFl2" min="0.45" max="1.00" step="0.02" value="0.72" class="mono">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Crimp Balance (Warp / Weft)</span><span class="field-val mono" id="lblWovenCrimp">50 / 50</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngWovenCb" min="0.08" max="0.92" step="0.01" value="0.50">
+            <input type="number" id="numWovenCb" min="0.08" max="0.92" step="0.01" value="0.50" class="mono">
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-modes="woven">
+        <div class="card-head">
+          <span class="card-title">Warp &amp; Weft Yarns</span>
+          <button type="button" class="drawer-toggle" id="btnSwapWarpWeft">Swap W/F</button>
+        </div>
+        <div class="seg" id="segWfTab">
+          <button type="button" data-val="warp" class="active">Warp (Length)</button>
+          <button type="button" data-val="weft">Weft (Width)</button>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-head">Fiber</span>
+            <select id="selWfFiber">
+              <option value="cotton">Cotton</option>
+              <option value="polyester">Polyester</option>
+              <option value="wool">Wool</option>
+              <option value="linen">Linen (Flax)</option>
+              <option value="silk">Silk (Mulberry)</option>
+              <option value="viscose">Viscose</option>
+              <option value="nylon">Nylon</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-head">Spin System</span>
+            <select id="selWfSpin">
+              <option value="ring_carded">Ring Carded</option>
+              <option value="ring_combed">Ring Combed</option>
+              <option value="compact_ring">Compact Ring</option>
+              <option value="rotor">Rotor (OE)</option>
+              <option value="air_jet">Air-Jet (MVS)</option>
+              <option value="filament">Filament</option>
+            </select>
+          </label>
+        </div>
+        <div class="field">
+          <div class="field-head"><span id="lblWfTex">Warp Tex</span><span class="field-val mono" id="lblWfNe">Ne 7.9</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngWfTex" min="2" max="200" step="1" value="75">
+            <input type="number" id="numWfTex" min="2" max="600" step="0.5" value="75" class="mono">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <span class="field-head">TPM</span>
+            <input type="number" id="numWfTpm" min="0" max="4000" step="10" value="464" class="mono">
+          </div>
+          <div class="field">
+            <span class="field-head">Twist</span>
+            <div class="seg" id="segWfDir">
+              <button type="button" data-val="Z" class="active">Z</button>
+              <button type="button" data-val="S">S</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Ply</span>
+            <div class="seg" id="segWfPly">
+              <button type="button" data-val="1" class="active">1</button>
+              <button type="button" data-val="2">2</button>
+              <button type="button" data-val="3">3</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Hairiness (H)</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngWfHair" min="0" max="12" step="0.1" value="4.2">
+            <input type="number" id="numWfHair" min="0" max="12" step="0.1" value="4.2" class="mono">
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-head">Color / Stripe Pattern</span>
+          <select id="selWfPat">
+            <option value="solid">Solid Color</option>
+            <option value="melange">Melange Blend</option>
+            <option value="marled">Marled (Multi-Ply)</option>
+            <option value="stripe2">Stripe 2&times;2</option>
+            <option value="stripe4">Stripe 4&times;4 (Gingham)</option>
+            <option value="stripe8">Stripe 8&times;8</option>
+            <option value="pin1_5">Pinstripe 1 : 5</option>
+          </select>
+        </label>
+        <div class="field hidden" id="wfMelWrap">
+          <div class="field-head"><span>Melange Ratio %</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngWfMel" min="0" max="100" step="1" value="25">
+            <input type="number" id="numWfMel" min="0" max="100" step="1" value="25" class="mono">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <span class="field-head">Color A</span>
+            <div class="color-row">
+              <input type="color" id="colWf1" value="#1e3a5f">
+              <input type="text" id="hexWf1" value="#1e3a5f" maxlength="7" class="mono">
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Color B</span>
+            <div class="color-row">
+              <input type="color" id="colWf2" value="#f4f5f7">
+              <input type="text" id="hexWf2" value="#f4f5f7" maxlength="7" class="mono">
+            </div>
+          </div>
+        </div>
+        <label class="toggle-row" for="chkWfContrast">
+          <span>Auto Contrast Weft</span>
+          <span class="switch">
+            <input type="checkbox" id="chkWfContrast">
+            <span class="switch-track"></span>
+          </span>
+        </label>
+      </section>
+
+      <!-- KNIT FABRIC MODE CONTROLS -->
+      <section class="card hidden" data-modes="knit">
+        <div class="card-head">
+          <span class="card-title">Knit Fabric Presets</span>
+          <span class="note-mini mono" id="knitPresetLabel">Single Jersey</span>
+        </div>
+        <div class="preset-grid" id="knitPresetGrid"></div>
+      </section>
+
+      <section class="card hidden" data-modes="knit">
+        <div class="card-head">
+          <span class="card-title">Knit Loop Structure</span>
+          <span class="note-mini mono" id="lblKnitRatio">16&times;19 /cm</span>
+        </div>
+        <label class="field">
+          <span class="field-head">Stitch Structure</span>
+          <select id="selKnitStruct">
+            <option value="jersey">Single Jersey (Plain Knit)</option>
+            <option value="rib11">1&times;1 Rib Knit</option>
+            <option value="rib22">2&times;2 Rib Knit</option>
+            <option value="interlock">Interlock Double Knit</option>
+            <option value="purl">Purl / Garter Stitch (1&times;1)</option>
+            <option value="pique">Lacoste Piqu&eacute; (Tuck)</option>
+            <option value="french_terry">French Terry (Inlay Loop)</option>
+            <option value="seed_moss">Seed / Moss Stitch</option>
+            <option value="custom2d">2D Synced Custom Matrix</option>
+          </select>
+        </label>
+        <div class="grid-2">
+          <div class="field">
+            <span class="field-head">View Side</span>
+            <div class="seg" id="segKnitSide">
+              <button type="button" data-val="face" class="active">Face</button>
+              <button type="button" data-val="back">Back</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Spirality (&deg;)</span>
+            <input type="number" id="numKnitSkew" min="-16" max="16" step="0.5" value="0" class="mono">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Wales / cm (WPC)</span><span class="field-val mono" id="lblKnitWpi">40.6 WPI</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngKnitWpc" min="4" max="50" step="0.5" value="16">
+            <input type="number" id="numKnitWpc" min="4" max="50" step="0.5" value="16" class="mono">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Courses / cm (CPC)</span><span class="field-val mono" id="lblKnitCpi">48.3 CPI</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngKnitCpc" min="4" max="60" step="0.5" value="19">
+            <input type="number" id="numKnitCpc" min="4" max="60" step="0.5" value="19" class="mono">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <span class="field-head">Flattening</span>
+            <input type="number" id="numKnitFlat" min="0.55" max="1.05" step="0.02" value="0.92" class="mono">
+          </div>
+          <div class="field">
+            <span class="field-head">Inlay Tex</span>
+            <input type="number" id="numKnitInlayTex" min="4" max="350" step="1" value="35" class="mono">
+          </div>
+        </div>
+      </section>
+
+      <section class="card hidden" data-modes="knit">
+        <div class="card-head">
+          <span class="card-title">Knit Yarn &amp; Feeder Stripes</span>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-head">Fiber</span>
+            <select id="selKnFiber">
+              <option value="cotton">Cotton</option>
+              <option value="polyester">Polyester</option>
+              <option value="wool">Wool</option>
+              <option value="linen">Linen (Flax)</option>
+              <option value="silk">Silk (Mulberry)</option>
+              <option value="viscose">Viscose</option>
+              <option value="nylon">Nylon</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-head">Spin System</span>
+            <select id="selKnSpin">
+              <option value="ring_carded">Ring Carded</option>
+              <option value="ring_combed">Ring Combed</option>
+              <option value="compact_ring">Compact Ring</option>
+              <option value="rotor">Rotor (OE)</option>
+              <option value="air_jet">Air-Jet (MVS)</option>
+              <option value="filament">Filament</option>
+            </select>
+          </label>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Yarn Tex</span><span class="field-val mono" id="lblKnNe">Ne 24.6</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngKnTex" min="4" max="220" step="1" value="24">
+            <input type="number" id="numKnTex" min="4" max="400" step="0.5" value="24" class="mono">
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <span class="field-head">TPM</span>
+            <input type="number" id="numKnTpm" min="0" max="4000" step="10" value="698" class="mono">
+          </div>
+          <div class="field">
+            <span class="field-head">Twist</span>
+            <div class="seg" id="segKnDir">
+              <button type="button" data-val="Z" class="active">Z</button>
+              <button type="button" data-val="S">S</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Ply</span>
+            <div class="seg" id="segKnPly">
+              <button type="button" data-val="1" class="active">1</button>
+              <button type="button" data-val="2">2</button>
+              <button type="button" data-val="3">3</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Hairiness (H)</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngKnHair" min="0" max="12" step="0.1" value="4.5">
+            <input type="number" id="numKnHair" min="0" max="12" step="0.1" value="4.5" class="mono">
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-head">Feeder Pattern</span>
+          <select id="selKnPat">
+            <option value="solid">Solid Color</option>
+            <option value="melange">Melange Blend</option>
+            <option value="stripe2">Feeder Stripe 2&times;2</option>
+            <option value="stripe4">Feeder Stripe 4&times;4</option>
+          </select>
+        </label>
+        <div class="grid-2">
+          <div class="field">
+            <span class="field-head">Main Color</span>
+            <div class="color-row">
+              <input type="color" id="colKn1" value="#4a779d">
+              <input type="text" id="hexKn1" value="#4a779d" maxlength="7" class="mono">
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Stripe / Inlay</span>
+            <div class="color-row">
+              <input type="color" id="colKn2" value="#f4f5f7">
+              <input type="text" id="hexKn2" value="#f4f5f7" maxlength="7" class="mono">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRAPE MODE CONTROLS -->
+      <section class="card hidden" data-modes="drape">
+        <div class="card-head">
+          <span class="card-title">Drape &amp; Fabric Physics</span>
+          <span class="note-mini mono" id="lblDrapeMode">Hanging</span>
+        </div>
+        <div class="field">
+          <span class="field-head">Drape Apparatus</span>
+          <div class="seg" id="segDrapeType">
+            <button type="button" data-val="hanging" class="active">Hanging</button>
+            <button type="button" data-val="cusick">Cusick 30cm</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-head">Fabric Base</span>
+          <div class="seg" id="segDrapeKind">
+            <button type="button" data-val="woven" class="active">Woven</button>
+            <button type="button" data-val="knit">Knitted</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Fabric Weight (GSM)</span><span class="field-val mono" id="lblDrapeOz">4.7 oz/yd&sup2;</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngDrapeGsm" min="35" max="600" step="5" value="160">
+            <input type="number" id="numDrapeGsm" min="35" max="750" step="1" value="160" class="mono">
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-head"><span>Drape Stiffness</span><span class="field-val mono" id="lblDrapeStiff">0.42</span></div>
+          <div class="slider-row">
+            <input type="range" id="rngDrapeStiff" min="0.08" max="0.95" step="0.01" value="0.42">
+            <input type="number" id="numDrapeStiff" min="0.08" max="0.95" step="0.01" value="0.42" class="mono">
+          </div>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-head">Fiber Optic</span>
+            <select id="selDrapeFiber">
+              <option value="cotton">Cotton (Matte)</option>
+              <option value="silk">Silk (Satin IBL)</option>
+              <option value="wool">Wool (Velvet)</option>
+              <option value="linen">Linen (Crisp)</option>
+              <option value="polyester">Polyester</option>
+              <option value="viscose">Viscose</option>
+              <option value="nylon">Nylon</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-head">Cloth Pattern</span>
+            <select id="selDrapePat">
+              <option value="solid">Solid Color</option>
+              <option value="melange">Melange</option>
+              <option value="gingham">Gingham Check</option>
+              <option value="stripe4">Stripe 4&times;4</option>
+              <option value="stripe2">Stripe 2&times;2</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <span class="field-head">Primary Color</span>
+            <div class="color-row">
+              <input type="color" id="colDrape1" value="#3b6e9c">
+              <input type="text" id="hexDrape1" value="#3b6e9c" maxlength="7" class="mono">
+            </div>
+          </div>
+          <div class="field">
+            <span class="field-head">Secondary / Weft</span>
+            <div class="color-row">
+              <input type="color" id="colDrape2" value="#f4f5f7">
+              <input type="text" id="hexDrape2" value="#f4f5f7" maxlength="7" class="mono">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Studio Lighting (always visible) -->
+      <section class="card" data-modes="all">
         <div class="card-head">
           <span class="card-title">Studio Lighting &amp; Stage</span>
         </div>
@@ -1095,7 +1550,7 @@
         <label class="toggle-row" for="chkGrain">
           <span>Photographic Film Grain</span>
           <span class="switch">
-            <input type="checkbox" id="chkGrain" checked>
+            <input type="checkbox" id="chkGrain">
             <span class="switch-track"></span>
           </span>
         </label>
@@ -1109,7 +1564,7 @@
       </section>
 
       <!-- YRN1 Code Bar -->
-      <section class="card">
+      <section class="card" data-modes="yarn">
         <div class="card-head">
           <span class="card-title">YRN1 Code Sync</span>
           <span class="note-mini mono">13 / 17 / 22 / 30 fields</span>
@@ -1207,11 +1662,14 @@
   ];
 
   const KNIT_STRUCTURES = [
-    { id: 'jersey',    label: 'Jersey' },
-    { id: 'rib11',     label: '1\u00d71 Rib' },
-    { id: 'rib22',     label: '2\u00d72 Rib' },
-    { id: 'interlock', label: 'Interlock' },
-    { id: 'purl',      label: 'Purl' }
+    { id: 'jersey',       label: 'Jersey' },
+    { id: 'rib11',        label: '1\u00d71 Rib' },
+    { id: 'rib22',        label: '2\u00d72 Rib' },
+    { id: 'interlock',    label: 'Interlock' },
+    { id: 'purl',         label: 'Purl' },
+    { id: 'pique',        label: 'Piqu\u00e9' },
+    { id: 'french_terry', label: 'French Terry' },
+    { id: 'seed_moss',    label: 'Seed/Moss' }
   ];
 
   const DRAPE_TYPES = [
@@ -1288,6 +1746,66 @@
     }
   ];
 
+  const WOVEN_PRESETS = [
+    { id: 'denim', name: 'Indigo Denim', sub: '3/1 Z \u00b7 25\u00d718 /cm', cfg: {
+      structure: 'denim31', side: 'face', epc: 25, ppc: 18, fl1: 0.72, fl2: 0.72, cb: 0.50, epd: 1, contrastWeft: false,
+      warp: { fiber1: 'cotton', spin: 'ring_carded', tex: 75, singleTpm: 464, singleDir: 'Z', ply: 1, hair: 4.5, pat: 'solid', melPct: 20, color1: '#1e3a5f', color2: '#2d527c' },
+      weft: { fiber1: 'cotton', spin: 'ring_carded', tex: 62, singleTpm: 511, singleDir: 'Z', ply: 1, hair: 4.2, pat: 'solid', melPct: 20, color1: '#eae4d3', color2: '#d8ceb8' }
+    }},
+    { id: 'poplin', name: 'Cotton Poplin', sub: 'Plain 1/1 \u00b7 48\u00d732 /cm', cfg: {
+      structure: 'plain', side: 'face', epc: 48, ppc: 32, fl1: 0.70, fl2: 0.66, cb: 0.50, epd: 1, contrastWeft: false,
+      warp: { fiber1: 'cotton', spin: 'ring_combed', tex: 15, singleTpm: 1038, singleDir: 'Z', ply: 1, hair: 3.2, pat: 'solid', melPct: 15, color1: '#f4f5f7', color2: '#d1d5db' },
+      weft: { fiber1: 'cotton', spin: 'ring_combed', tex: 15, singleTpm: 1038, singleDir: 'Z', ply: 1, hair: 3.2, pat: 'solid', melPct: 15, color1: '#e8edf2', color2: '#cbd5e1' }
+    }},
+    { id: 'silksatin', name: 'Silk Satin', sub: '5-End Satin \u00b7 IBL', cfg: {
+      structure: 'satin5', side: 'face', epc: 64, ppc: 42, fl1: 0.56, fl2: 0.56, cb: 0.45, epd: 1, contrastWeft: false,
+      warp: { fiber1: 'silk', spin: 'filament', tex: 8, singleTpm: 240, singleDir: 'Z', ply: 1, hair: 0.0, pat: 'solid', melPct: 0, color1: '#9e2a2b', color2: '#c84b31' },
+      weft: { fiber1: 'silk', spin: 'filament', tex: 12, singleTpm: 220, singleDir: 'Z', ply: 1, hair: 0.0, pat: 'solid', melPct: 0, color1: '#e6b89c', color2: '#d4a373' }
+    }},
+    { id: 'linen', name: 'Linen Canvas', sub: 'Plain 1/1 \u00b7 85 tex', cfg: {
+      structure: 'plain', side: 'face', epc: 15, ppc: 13, fl1: 0.76, fl2: 0.76, cb: 0.50, epd: 1, contrastWeft: false,
+      warp: { fiber1: 'linen', spin: 'ring_carded', tex: 85, singleTpm: 348, singleDir: 'Z', ply: 1, hair: 3.6, pat: 'melange', melPct: 24, color1: '#c4b193', color2: '#8a7658' },
+      weft: { fiber1: 'linen', spin: 'ring_carded', tex: 90, singleTpm: 338, singleDir: 'Z', ply: 1, hair: 3.4, pat: 'solid', melPct: 0, color1: '#36393f', color2: '#4f545c' }
+    }},
+    { id: 'herringbone', name: 'Herringbone Tweed', sub: '8-End Chevron \u00b7 Wool', cfg: {
+      structure: 'herringbone', side: 'face', epc: 17, ppc: 16, fl1: 0.82, fl2: 0.82, cb: 0.50, epd: 1, contrastWeft: false,
+      warp: { fiber1: 'wool', spin: 'ring_carded', tex: 60, singleTpm: 571, singleDir: 'Z', ply: 1, hair: 7.0, pat: 'melange', melPct: 25, color1: '#2b303a', color2: '#525b6b' },
+      weft: { fiber1: 'wool', spin: 'ring_carded', tex: 60, singleTpm: 571, singleDir: 'S', ply: 1, hair: 7.0, pat: 'melange', melPct: 25, color1: '#a44a2b', color2: '#c97b4b' }
+    }},
+    { id: 'gingham', name: 'Gingham Check', sub: 'Plain \u00b7 4\u00d74 Check', cfg: {
+      structure: 'plain', side: 'face', epc: 34, ppc: 32, fl1: 0.72, fl2: 0.72, cb: 0.50, epd: 1, contrastWeft: false,
+      warp: { fiber1: 'cotton', spin: 'ring_combed', tex: 18, singleTpm: 947, singleDir: 'Z', ply: 1, hair: 4.0, pat: 'stripe4', melPct: 25, color1: '#3b6e9c', color2: '#f4f5f7' },
+      weft: { fiber1: 'cotton', spin: 'ring_combed', tex: 18, singleTpm: 947, singleDir: 'Z', ply: 1, hair: 4.0, pat: 'stripe4', melPct: 25, color1: '#3b6e9c', color2: '#f4f5f7' }
+    }}
+  ];
+
+  const KNIT_PRESETS = [
+    { id: 'jersey', name: 'Single Jersey', sub: 'Plain \u00b7 18\u00d723 /cm', cfg: {
+      structure: 'jersey', side: 'face', wpc: 18, cpc: 23, fl: 0.92, skew: 3.5, ribContract: 0.0, inlayTex: 35,
+      fiber1: 'cotton', spin: 'ring_combed', tex: 22, singleTpm: 728, singleDir: 'Z', ply: 1, hair: 4.2, pat: 'solid', color1: '#4a779d', color2: '#cbd5e1'
+    }},
+    { id: 'rib22', name: '2\u00d72 Rib Knit', sub: 'Double Bed \u00b7 15\u00d718', cfg: {
+      structure: 'rib22', side: 'face', wpc: 15, cpc: 18, fl: 0.94, skew: 0.0, ribContract: 0.36, inlayTex: 40,
+      fiber1: 'cotton', spin: 'ring_combed', tex: 34, singleTpm: 585, singleDir: 'Z', ply: 1, hair: 4.0, pat: 'solid', color1: '#2b2e34', color2: '#525866'
+    }},
+    { id: 'interlock', name: 'Interlock Stripe', sub: 'Double Knit \u00b7 2\u00d72', cfg: {
+      structure: 'interlock', side: 'face', wpc: 16, cpc: 19, fl: 0.92, skew: 0.0, ribContract: 0.14, inlayTex: 35,
+      fiber1: 'cotton', spin: 'ring_combed', tex: 24, singleTpm: 698, singleDir: 'Z', ply: 1, hair: 4.5, pat: 'stripe2', color1: '#182238', color2: '#f4f5f7'
+    }},
+    { id: 'purl', name: 'Chunky Wool Purl', sub: 'Garter \u00b7 165 tex', cfg: {
+      structure: 'purl', side: 'face', wpc: 5.4, cpc: 8.5, fl: 0.96, skew: 0.0, ribContract: 0.06, inlayTex: 140,
+      fiber1: 'wool', spin: 'ring_carded', tex: 165, singleTpm: 295, singleDir: 'Z', ply: 1, hair: 7.2, pat: 'melange', color1: '#a44a2b', color2: '#e6dec8'
+    }},
+    { id: 'pique', name: 'Honeycomb Piqu\u00e9', sub: 'Cellular Tuck \u00b7 28 tex', cfg: {
+      structure: 'pique', side: 'face', wpc: 15, cpc: 19, fl: 0.92, skew: 0.5, ribContract: 0.08, inlayTex: 40,
+      fiber1: 'cotton', spin: 'ring_combed', tex: 28, singleTpm: 684, singleDir: 'Z', ply: 1, hair: 4.0, pat: 'solid', color1: '#4f5d3b', color2: '#d8dec8'
+    }},
+    { id: 'french_terry', name: 'French Terry', sub: 'Inlay Loop \u00b7 Back', cfg: {
+      structure: 'french_terry', side: 'back', wpc: 15.5, cpc: 20, fl: 0.92, skew: 0.5, ribContract: 0.05, inlayTex: 62,
+      fiber1: 'cotton', spin: 'ring_combed', tex: 24, singleTpm: 720, singleDir: 'Z', ply: 1, hair: 4.8, pat: 'solid', color1: '#475569', color2: '#eae4d3'
+    }}
+  ];
+
   const DEFAULT_CAMERAS = {
     yarn:  { yaw: 0.35, pitch: 0.16, distance: 5.2,  target: [0, 0, 0] },
     woven: { yaw: 0.42, pitch: 0.56, distance: 7.2,  target: [0, 0, 0] },
@@ -1297,19 +1815,45 @@
 
   const state = Object.assign({
     view: 'yarn',
-    wovenStructure: 'twill22',
+    wovenStructure: 'denim31',
     knitStructure: 'jersey',
     drapeType: 'hanging',
-    contrastWeft: true,
+    contrastWeft: false,
+    wfTab: 'warp',
+    wovenPresetId: 'denim',
+    knitPresetId: 'jersey',
+    wovenCfg: {
+      side: 'face', epc: 25, ppc: 18, fl1: 0.72, fl2: 0.72, cb: 0.50, epd: 1,
+      warp: { fiber1: 'cotton', spin: 'ring_carded', tex: 75, singleTpm: 464, singleDir: 'Z', ply: 1, hair: 4.5, pat: 'solid', melPct: 20, color1: '#1e3a5f', color2: '#2d527c' },
+      weft: { fiber1: 'cotton', spin: 'ring_carded', tex: 62, singleTpm: 511, singleDir: 'Z', ply: 1, hair: 4.2, pat: 'solid', melPct: 20, color1: '#eae4d3', color2: '#d8ceb8' }
+    },
+    knitCfg: {
+      side: 'face', wpc: 18, cpc: 23, fl: 0.92, skew: 3.5, ribContract: 0.0, inlayTex: 35,
+      fiber1: 'cotton', spin: 'ring_combed', tex: 22, singleTpm: 728, singleDir: 'Z', ply: 1, hair: 4.2, pat: 'solid', melPct: 25, color1: '#4a779d', color2: '#cbd5e1'
+    },
+    drapeCfg: {
+      kind: 'woven', gsm: 160, stiff: 0.42, fiber1: 'cotton', pat: 'solid', color1: '#3b6e9c', color2: '#f4f5f7'
+    },
     lightAz: 38,
     lightEl: 42,
     dof: 0.38,
     showFloor: true,
-    filmGrain: true,
+    filmGrain: false,
     isLight: false,
     presetId: 'combed30',
-    slubDrawerOpen: false
+    slubDrawerOpen: false,
+    fab2d: null
   }, PRESETS[0].data);
+
+  function buildPatternSeq(pat, c1, c2) {
+    const a = normalizeHex(c1, '#3b6e9c');
+    const b = normalizeHex(c2, '#f4f5f7');
+    if (pat === 'stripe2') return [a, a, b, b];
+    if (pat === 'stripe4') return [a, a, a, a, b, b, b, b];
+    if (pat === 'stripe8') return [a, a, a, a, a, a, a, a, b, b, b, b, b, b, b, b];
+    if (pat === 'pin1_5') return [b, a, a, a, a, a];
+    return null;
+  }
 
   const el = id => document.getElementById(id);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -1526,8 +2070,10 @@
   let stillRunToken = 0;
   let autoStillPending = false;
   let autoStillSamples = 32;
+  let idleAaTimer = null;
 
   function invalidateStill(cancelEngine = true) {
+    if (idleAaTimer) { clearTimeout(idleAaTimer); idleAaTimer = null; }
     hasConvergedStill = false;
     if (stillActive) {
       stillActive = false;
@@ -1539,6 +2085,20 @@
     if (cancelEngine && engine && typeof engine.cancelPrintStill === 'function') {
       engine.cancelPrintStill();
     }
+  }
+
+  function scheduleIdleSmoothAA(delayMs = 180) {
+    if (idleAaTimer) clearTimeout(idleAaTimer);
+    idleAaTimer = setTimeout(() => {
+      idleAaTimer = null;
+      if (stillActive || hasConvergedStill || !engine || !engine.supported || typeof engine.renderPrintStill !== 'function') return;
+      const myTok = stillRunToken;
+      engine.renderPrintStill({ samples: 10, dof: 0, areaSoftness: 0.06 }).then(res => {
+        if (myTok === stillRunToken && res && !res.cancelled) {
+          hasConvergedStill = true;
+        }
+      }).catch(() => {});
+    }, delayMs);
   }
 
   async function runPrintStill(samplesOverride) {
@@ -1668,33 +2228,129 @@
 
     if (state.view === 'woven') {
       if (typeof fab.buildWoven3DGeometry !== 'function') throw new Error('buildWoven3DGeometry missing.');
-      const weftColor = state.contrastWeft ? contrastWeftHex(state.color1) : state.color1;
-      const weftParams = Object.assign({}, base, {
-        color1: weftColor,
-        colorMode: state.contrastWeft ? 'solid' : state.colorMode
+      const f2 = (state.fab2d && state.fab2d.k === 'woven') ? state.fab2d : null;
+      const wc = state.wovenCfg;
+      const wSlot = wc.warp;
+      const fSlot = wc.weft;
+      const wMode = (wSlot.pat === 'melange' || wSlot.pat === 'marled') ? wSlot.pat : 'solid';
+      const fMode = (fSlot.pat === 'melange' || fSlot.pat === 'marled') ? fSlot.pat : 'solid';
+      const warpParams = Object.assign({}, base, {
+        fiber1: wSlot.fiber1, spin: wSlot.spin, tex: wSlot.tex,
+        singleTpm: wSlot.singleTpm, singleDir: wSlot.singleDir, ply: wSlot.ply,
+        plyTpm: wSlot.ply > 1 ? Math.round(wSlot.singleTpm * 0.7) : 0,
+        hair: wSlot.spin === 'filament' ? 0 : wSlot.hair,
+        colorMode: wMode, melangePct: wSlot.melPct, color1: wSlot.color1, color2: wSlot.color2
       });
-      return fab.buildWoven3DGeometry(Object.assign({}, base, {
-        structure: state.wovenStructure,
-        weave: state.wovenStructure,
-        warp: base,
+      const weftParams = state.contrastWeft
+        ? Object.assign({}, warpParams, { color1: contrastWeftHex(wSlot.color1), colorMode: 'solid' })
+        : Object.assign({}, base, {
+            fiber1: fSlot.fiber1, spin: fSlot.spin, tex: fSlot.tex,
+            singleTpm: fSlot.singleTpm, singleDir: fSlot.singleDir, ply: fSlot.ply,
+            plyTpm: fSlot.ply > 1 ? Math.round(fSlot.singleTpm * 0.7) : 0,
+            hair: fSlot.spin === 'filament' ? 0 : fSlot.hair,
+            colorMode: fMode, melangePct: fSlot.melPct, color1: fSlot.color1, color2: fSlot.color2
+          });
+      const customSeqW = (f2 && f2.useCustomSeq && Array.isArray(f2.wSeq) && f2.wSeq.length > 1) ? f2.wSeq : buildPatternSeq(wSlot.pat, wSlot.color1, wSlot.color2);
+      const customSeqF = state.contrastWeft ? null : ((f2 && f2.useCustomSeq && Array.isArray(f2.fSeq) && f2.fSeq.length > 1) ? f2.fSeq : buildPatternSeq(fSlot.pat, fSlot.color1, fSlot.color2));
+      let activeMat = (f2 && f2.useCustomMat && f2.mat) ? f2.mat : null;
+      if (activeMat && wc.side === 'back' && (!f2 || f2.side !== 'back')) {
+        const Rx = activeMat[0].length;
+        activeMat = activeMat.map(row => row.map((_, c) => 1 - row[Rx - 1 - c]));
+      }
+      return fab.buildWoven3DGeometry(Object.assign({}, warpParams, {
+        structure: state.wovenStructure === 'custom2d' ? 'denim31' : state.wovenStructure,
+        weave: state.wovenStructure === 'custom2d' ? 'denim31' : state.wovenStructure,
+        customMatrix: activeMat,
+        warpEpc: wc.epc,
+        weftPpc: wc.ppc,
+        warpFlatten: wc.fl1,
+        weftFlatten: wc.fl2,
+        crimpBalance: wc.cb,
+        endsPerDent: wc.epd,
+        warpThreadColors: customSeqW,
+        weftThreadColors: customSeqF,
+        warp: warpParams,
         weft: weftParams
       }));
     }
 
     if (state.view === 'knit') {
       if (typeof fab.buildKnit3DGeometry !== 'function') throw new Error('buildKnit3DGeometry missing.');
-      return fab.buildKnit3DGeometry(Object.assign({}, base, {
-        structure: state.knitStructure,
-        knit: state.knitStructure
+      const f2 = (state.fab2d && state.fab2d.k === 'knit') ? state.fab2d : null;
+      const kc = state.knitCfg;
+      const kMode = kc.pat === 'melange' ? 'melange' : 'solid';
+      const knitParams = Object.assign({}, base, {
+        fiber1: kc.fiber1, spin: kc.spin, tex: kc.tex,
+        singleTpm: kc.singleTpm, singleDir: kc.singleDir, ply: kc.ply,
+        plyTpm: kc.ply > 1 ? Math.round(kc.singleTpm * 0.7) : 0,
+        hair: kc.spin === 'filament' ? 0 : kc.hair,
+        colorMode: kMode, melangePct: kc.melPct, color1: kc.color1, color2: kc.color2
+      });
+      const builtSeq = buildPatternSeq(kc.pat, kc.color1, kc.color2);
+      const colorGrid = (f2 && f2.useCustomSeq && Array.isArray(f2.kGrid) && f2.kGrid.length > 1)
+        ? f2.kGrid
+        : (builtSeq ? builtSeq.map(c => [c]) : null);
+      return fab.buildKnit3DGeometry(Object.assign({}, knitParams, {
+        structure: state.knitStructure === 'custom2d' ? 'jersey' : state.knitStructure,
+        knit: state.knitStructure === 'custom2d' ? 'jersey' : state.knitStructure,
+        customMatrix: (f2 && f2.useCustomMat && f2.kMat) ? f2.kMat : null,
+        isDoubleBed: (f2 && f2.useCustomMat) ? !!f2.db : undefined,
+        isInterlock: (f2 && f2.useCustomMat) ? !!f2.ig : undefined,
+        ribContract: kc.ribContract,
+        wpc: kc.wpc,
+        cpc: kc.cpc,
+        knitFlatten: kc.fl,
+        spiralityDeg: kc.skew,
+        inlayTex: kc.inlayTex,
+        inlayColor: kc.color2,
+        side: kc.side,
+        colorGrid
       }));
     }
 
     if (state.view === 'drape') {
       if (typeof fab.buildDrape3DGeometry !== 'function') throw new Error('buildDrape3DGeometry missing.');
-      return fab.buildDrape3DGeometry(Object.assign({}, base, {
+      const f2 = state.fab2d;
+      const dc = state.drapeCfg;
+      const isK = dc.kind === 'knit';
+      const isFil = dc.fiber1 === 'silk' || dc.fiber1 === 'nylon';
+      const dSeq = buildPatternSeq(dc.pat === 'gingham' ? 'stripe4' : dc.pat, dc.color1, dc.color2);
+      const dParams = Object.assign({}, base, {
+        construction: dc.kind,
+        fiber1: dc.fiber1,
+        spin: isFil ? 'filament' : 'ring_combed',
+        hair: isFil ? 0 : 4.2,
+        colorMode: dc.pat === 'melange' ? 'melange' : 'solid',
+        melangePct: 28,
+        color1: dc.color1,
+        color2: dc.color2,
+        gsm: dc.gsm,
+        drapeStiffness: dc.stiff,
         drapeType: state.drapeType,
-        structure: state.drapeType === 'cusick' ? 'cusick' : state.wovenStructure
-      }));
+        structure: state.drapeType === 'cusick' ? 'cusick' : 'plain'
+      });
+      if (isK) {
+        dParams.wpc = state.knitCfg.wpc;
+        dParams.cpc = state.knitCfg.cpc;
+        dParams.colorGrid = (f2 && f2.k === 'knit' && f2.useCustomSeq && Array.isArray(f2.kGrid) && f2.kGrid.length > 1)
+          ? f2.kGrid
+          : (dSeq ? dSeq.map(c => [c]) : null);
+      } else {
+        dParams.customMatrix = (f2 && f2.k === 'woven' && f2.useCustomMat && f2.mat) ? f2.mat : null;
+        dParams.warpEpc = state.wovenCfg.epc;
+        dParams.weftPpc = state.wovenCfg.ppc;
+        dParams.warpThreadColors = (f2 && f2.k === 'woven' && f2.useCustomSeq && Array.isArray(f2.wSeq) && f2.wSeq.length > 1)
+          ? f2.wSeq
+          : (dSeq || null);
+        dParams.weftThreadColors = (f2 && f2.k === 'woven' && f2.useCustomSeq && Array.isArray(f2.fSeq) && f2.fSeq.length > 1)
+          ? f2.fSeq
+          : (dc.pat === 'gingham' ? dSeq : null);
+        dParams.weft = Object.assign({}, dParams, {
+          color1: (dc.pat === 'solid' || dc.pat === 'melange') ? dc.color2 : dc.color1,
+          colorMode: dc.pat === 'melange' ? 'melange' : 'solid'
+        });
+      }
+      return fab.buildDrape3DGeometry(dParams);
     }
 
     return null;
@@ -1788,11 +2444,13 @@
   }
 
   function updateHudBadges() {
-    const f1 = FIBERS[state.fiber1] ? FIBERS[state.fiber1].label : state.fiber1;
+    const f1Key = state.view === 'woven' ? state.wovenCfg.warp.fiber1 : (state.view === 'knit' ? state.knitCfg.fiber1 : (state.view === 'drape' ? state.drapeCfg.fiber1 : state.fiber1));
+    const spKey = state.view === 'woven' ? state.wovenCfg.warp.spin : (state.view === 'knit' ? state.knitCfg.spin : (state.view === 'drape' ? (f1Key === 'silk' ? 'filament' : 'ring_combed') : state.spin));
+    const f1 = FIBERS[f1Key] ? FIBERS[f1Key].label : f1Key;
     const f2 = FIBERS[state.fiber2] ? FIBERS[state.fiber2].label : state.fiber2;
-    const spin = SPIN_SYSTEMS[state.spin] ? SPIN_SYSTEMS[state.spin].label : state.spin;
-    const fiberTxt = state.blendPct < 100 ? `${state.blendPct}/${100 - state.blendPct} ${f1}/${f2}` : f1;
-    el('hudFiberPill').textContent = `${fiberTxt} \u00b7 ${spin}`;
+    const spin = SPIN_SYSTEMS[spKey] ? SPIN_SYSTEMS[spKey].label : spKey;
+    const fiberTxt = (state.view === 'yarn' && state.blendPct < 100) ? `${state.blendPct}/${100 - state.blendPct} ${f1}/${f2}` : f1;
+    el('hudFiberPill').textContent = state.view === 'drape' ? `${fiberTxt} \u00b7 ${state.drapeCfg.gsm} g/m\u00b2` : `${fiberTxt} \u00b7 ${spin}`;
     el('lblBlendSummary').textContent = state.blendPct < 100 ? `${state.blendPct}% ${f1} / ${100 - state.blendPct}% ${f2}` : `100% ${f1}`;
     el('lblCountNe').textContent = `Ne ${(590.5 / Math.max(1, state.tex)).toFixed(1)}`;
 
@@ -1820,13 +2478,14 @@
       }
       currentMesh = mesh;
       if (typeof engine.setFiberParams === 'function') {
-        engine.setFiberParams(Object.assign(buildParamsBase(), { grain: state.filmGrain ? 0.018 : 0 }));
+        engine.setFiberParams(Object.assign(buildParamsBase(), { grain: state.filmGrain ? 0.008 : 0 }));
       }
       engine.setSceneData(mesh);
       if (resetCamera) fitCameraToBounds(mesh.bounds);
       updateHudStats(mesh);
       lastFrameTs = 0;
       requestDraw();
+      scheduleIdleSmoothAA(200);
     } catch (err) {
       console.error('[WebGL2 Fiber Studio] Build failed:', err);
       setStatus('Build error: ' + (err && err.message ? err.message : String(err)), 'err');
@@ -1854,6 +2513,7 @@
       invalidateStill(true);
       engine.setTheme(state.isLight);
       requestDraw();
+      scheduleIdleSmoothAA(180);
     }
   }
 
@@ -1864,6 +2524,7 @@
       invalidateStill(true);
       engine.setLighting(state.lightAz, state.lightEl);
       requestDraw();
+      scheduleIdleSmoothAA(180);
     }
   }
 
@@ -1888,16 +2549,40 @@
     }
     bar.classList.remove('hidden');
 
+    const f2 = state.fab2d;
+    const hasCustom2dWoven = !!(f2 && f2.k === 'woven' && state.view === 'woven' && f2.mat);
+    const hasCustom2dKnit = !!(f2 && f2.k === 'knit' && state.view === 'knit' && f2.kMat);
+    if ((hasCustom2dWoven && state.wovenStructure === 'custom2d') || (hasCustom2dKnit && state.knitStructure === 'custom2d')) {
+      const btn2d = document.createElement('button');
+      btn2d.type = 'button';
+      btn2d.className = 'struct-btn active';
+      btn2d.textContent = `2D: ${hasCustom2dWoven ? (f2.wn || f2.lbl) : (f2.kn || f2.lbl)}`;
+      btn2d.addEventListener('click', () => {
+        f2.useCustomMat = true;
+        renderStructureBar();
+        rebuildScene(false);
+      });
+      bar.appendChild(btn2d);
+    }
+
     list.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'struct-btn' + (item.id === activeId ? ' active' : '');
       btn.textContent = item.label;
       btn.addEventListener('click', () => {
-        if (state.view === 'woven') state.wovenStructure = item.id;
-        else if (state.view === 'knit') state.knitStructure = item.id;
-        else if (state.view === 'drape') state.drapeType = item.id;
-        renderStructureBar();
+        if (state.view === 'woven') {
+          state.wovenStructure = item.id;
+          state.wovenPresetId = '';
+          if (f2 && f2.k === 'woven') f2.useCustomMat = false;
+        } else if (state.view === 'knit') {
+          state.knitStructure = item.id;
+          state.knitPresetId = '';
+          if (f2 && f2.k === 'knit') f2.useCustomMat = false;
+        } else if (state.view === 'drape') {
+          state.drapeType = item.id;
+        }
+        syncUI();
         rebuildScene(state.view === 'drape');
       });
       bar.appendChild(btn);
@@ -1914,11 +2599,35 @@
       chk.checked = state.contrastWeft;
       chk.addEventListener('change', () => {
         state.contrastWeft = chk.checked;
+        if (el('chkWfContrast')) el('chkWfContrast').checked = chk.checked;
         rebuildScene(false);
       });
       lbl.appendChild(chk);
       lbl.appendChild(document.createTextNode('Contrast Weft'));
       bar.appendChild(lbl);
+    }
+
+    if (f2) {
+      const div2 = document.createElement('span');
+      div2.className = 'struct-divider';
+      bar.appendChild(div2);
+      const syncBtn = document.createElement('button');
+      syncBtn.type = 'button';
+      syncBtn.className = 'struct-btn';
+      syncBtn.style.borderColor = 'var(--emerald)';
+      syncBtn.style.color = 'var(--emerald)';
+      syncBtn.title = 'Synced from 2D Fabric Studio — click × to clear 2D fabric overrides';
+      syncBtn.textContent = `2D Synced: ${f2.lbl || 'Custom'} \u00d7`;
+      syncBtn.addEventListener('click', () => {
+        state.fab2d = null;
+        if (state.wovenStructure === 'custom2d') state.wovenStructure = 'twill22';
+        if (state.knitStructure === 'custom2d') state.knitStructure = 'jersey';
+        state.contrastWeft = true;
+        syncUI();
+        rebuildScene(true);
+        setStatus('Cleared 2D fabric sync overrides', 'ok');
+      });
+      bar.appendChild(syncBtn);
     }
   }
 
@@ -1930,7 +2639,127 @@
     });
   }
 
+  function syncSidebarMode() {
+    const modeMeta = {
+      yarn:  ['Yarn Controls', 'Fiber, Twist, Slub & YRN1'],
+      woven: ['Woven Fabric Controls', 'Weave, EPC/PPC, Warp & Weft'],
+      knit:  ['Knit Fabric Controls', 'Stitches, WPC/CPC & Feeders'],
+      drape: ['Drape & Cloth Controls', 'Weight, Stiffness & Pattern']
+    };
+    const [title, sub] = modeMeta[state.view] || modeMeta.yarn;
+    if (el('sidebarModeTitle')) el('sidebarModeTitle').textContent = title;
+    if (el('sidebarModeSub')) el('sidebarModeSub').textContent = sub;
+    document.querySelectorAll('.sidebar .card[data-modes]').forEach(card => {
+      const modes = (card.getAttribute('data-modes') || '').split(/\s+/);
+      const show = modes.includes('all') || modes.includes(state.view);
+      card.classList.toggle('hidden', !show);
+    });
+  }
+
+  function syncFabricControlsUI() {
+    // Woven controls
+    const wc = state.wovenCfg;
+    if (el('selWovenStruct')) el('selWovenStruct').value = state.wovenStructure;
+    setActiveSeg('segWovenSide', wc.side);
+    if (el('numWovenEpd')) el('numWovenEpd').value = wc.epd;
+    if (el('rngWovenEpc')) el('rngWovenEpc').value = clamp(wc.epc, 4, 90);
+    if (el('numWovenEpc')) el('numWovenEpc').value = wc.epc;
+    if (el('lblWovenEpi')) el('lblWovenEpi').textContent = `${(wc.epc * 2.54).toFixed(1)} EPI`;
+    if (el('rngWovenPpc')) el('rngWovenPpc').value = clamp(wc.ppc, 4, 90);
+    if (el('numWovenPpc')) el('numWovenPpc').value = wc.ppc;
+    if (el('lblWovenPpi')) el('lblWovenPpi').textContent = `${(wc.ppc * 2.54).toFixed(1)} PPI`;
+    if (el('lblWovenRatio')) el('lblWovenRatio').textContent = `${wc.epc}\u00d7${wc.ppc} /cm`;
+    if (el('numWovenFl1')) el('numWovenFl1').value = Number(wc.fl1).toFixed(2);
+    if (el('numWovenFl2')) el('numWovenFl2').value = Number(wc.fl2).toFixed(2);
+    if (el('rngWovenCb')) el('rngWovenCb').value = wc.cb;
+    if (el('numWovenCb')) el('numWovenCb').value = Number(wc.cb).toFixed(2);
+    if (el('lblWovenCrimp')) el('lblWovenCrimp').textContent = `${Math.round(wc.cb * 100)} / ${Math.round((1 - wc.cb) * 100)}`;
+
+    setActiveSeg('segWfTab', state.wfTab);
+    const slot = wc[state.wfTab] || wc.warp;
+    if (el('lblWfTex')) el('lblWfTex').textContent = state.wfTab === 'warp' ? 'Warp Tex' : 'Weft Tex';
+    if (el('lblWfNe')) el('lblWfNe').textContent = `Ne ${(590.5 / Math.max(1, slot.tex)).toFixed(1)}`;
+    if (el('selWfFiber')) el('selWfFiber').value = slot.fiber1;
+    if (el('selWfSpin')) el('selWfSpin').value = slot.spin;
+    if (el('rngWfTex')) el('rngWfTex').value = clamp(slot.tex, 2, 200);
+    if (el('numWfTex')) el('numWfTex').value = slot.tex;
+    if (el('numWfTpm')) el('numWfTpm').value = slot.singleTpm;
+    setActiveSeg('segWfDir', slot.singleDir);
+    setActiveSeg('segWfPly', slot.ply);
+    if (el('rngWfHair')) el('rngWfHair').value = slot.hair;
+    if (el('numWfHair')) el('numWfHair').value = slot.hair;
+    if (el('selWfPat')) el('selWfPat').value = slot.pat;
+    if (el('wfMelWrap')) el('wfMelWrap').classList.toggle('hidden', slot.pat !== 'melange');
+    if (el('rngWfMel')) el('rngWfMel').value = slot.melPct;
+    if (el('numWfMel')) el('numWfMel').value = slot.melPct;
+    if (el('colWf1')) el('colWf1').value = normalizeHex(slot.color1);
+    if (el('hexWf1') && document.activeElement !== el('hexWf1')) el('hexWf1').value = normalizeHex(slot.color1);
+    if (el('colWf2')) el('colWf2').value = normalizeHex(slot.color2);
+    if (el('hexWf2') && document.activeElement !== el('hexWf2')) el('hexWf2').value = normalizeHex(slot.color2);
+    if (el('chkWfContrast')) el('chkWfContrast').checked = !!state.contrastWeft;
+    document.querySelectorAll('#wovenPresetGrid .preset-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-wpreset') === state.wovenPresetId);
+    });
+    const wp = WOVEN_PRESETS.find(p => p.id === state.wovenPresetId);
+    if (el('wovenPresetLabel')) el('wovenPresetLabel').textContent = state.fab2d && state.fab2d.k === 'woven' ? `2D \u00b7 ${state.fab2d.lbl}` : (wp ? wp.name : 'Custom');
+
+    // Knit controls
+    const kc = state.knitCfg;
+    if (el('selKnitStruct')) el('selKnitStruct').value = state.knitStructure;
+    setActiveSeg('segKnitSide', kc.side);
+    if (el('numKnitSkew')) el('numKnitSkew').value = kc.skew;
+    if (el('rngKnitWpc')) el('rngKnitWpc').value = clamp(kc.wpc, 4, 50);
+    if (el('numKnitWpc')) el('numKnitWpc').value = kc.wpc;
+    if (el('lblKnitWpi')) el('lblKnitWpi').textContent = `${(kc.wpc * 2.54).toFixed(1)} WPI`;
+    if (el('rngKnitCpc')) el('rngKnitCpc').value = clamp(kc.cpc, 4, 60);
+    if (el('numKnitCpc')) el('numKnitCpc').value = kc.cpc;
+    if (el('lblKnitCpi')) el('lblKnitCpi').textContent = `${(kc.cpc * 2.54).toFixed(1)} CPI`;
+    if (el('lblKnitRatio')) el('lblKnitRatio').textContent = `${kc.wpc}\u00d7${kc.cpc} /cm`;
+    if (el('numKnitFlat')) el('numKnitFlat').value = Number(kc.fl).toFixed(2);
+    if (el('numKnitInlayTex')) el('numKnitInlayTex').value = kc.inlayTex;
+    if (el('selKnFiber')) el('selKnFiber').value = kc.fiber1;
+    if (el('selKnSpin')) el('selKnSpin').value = kc.spin;
+    if (el('rngKnTex')) el('rngKnTex').value = clamp(kc.tex, 4, 220);
+    if (el('numKnTex')) el('numKnTex').value = kc.tex;
+    if (el('lblKnNe')) el('lblKnNe').textContent = `Ne ${(590.5 / Math.max(1, kc.tex)).toFixed(1)}`;
+    if (el('numKnTpm')) el('numKnTpm').value = kc.singleTpm;
+    setActiveSeg('segKnDir', kc.singleDir);
+    setActiveSeg('segKnPly', kc.ply);
+    if (el('rngKnHair')) el('rngKnHair').value = kc.hair;
+    if (el('numKnHair')) el('numKnHair').value = kc.hair;
+    if (el('selKnPat')) el('selKnPat').value = kc.pat;
+    if (el('colKn1')) el('colKn1').value = normalizeHex(kc.color1);
+    if (el('hexKn1') && document.activeElement !== el('hexKn1')) el('hexKn1').value = normalizeHex(kc.color1);
+    if (el('colKn2')) el('colKn2').value = normalizeHex(kc.color2);
+    if (el('hexKn2') && document.activeElement !== el('hexKn2')) el('hexKn2').value = normalizeHex(kc.color2);
+    document.querySelectorAll('#knitPresetGrid .preset-btn').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-kpreset') === state.knitPresetId);
+    });
+    const kp = KNIT_PRESETS.find(p => p.id === state.knitPresetId);
+    if (el('knitPresetLabel')) el('knitPresetLabel').textContent = state.fab2d && state.fab2d.k === 'knit' ? `2D \u00b7 ${state.fab2d.lbl}` : (kp ? kp.name : 'Custom');
+
+    // Drape controls
+    const dc = state.drapeCfg;
+    setActiveSeg('segDrapeType', state.drapeType);
+    setActiveSeg('segDrapeKind', dc.kind);
+    if (el('lblDrapeMode')) el('lblDrapeMode').textContent = state.drapeType === 'cusick' ? 'Cusick ISO' : 'Hanging';
+    if (el('rngDrapeGsm')) el('rngDrapeGsm').value = clamp(dc.gsm, 35, 600);
+    if (el('numDrapeGsm')) el('numDrapeGsm').value = dc.gsm;
+    if (el('lblDrapeOz')) el('lblDrapeOz').textContent = `${(dc.gsm / 33.9057).toFixed(1)} oz/yd\u00b2`;
+    if (el('rngDrapeStiff')) el('rngDrapeStiff').value = dc.stiff;
+    if (el('numDrapeStiff')) el('numDrapeStiff').value = Number(dc.stiff).toFixed(2);
+    if (el('lblDrapeStiff')) el('lblDrapeStiff').textContent = Number(dc.stiff).toFixed(2);
+    if (el('selDrapeFiber')) el('selDrapeFiber').value = dc.fiber1;
+    if (el('selDrapePat')) el('selDrapePat').value = dc.pat;
+    if (el('colDrape1')) el('colDrape1').value = normalizeHex(dc.color1);
+    if (el('hexDrape1') && document.activeElement !== el('hexDrape1')) el('hexDrape1').value = normalizeHex(dc.color1);
+    if (el('colDrape2')) el('colDrape2').value = normalizeHex(dc.color2);
+    if (el('hexDrape2') && document.activeElement !== el('hexDrape2')) el('hexDrape2').value = normalizeHex(dc.color2);
+  }
+
   function syncUI() {
+    syncSidebarMode();
+    syncFabricControlsUI();
     el('selFiber1').value = state.fiber1;
     el('selFiber2').value = state.fiber2;
     el('rngBlend').value = state.blendPct;
@@ -1995,7 +2824,9 @@
       b.classList.toggle('active', b.getAttribute('data-preset') === state.presetId);
     });
     const activePreset = PRESETS.find(p => p.id === state.presetId);
-    el('activePresetLabel').textContent = activePreset ? activePreset.name : 'Custom';
+    el('activePresetLabel').textContent = state.fab2d
+      ? `2D \u00b7 ${state.fab2d.lbl || 'Custom'}`
+      : (activePreset ? activePreset.name : 'Custom');
 
     document.querySelectorAll('.view-tab').forEach(t => {
       const on = t.getAttribute('data-view') === state.view;
@@ -2030,11 +2861,69 @@
       btn.addEventListener('click', () => {
         Object.assign(state, p.data);
         state.presetId = p.id;
+        state.fab2d = null;
+        if (state.wovenStructure === 'custom2d') state.wovenStructure = 'twill22';
+        if (state.knitStructure === 'custom2d') state.knitStructure = 'jersey';
         if (state.slub) state.slubDrawerOpen = true;
         syncUI();
         scheduleRebuild(false, 10);
       });
       grid.appendChild(btn);
+    });
+
+    WOVEN_PRESETS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-btn' + (p.id === state.wovenPresetId ? ' active' : '');
+      btn.setAttribute('data-wpreset', p.id);
+      const n = document.createElement('span'); n.className = 'preset-name'; n.textContent = p.name;
+      const s = document.createElement('span'); s.className = 'preset-sub'; s.textContent = p.sub;
+      btn.appendChild(n); btn.appendChild(s);
+      btn.addEventListener('click', () => {
+        state.wovenStructure = p.cfg.structure;
+        state.wovenCfg = {
+          side: p.cfg.side, epc: p.cfg.epc, ppc: p.cfg.ppc, fl1: p.cfg.fl1, fl2: p.cfg.fl2, cb: p.cfg.cb, epd: p.cfg.epd,
+          warp: Object.assign({}, p.cfg.warp),
+          weft: Object.assign({}, p.cfg.weft)
+        };
+        state.contrastWeft = !!p.cfg.contrastWeft;
+        state.wovenPresetId = p.id;
+        state.fab2d = null;
+        state.drapeCfg = Object.assign({}, state.drapeCfg, {
+          kind: 'woven',
+          fiber1: p.cfg.warp.fiber1,
+          pat: p.cfg.warp.pat === 'stripe4' && p.cfg.weft.pat === 'stripe4' ? 'gingham' : (p.cfg.warp.pat === 'melange' ? 'melange' : 'solid'),
+          color1: p.cfg.warp.color1,
+          color2: p.cfg.warp.pat === 'stripe4' ? p.cfg.warp.color2 : p.cfg.weft.color1
+        });
+        syncUI();
+        scheduleRebuild(false, 15);
+      });
+      if (el('wovenPresetGrid')) el('wovenPresetGrid').appendChild(btn);
+    });
+
+    KNIT_PRESETS.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-btn' + (p.id === state.knitPresetId ? ' active' : '');
+      btn.setAttribute('data-kpreset', p.id);
+      const n = document.createElement('span'); n.className = 'preset-name'; n.textContent = p.name;
+      const s = document.createElement('span'); s.className = 'preset-sub'; s.textContent = p.sub;
+      btn.appendChild(n); btn.appendChild(s);
+      btn.addEventListener('click', () => {
+        state.knitStructure = p.cfg.structure;
+        state.knitCfg = Object.assign({ melPct: 25 }, p.cfg);
+        state.knitPresetId = p.id;
+        state.fab2d = null;
+        state.drapeCfg = Object.assign({}, state.drapeCfg, {
+          kind: 'knit', fiber1: p.cfg.fiber1,
+          pat: p.cfg.pat === 'stripe2' ? 'stripe2' : (p.cfg.pat === 'melange' ? 'melange' : 'solid'),
+          color1: p.cfg.color1, color2: p.cfg.color2
+        });
+        syncUI();
+        scheduleRebuild(false, 15);
+      });
+      if (el('knitPresetGrid')) el('knitPresetGrid').appendChild(btn);
     });
   }
 
@@ -2341,8 +3230,9 @@
       state.filmGrain = e.target.checked;
       if (engine && engine.supported && typeof engine.setFiberParams === 'function') {
         invalidateStill(true);
-        engine.setFiberParams(Object.assign(buildParamsBase(), { grain: state.filmGrain ? 0.018 : 0 }));
+        engine.setFiberParams(Object.assign(buildParamsBase(), { grain: state.filmGrain ? 0.008 : 0 }));
         requestDraw();
+        scheduleIdleSmoothAA(180);
       }
     });
 
@@ -2375,6 +3265,14 @@
       const u = new URL(window.location.href);
       u.searchParams.set('code', buildYarnCode(state));
       u.searchParams.set('view', state.view);
+      if (state.fab2d) {
+        const cleanFab = Object.assign({}, state.fab2d);
+        delete cleanFab.weftPatch;
+        delete cleanFab.useCustomMat;
+        u.searchParams.set('fab', JSON.stringify(cleanFab));
+      } else {
+        u.searchParams.delete('fab');
+      }
       try {
         await navigator.clipboard.writeText(u.toString());
         setStatus('Copied shareable 3D studio URL', 'ok');
@@ -2383,6 +3281,191 @@
         try { window.history.replaceState(null, '', u.toString()); } catch {}
       }
     });
+
+    // --- Mode-specific Fabric Control Wiring ---
+    const clearWoven2d = () => { state.wovenPresetId = ''; if (state.fab2d && state.fab2d.k === 'woven') state.fab2d.useCustomSeq = false; };
+    const clearKnit2d = () => { state.knitPresetId = ''; if (state.fab2d && state.fab2d.k === 'knit') state.fab2d.useCustomSeq = false; };
+    const bindObjPaired = (rngId, numId, objGetter, key, lo, hi, opts = {}) => {
+      const rng = el(rngId), num = el(numId);
+      if (!rng || !num) return;
+      const run = (raw, fromRange) => {
+        const v0 = parseFloat(raw);
+        if (!Number.isFinite(v0)) return;
+        const v = clamp(opts.isInt ? Math.round(v0) : v0, lo, hi);
+        const obj = objGetter();
+        if (obj[key] === v) return;
+        obj[key] = v;
+        if (opts.onEdit) opts.onEdit(v);
+        if (fromRange) num.value = opts.isInt ? v : (opts.dec != null ? v.toFixed(opts.dec) : v);
+        else rng.value = clamp(v, Number(rng.min), Number(rng.max));
+        syncFabricControlsUI();
+        updateHudBadges();
+        scheduleRebuild(false, fromRange ? 65 : 30);
+      };
+      rng.addEventListener('input', () => run(rng.value, true));
+      num.addEventListener('input', () => run(num.value, false));
+      num.addEventListener('blur', () => { const v = objGetter()[key]; num.value = opts.isInt ? v : (opts.dec != null ? Number(v).toFixed(opts.dec) : v); });
+    };
+    const bindObjNum = (id, objGetter, key, lo, hi, opts = {}) => {
+      const inp = el(id);
+      if (!inp) return;
+      inp.addEventListener('input', () => {
+        const v0 = parseFloat(inp.value);
+        if (!Number.isFinite(v0)) return;
+        const v = clamp(opts.isInt ? Math.round(v0) : v0, lo, hi);
+        objGetter()[key] = v;
+        if (opts.onEdit) opts.onEdit(v);
+        scheduleRebuild(false, 40);
+      });
+      inp.addEventListener('blur', () => { inp.value = opts.dec != null ? Number(objGetter()[key]).toFixed(opts.dec) : objGetter()[key]; });
+    };
+    const bindObjColor = (pickId, hexId, objGetter, key, onEdit) => {
+      const pk = el(pickId), hx = el(hexId);
+      if (!pk || !hx) return;
+      pk.addEventListener('input', e => {
+        const norm = normalizeHex(e.target.value, objGetter()[key]);
+        objGetter()[key] = norm; hx.value = norm;
+        if (onEdit) onEdit();
+        scheduleRebuild(false, 55);
+      });
+      hx.addEventListener('input', e => {
+        const norm = normalizeHex(e.target.value, null);
+        if (!norm) return;
+        objGetter()[key] = norm; pk.value = norm;
+        if (onEdit) onEdit();
+        scheduleRebuild(false, 55);
+      });
+      hx.addEventListener('blur', () => { hx.value = normalizeHex(objGetter()[key]); });
+    };
+
+    // Woven structure & density
+    el('selWovenStruct').addEventListener('change', e => {
+      state.wovenStructure = e.target.value;
+      state.wovenPresetId = '';
+      if (state.fab2d && state.fab2d.k === 'woven') state.fab2d.useCustomMat = (e.target.value === 'custom2d');
+      syncUI();
+      scheduleRebuild(false, 15);
+    });
+    el('segWovenSide').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.wovenCfg.side = b.getAttribute('data-val');
+      syncFabricControlsUI();
+      scheduleRebuild(false, 15);
+    }));
+    bindObjNum('numWovenEpd', () => state.wovenCfg, 'epd', 0.5, 8, { dec: 1, onEdit: () => { state.wovenPresetId = ''; } });
+    bindObjPaired('rngWovenEpc', 'numWovenEpc', () => state.wovenCfg, 'epc', 4, 90, { dec: 1, onEdit: () => { state.wovenPresetId = ''; } });
+    bindObjPaired('rngWovenPpc', 'numWovenPpc', () => state.wovenCfg, 'ppc', 4, 90, { dec: 1, onEdit: () => { state.wovenPresetId = ''; } });
+    bindObjNum('numWovenFl1', () => state.wovenCfg, 'fl1', 0.45, 1.0, { dec: 2, onEdit: () => { state.wovenPresetId = ''; } });
+    bindObjNum('numWovenFl2', () => state.wovenCfg, 'fl2', 0.45, 1.0, { dec: 2, onEdit: () => { state.wovenPresetId = ''; } });
+    bindObjPaired('rngWovenCb', 'numWovenCb', () => state.wovenCfg, 'cb', 0.08, 0.92, { dec: 2, onEdit: () => { state.wovenPresetId = ''; } });
+
+    // Woven Warp / Weft tabs
+    el('segWfTab').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.wfTab = b.getAttribute('data-val');
+      syncFabricControlsUI();
+    }));
+    el('btnSwapWarpWeft').addEventListener('click', () => {
+      const tmp = state.wovenCfg.warp;
+      state.wovenCfg.warp = state.wovenCfg.weft;
+      state.wovenCfg.weft = tmp;
+      const tP = state.wovenCfg.epc; state.wovenCfg.epc = state.wovenCfg.ppc; state.wovenCfg.ppc = tP;
+      state.contrastWeft = false;
+      clearWoven2d();
+      syncUI();
+      scheduleRebuild(false, 15);
+    });
+    const wfSlot = () => state.wovenCfg[state.wfTab] || state.wovenCfg.warp;
+    el('selWfFiber').addEventListener('change', e => {
+      const s = wfSlot(); s.fiber1 = e.target.value;
+      if (s.fiber1 === 'silk') { s.spin = 'filament'; s.hair = 0; }
+      else if (FIBERS[s.fiber1]) s.hair = s.spin === 'filament' ? 0 : FIBERS[s.fiber1].hair;
+      if (state.wfTab === 'weft') state.contrastWeft = false;
+      clearWoven2d(); syncUI(); scheduleRebuild(false, 15);
+    });
+    el('selWfSpin').addEventListener('change', e => {
+      const s = wfSlot(); s.spin = e.target.value;
+      if (s.spin === 'filament') s.hair = 0;
+      else if (s.hair === 0 && FIBERS[s.fiber1]) s.hair = FIBERS[s.fiber1].hair;
+      if (state.wfTab === 'weft') state.contrastWeft = false;
+      clearWoven2d(); syncUI(); scheduleRebuild(false, 15);
+    });
+    bindObjPaired('rngWfTex', 'numWfTex', wfSlot, 'tex', 2, 600, { dec: 1, onEdit: () => { if (state.wfTab === 'weft') state.contrastWeft = false; state.wovenPresetId = ''; } });
+    bindObjNum('numWfTpm', wfSlot, 'singleTpm', 0, 4000, { isInt: true, onEdit: () => { state.wovenPresetId = ''; } });
+    el('segWfDir').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { wfSlot().singleDir = b.getAttribute('data-val'); state.wovenPresetId = ''; syncFabricControlsUI(); scheduleRebuild(false, 15); }));
+    el('segWfPly').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { wfSlot().ply = parseInt(b.getAttribute('data-val'), 10); state.wovenPresetId = ''; syncFabricControlsUI(); scheduleRebuild(false, 15); }));
+    bindObjPaired('rngWfHair', 'numWfHair', wfSlot, 'hair', 0, 12, { dec: 1, onEdit: () => { state.wovenPresetId = ''; } });
+    el('selWfPat').addEventListener('change', e => {
+      wfSlot().pat = e.target.value;
+      if (state.wfTab === 'weft') state.contrastWeft = false;
+      clearWoven2d(); syncFabricControlsUI(); scheduleRebuild(false, 15);
+    });
+    bindObjPaired('rngWfMel', 'numWfMel', wfSlot, 'melPct', 0, 100, { isInt: true, onEdit: () => { clearWoven2d(); } });
+    bindObjColor('colWf1', 'hexWf1', wfSlot, 'color1', () => { if (state.wfTab === 'weft') state.contrastWeft = false; clearWoven2d(); });
+    bindObjColor('colWf2', 'hexWf2', wfSlot, 'color2', () => { if (state.wfTab === 'weft') state.contrastWeft = false; clearWoven2d(); });
+    el('chkWfContrast').addEventListener('change', e => {
+      state.contrastWeft = e.target.checked;
+      renderStructureBar();
+      scheduleRebuild(false, 15);
+    });
+
+    // Knit controls
+    el('selKnitStruct').addEventListener('change', e => {
+      state.knitStructure = e.target.value;
+      state.knitPresetId = '';
+      if (state.fab2d && state.fab2d.k === 'knit') state.fab2d.useCustomMat = (e.target.value === 'custom2d');
+      syncUI(); scheduleRebuild(false, 15);
+    });
+    el('segKnitSide').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.knitCfg.side = b.getAttribute('data-val'); syncFabricControlsUI(); scheduleRebuild(false, 15);
+    }));
+    bindObjNum('numKnitSkew', () => state.knitCfg, 'skew', -16, 16, { dec: 1, onEdit: () => { state.knitPresetId = ''; } });
+    bindObjPaired('rngKnitWpc', 'numKnitWpc', () => state.knitCfg, 'wpc', 4, 50, { dec: 1, onEdit: () => { state.knitPresetId = ''; } });
+    bindObjPaired('rngKnitCpc', 'numKnitCpc', () => state.knitCfg, 'cpc', 4, 60, { dec: 1, onEdit: () => { state.knitPresetId = ''; } });
+    bindObjNum('numKnitFlat', () => state.knitCfg, 'fl', 0.55, 1.05, { dec: 2, onEdit: () => { state.knitPresetId = ''; } });
+    bindObjNum('numKnitInlayTex', () => state.knitCfg, 'inlayTex', 4, 350, { isInt: true, onEdit: () => { state.knitPresetId = ''; } });
+    el('selKnFiber').addEventListener('change', e => {
+      state.knitCfg.fiber1 = e.target.value;
+      if (e.target.value === 'silk') { state.knitCfg.spin = 'filament'; state.knitCfg.hair = 0; }
+      else if (FIBERS[e.target.value]) state.knitCfg.hair = state.knitCfg.spin === 'filament' ? 0 : FIBERS[e.target.value].hair;
+      clearKnit2d(); syncUI(); scheduleRebuild(false, 15);
+    });
+    el('selKnSpin').addEventListener('change', e => {
+      state.knitCfg.spin = e.target.value;
+      if (e.target.value === 'filament') state.knitCfg.hair = 0;
+      else if (state.knitCfg.hair === 0 && FIBERS[state.knitCfg.fiber1]) state.knitCfg.hair = FIBERS[state.knitCfg.fiber1].hair;
+      clearKnit2d(); syncUI(); scheduleRebuild(false, 15);
+    });
+    bindObjPaired('rngKnTex', 'numKnTex', () => state.knitCfg, 'tex', 4, 400, { dec: 1, onEdit: () => { state.knitPresetId = ''; } });
+    bindObjNum('numKnTpm', () => state.knitCfg, 'singleTpm', 0, 4000, { isInt: true, onEdit: () => { state.knitPresetId = ''; } });
+    el('segKnDir').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.knitCfg.singleDir = b.getAttribute('data-val'); state.knitPresetId = ''; syncFabricControlsUI(); scheduleRebuild(false, 15); }));
+    el('segKnPly').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { state.knitCfg.ply = parseInt(b.getAttribute('data-val'), 10); state.knitPresetId = ''; syncFabricControlsUI(); scheduleRebuild(false, 15); }));
+    bindObjPaired('rngKnHair', 'numKnHair', () => state.knitCfg, 'hair', 0, 12, { dec: 1, onEdit: () => { state.knitPresetId = ''; } });
+    el('selKnPat').addEventListener('change', e => { state.knitCfg.pat = e.target.value; clearKnit2d(); syncFabricControlsUI(); scheduleRebuild(false, 15); });
+    bindObjColor('colKn1', 'hexKn1', () => state.knitCfg, 'color1', clearKnit2d);
+    bindObjColor('colKn2', 'hexKn2', () => state.knitCfg, 'color2', clearKnit2d);
+
+    // Drape controls
+    el('segDrapeType').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.drapeType = b.getAttribute('data-val');
+      syncUI(); rebuildScene(true);
+    }));
+    el('segDrapeKind').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      state.drapeCfg.kind = b.getAttribute('data-val');
+      if (state.fab2d) state.fab2d.useCustomSeq = false;
+      syncFabricControlsUI(); scheduleRebuild(false, 20);
+    }));
+    bindObjPaired('rngDrapeGsm', 'numDrapeGsm', () => state.drapeCfg, 'gsm', 35, 750, { isInt: true });
+    bindObjPaired('rngDrapeStiff', 'numDrapeStiff', () => state.drapeCfg, 'stiff', 0.08, 0.95, { dec: 2 });
+    el('selDrapeFiber').addEventListener('change', e => {
+      state.drapeCfg.fiber1 = e.target.value;
+      updateHudBadges(); scheduleRebuild(false, 20);
+    });
+    el('selDrapePat').addEventListener('change', e => {
+      state.drapeCfg.pat = e.target.value;
+      if (state.fab2d) state.fab2d.useCustomSeq = false;
+      scheduleRebuild(false, 20);
+    });
+    bindObjColor('colDrape1', 'hexDrape1', () => state.drapeCfg, 'color1', () => { if (state.fab2d) state.fab2d.useCustomSeq = false; });
+    bindObjColor('colDrape2', 'hexDrape2', () => state.drapeCfg, 'color2', () => { if (state.fab2d) state.fab2d.useCustomSeq = false; });
 
     el('btnRetryGl').addEventListener('click', initWebGL);
 
@@ -2461,6 +3544,127 @@
           setStatus('URL code error: ' + res.error, 'err');
         }
       }
+
+      const fabRaw = sp.get('fab');
+      if (fabRaw) {
+        try {
+          const f = JSON.parse(fabRaw);
+          if (f && (f.k === 'woven' || f.k === 'knit')) {
+            const fab = {
+              v: 1,
+              k: f.k,
+              lbl: typeof f.lbl === 'string' ? f.lbl.slice(0, 64) : 'Custom Fabric',
+              side: f.side === 'back' ? 'back' : 'face',
+              dm: f.dm === 'cusick' ? 'cusick' : 'hanging',
+              gsm: Number.isFinite(Number(f.gsm)) ? clamp(Number(f.gsm), 10, 1500) : 160,
+              stiff: Number.isFinite(Number(f.stiff)) ? clamp(Number(f.stiff), 0.06, 0.96) : 0.42,
+              useCustomMat: true
+            };
+            state.drapeType = fab.dm;
+
+            if (f.k === 'woven') {
+              fab.wk = typeof f.wk === 'string' ? f.wk : 'custom';
+              fab.wn = typeof f.wn === 'string' ? f.wn.slice(0, 64) : fab.lbl;
+              fab.mat = Array.isArray(f.mat) ? f.mat : null;
+              fab.epc = Number.isFinite(Number(f.epc)) ? clamp(Number(f.epc), 4, 90) : 25;
+              fab.ppc = Number.isFinite(Number(f.ppc)) ? clamp(Number(f.ppc), 4, 90) : 20;
+              fab.fl1 = Number.isFinite(Number(f.fl1)) ? clamp(Number(f.fl1), 0.45, 1.0) : 0.72;
+              fab.fl2 = Number.isFinite(Number(f.fl2)) ? clamp(Number(f.fl2), 0.45, 1.0) : 0.72;
+              fab.cb = Number.isFinite(Number(f.cb)) ? clamp(Number(f.cb), 0.08, 0.92) : undefined;
+              fab.epd = Number.isFinite(Number(f.epd)) ? clamp(Number(f.epd), 0.5, 16) : 1;
+              if (typeof f.weft === 'string' && f.weft.trim()) {
+                fab.weft = f.weft.trim();
+                const wr = parseYarnCode(fab.weft);
+                fab.weftPatch = wr.error ? null : wr.patch;
+              }
+              if (Array.isArray(f.wSeq) && f.wSeq.length > 0) fab.wSeq = f.wSeq.slice(0, 64).map(c => normalizeHex(c, '#cbd5e1'));
+              if (Array.isArray(f.fSeq) && f.fSeq.length > 0) fab.fSeq = f.fSeq.slice(0, 64).map(c => normalizeHex(c, '#cbd5e1'));
+              if (fab.weftPatch) state.contrastWeft = false;
+              const WMAP = {
+                plain: 'plain', twill_2_2_z: 'twill22', twill_3_1_z: 'denim31',
+                satin_5: 'satin5', herringbone_8: 'herringbone', basket_2_2: 'hopsack'
+              };
+              fab.useCustomMat = true;
+              fab.useCustomSeq = true;
+              state.wovenStructure = (fab.side === 'face' && WMAP[fab.wk]) ? WMAP[fab.wk] : 'custom2d';
+              state.wovenPresetId = '';
+              state.wovenCfg = {
+                side: fab.side, epc: fab.epc, ppc: fab.ppc, fl1: fab.fl1, fl2: fab.fl2,
+                cb: fab.cb !== undefined ? fab.cb : 0.50, epd: fab.epd,
+                warp: {
+                  fiber1: state.fiber1, spin: state.spin, tex: state.tex,
+                  singleTpm: state.singleTpm, singleDir: state.singleDir, ply: state.ply, hair: state.hair,
+                  pat: (typeof f.wPat === 'string' && ['solid','melange','marled','stripe2','stripe4','stripe8','pin1_5'].includes(f.wPat)) ? f.wPat : (state.colorMode === 'melange' ? 'melange' : (state.colorMode === 'marled' ? 'marled' : 'solid')),
+                  melPct: state.melPct, color1: state.color1, color2: state.color2
+                },
+                weft: fab.weftPatch ? {
+                  fiber1: fab.weftPatch.fiber1, spin: fab.weftPatch.spin, tex: fab.weftPatch.tex,
+                  singleTpm: fab.weftPatch.singleTpm, singleDir: fab.weftPatch.singleDir, ply: fab.weftPatch.ply, hair: fab.weftPatch.hair,
+                  pat: (typeof f.fPat === 'string' && ['solid','melange','marled','stripe2','stripe4','stripe8','pin1_5'].includes(f.fPat)) ? f.fPat : (fab.weftPatch.colorMode === 'melange' ? 'melange' : (fab.weftPatch.colorMode === 'marled' ? 'marled' : 'solid')),
+                  melPct: fab.weftPatch.melPct, color1: fab.weftPatch.color1, color2: fab.weftPatch.color2
+                } : {
+                  fiber1: state.fiber1, spin: state.spin, tex: state.tex,
+                  singleTpm: state.singleTpm, singleDir: state.singleDir, ply: state.ply, hair: state.hair,
+                  pat: 'solid', melPct: 0, color1: state.color2, color2: state.color1
+                }
+              };
+              state.drapeCfg = {
+                kind: 'woven', gsm: fab.gsm, stiff: fab.stiff, fiber1: state.fiber1,
+                pat: (f.wPat === 'stripe4' && f.fPat === 'stripe4') ? 'gingham' : (f.wPat === 'stripe4' ? 'stripe4' : (f.wPat === 'stripe2' ? 'stripe2' : (state.colorMode === 'melange' ? 'melange' : 'solid'))),
+                color1: state.color1,
+                color2: (f.wPat === 'stripe4' && f.fPat === 'stripe4') ? state.color2 : (fab.weftPatch ? fab.weftPatch.color1 : state.color2)
+              };
+              state.fab2d = fab;
+              state.presetId = '';
+              setStatus(`Synced 2D Fabric: ${fab.lbl} (${fab.epc}\u00d7${fab.ppc} /cm)`, 'ok');
+            } else {
+              fab.ks = typeof f.ks === 'string' ? f.ks : 'custom';
+              fab.kn = typeof f.kn === 'string' ? f.kn.slice(0, 64) : fab.lbl;
+              fab.kMat = Array.isArray(f.kMat) ? f.kMat : null;
+              fab.db = f.db ? 1 : 0;
+              fab.ig = f.ig ? 1 : 0;
+              fab.rc = Number.isFinite(Number(f.rc)) ? clamp(Number(f.rc), 0, 0.52) : 0;
+              fab.wpc = Number.isFinite(Number(f.wpc)) ? clamp(Number(f.wpc), 4, 50) : 17;
+              fab.cpc = Number.isFinite(Number(f.cpc)) ? clamp(Number(f.cpc), 4, 60) : 22;
+              fab.sl = Number.isFinite(Number(f.sl)) ? clamp(Number(f.sl), 2.0, 14.0) : 2.8;
+              fab.fl = Number.isFinite(Number(f.fl)) ? clamp(Number(f.fl), 0.55, 1.05) : 0.92;
+              fab.skew = Number.isFinite(Number(f.skew)) ? clamp(Number(f.skew), -16, 16) : 0;
+              fab.inTex = Number.isFinite(Number(f.inTex)) ? clamp(Number(f.inTex), 4, 350) : 35;
+              fab.inCol = normalizeHex(f.inCol, '#cbd5e1');
+              if (Array.isArray(f.kGrid) && f.kGrid.length > 0) {
+                fab.kGrid = f.kGrid.slice(0, 64).map(row => Array.isArray(row) ? row.slice(0, 16).map(c => normalizeHex(c, '#cbd5e1')) : ['#cbd5e1']);
+              }
+              const KMAP = {
+                jersey: 'jersey', rib_1x1: 'rib11', rib_2x2: 'rib22', interlock: 'interlock',
+                purl_1x1: 'purl', pique: 'pique', french_terry: 'french_terry', seed_moss: 'seed_moss'
+              };
+              fab.useCustomMat = true;
+              fab.useCustomSeq = true;
+              state.knitStructure = (fab.side === 'face' && KMAP[fab.ks]) ? KMAP[fab.ks] : 'custom2d';
+              state.knitPresetId = '';
+              state.knitCfg = {
+                side: fab.side, wpc: fab.wpc, cpc: fab.cpc, fl: fab.fl, skew: fab.skew,
+                ribContract: fab.rc, inlayTex: fab.inTex,
+                fiber1: state.fiber1, spin: state.spin, tex: state.tex,
+                singleTpm: state.singleTpm, singleDir: state.singleDir, ply: state.ply, hair: state.hair,
+                pat: (typeof f.kPat === 'string' && ['solid','melange','stripe2','stripe4'].includes(f.kPat)) ? f.kPat : (state.colorMode === 'melange' ? 'melange' : 'solid'),
+                melPct: state.melPct, color1: state.color1, color2: fab.inCol || state.color2
+              };
+              state.drapeCfg = {
+                kind: 'knit', gsm: fab.gsm, stiff: fab.stiff, fiber1: state.fiber1,
+                pat: f.kPat === 'stripe2' ? 'stripe2' : (f.kPat === 'stripe4' ? 'stripe4' : (state.colorMode === 'melange' ? 'melange' : 'solid')),
+                color1: state.color1, color2: fab.inCol || state.color2
+              };
+              state.fab2d = fab;
+              state.presetId = '';
+              setStatus(`Synced 2D Knit: ${fab.lbl} (${fab.wpc}\u00d7${fab.cpc} /cm)`, 'ok');
+            }
+          }
+        } catch (fabErr) {
+          console.warn('[WebGL2 Fiber Studio] fab URL parse skipped:', fabErr);
+          setStatus('2D fabric payload error — loaded yarn only', 'warn');
+        }
+      }
     } catch (err) {
       console.warn('[WebGL2 Fiber Studio] URL parse skipped:', err);
     }
@@ -2482,7 +3686,7 @@
         antialias: true,
         preserveDrawingBuffer: true,
         isLight: state.isLight,
-        grain: state.filmGrain ? 0.018 : 0
+        grain: state.filmGrain ? 0.008 : 0
       });
     } catch (err) {
       showFallback('WebGL2 Initialization Error', err && err.message ? err.message : String(err));
@@ -2506,6 +3710,8 @@
       orbitCtrl = gl2.attachOrbitControls(canvas, cam => {
         if (cam && typeof cam === 'object') applyCamera(cam);
         else requestDraw();
+      }, null, {
+        onSettle: () => scheduleIdleSmoothAA(140)
       });
     }
 

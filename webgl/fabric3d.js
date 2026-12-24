@@ -54,6 +54,40 @@
         [1, 0, 0, 1]
       ]
     },
+    twill_2_2_z: {
+      name: 'Twill 2/2 Z',
+      matrix: [
+        [1, 1, 0, 0],
+        [0, 1, 1, 0],
+        [0, 0, 1, 1],
+        [1, 0, 0, 1]
+      ]
+    },
+    twill_2_2_s: {
+      name: 'Twill 2/2 S',
+      matrix: [
+        [1, 1, 0, 0],
+        [1, 0, 0, 1],
+        [0, 0, 1, 1],
+        [0, 1, 1, 0]
+      ]
+    },
+    twill_2_1_z: {
+      name: 'Twill 2/1 Z',
+      matrix: [
+        [1, 1, 0],
+        [0, 1, 1],
+        [1, 0, 1]
+      ]
+    },
+    twill_2_1_s: {
+      name: 'Twill 2/1 S',
+      matrix: [
+        [1, 1, 0],
+        [1, 0, 1],
+        [0, 1, 1]
+      ]
+    },
     denim31: {
       name: 'Denim 3/1 Z',
       matrix: [
@@ -63,8 +97,64 @@
         [1, 1, 0, 1]
       ]
     },
+    twill_3_1_z: {
+      name: 'Denim 3/1 Z',
+      matrix: [
+        [1, 1, 1, 0],
+        [0, 1, 1, 1],
+        [1, 0, 1, 1],
+        [1, 1, 0, 1]
+      ]
+    },
+    twill_3_1_s: {
+      name: 'Twill 3/1 S',
+      matrix: [
+        [1, 1, 1, 0],
+        [1, 1, 0, 1],
+        [1, 0, 1, 1],
+        [0, 1, 1, 1]
+      ]
+    },
+    twill_1_3_z: {
+      name: 'Twill 1/3 Z',
+      matrix: [
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1]
+      ]
+    },
+    twill_1_3_s: {
+      name: 'Twill 1/3 S',
+      matrix: [
+        [1, 0, 0, 0],
+        [0, 0, 0, 1],
+        [0, 0, 1, 0],
+        [0, 1, 0, 0]
+      ]
+    },
     satin5: {
       name: '5-End Satin',
+      matrix: [
+        [1, 0, 1, 1, 1],
+        [1, 1, 0, 1, 1],
+        [1, 1, 1, 1, 0],
+        [0, 1, 1, 1, 1],
+        [1, 1, 1, 0, 1]
+      ]
+    },
+    satin_5: {
+      name: '5-End Satin',
+      matrix: [
+        [0, 1, 1, 1, 1],
+        [1, 1, 0, 1, 1],
+        [1, 1, 1, 1, 0],
+        [1, 0, 1, 1, 1],
+        [1, 1, 1, 0, 1]
+      ]
+    },
+    sateen_5: {
+      name: '5-End Sateen',
       matrix: [
         [1, 0, 0, 0, 0],
         [0, 0, 1, 0, 0],
@@ -72,6 +162,13 @@
         [0, 1, 0, 0, 0],
         [0, 0, 0, 1, 0]
       ]
+    },
+    satin_8: {
+      name: '8-End Satin',
+      matrix: Array.from({ length: 8 }, (_, r) => {
+        const tuck = (r * 3) % 8;
+        return Array.from({ length: 8 }, (_, c) => (c === tuck ? 0 : 1));
+      })
     },
     herringbone: {
       name: 'Herringbone 8',
@@ -82,6 +179,19 @@
         [1, 0, 0, 1, 1, 0, 0, 1]
       ]
     },
+    herringbone_8: {
+      name: 'Herringbone 8',
+      matrix: [
+        [1, 1, 0, 0, 0, 0, 1, 1],
+        [0, 1, 1, 0, 0, 1, 1, 0],
+        [0, 0, 1, 1, 1, 1, 0, 0],
+        [1, 0, 0, 1, 1, 0, 0, 1]
+      ]
+    },
+    crowfoot_4: {
+      name: 'Crowfoot 4',
+      matrix: [0, 1, 3, 2].map(t => [0, 1, 2, 3].map(c => (c === t ? 0 : 1)))
+    },
     hopsack: {
       name: 'Hopsack 2/2',
       matrix: [
@@ -90,6 +200,23 @@
         [0, 0, 1, 1],
         [0, 0, 1, 1]
       ]
+    },
+    basket_2_2: {
+      name: 'Hopsack 2/2',
+      matrix: [
+        [1, 1, 0, 0],
+        [1, 1, 0, 0],
+        [0, 0, 1, 1],
+        [0, 0, 1, 1]
+      ]
+    },
+    oxford_2_1: {
+      name: 'Oxford 2/1',
+      matrix: [[1, 1, 0, 0], [0, 0, 1, 1]]
+    },
+    warp_rib: {
+      name: 'Warp Rib 2/2',
+      matrix: [[1, 0], [1, 0], [0, 1], [0, 1]]
     }
   };
 
@@ -104,7 +231,17 @@
       isDoubleBed: true, isInterlock: false, ribContract: 0.28,
       matrix: [['K', 'P'], ['K', 'P']]
     },
+    rib_1x1: {
+      name: '1×1 Rib',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.28,
+      matrix: [['K', 'P'], ['K', 'P']]
+    },
     rib22: {
+      name: '2×2 Rib',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.36,
+      matrix: [['K', 'K', 'P', 'P'], ['K', 'K', 'P', 'P']]
+    },
+    rib_2x2: {
       name: '2×2 Rib',
       isDoubleBed: true, isInterlock: false, ribContract: 0.36,
       matrix: [['K', 'K', 'P', 'P'], ['K', 'K', 'P', 'P']]
@@ -118,6 +255,26 @@
       name: 'Purl / Garter 1×1',
       isDoubleBed: true, isInterlock: false, ribContract: 0.06,
       matrix: [['K', 'K'], ['P', 'P']]
+    },
+    purl_1x1: {
+      name: 'Purl / Garter 1×1',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.06,
+      matrix: [['K', 'K'], ['P', 'P']]
+    },
+    pique: {
+      name: 'Lacoste Piqué',
+      isDoubleBed: false, isInterlock: false, ribContract: 0.08,
+      matrix: [['K', 'T', 'K', 'T'], ['K', 'K', 'K', 'K'], ['T', 'K', 'T', 'K'], ['K', 'K', 'K', 'K']]
+    },
+    french_terry: {
+      name: 'French Terry',
+      isDoubleBed: false, isInterlock: false, ribContract: 0.05,
+      matrix: [['K', 'I', 'K', 'I'], ['K', 'K', 'K', 'K'], ['I', 'K', 'I', 'K'], ['K', 'K', 'K', 'K']]
+    },
+    seed_moss: {
+      name: 'Seed / Moss Stitch',
+      isDoubleBed: true, isInterlock: false, ribContract: 0.08,
+      matrix: [['K', 'P', 'K', 'P'], ['P', 'K', 'P', 'K'], ['K', 'P', 'K', 'P'], ['P', 'K', 'P', 'K']]
     }
   };
 
@@ -704,7 +861,7 @@
 
   // Emit one helical multi-fiber yarn along a sampled 3D centerline
   // centers: array of { x, y, z, tx, ty, tz, rx, ry, rz, sMm, ao, halfW, halfH }
-  function emitMultiStrandYarn(writer, centers, spec, bundlesPerPly, threadSeed, hairBudget, isClosedRing) {
+  function emitMultiStrandYarn(writer, centers, spec, bundlesPerPly, threadSeed, hairBudget, isClosedRing, coreSidesOverride) {
     const nPts = centers.length;
     if (nPts < 2) return 0;
     const plyCount = spec.ply;
@@ -774,17 +931,17 @@
     }
     const maxStepAng = 2 * Math.PI * (strandTwistPerMm + plyTwistPerMm) * maxDSmm;
     const chordSag = Math.max(0.50, Math.cos(Math.min(Math.PI * 0.48, maxStepAng * 0.55)));
-    const safeCoreRatio = clamp(Math.min(0.64, chordSag * 0.78), 0.36, 0.64);
+    const safeCoreRatio = clamp(Math.min(0.72, chordSag * 0.80), 0.42, 0.72);
 
     // Deep-shadowed solid inner core tube inside every ply so yarns never look hollow or show smooth grey bands
-    const coreSides = plyCount > 1 ? 6 : 8;
+    const coreSides = coreSidesOverride ? Math.max(6, coreSidesOverride | 0) : (plyCount > 1 ? 10 : 14);
     const coreColBase = spec.colorMode === 'melange'
       ? [
-          0.5 * (spec.color1[0] + spec.color2[0]) * 0.60,
-          0.5 * (spec.color1[1] + spec.color2[1]) * 0.60,
-          0.5 * (spec.color1[2] + spec.color2[2]) * 0.60
+          0.5 * (spec.color1[0] + spec.color2[0]) * 0.78,
+          0.5 * (spec.color1[1] + spec.color2[1]) * 0.78,
+          0.5 * (spec.color1[2] + spec.color2[2]) * 0.78
         ]
-      : [spec.color1[0] * 0.60, spec.color1[1] * 0.60, spec.color1[2] * 0.60];
+      : [spec.color1[0] * 0.78, spec.color1[1] * 0.78, spec.color1[2] * 0.78];
     const coreFp = [spec.f1.specGain * 0.25, Math.max(4, spec.f1.specPow * 0.7), spec.f1.velvet * 0.5, spec.f1.kind];
     for (let p = 0; p < plyCount; p++) {
       const plyPhase0 = (2 * Math.PI * p) / plyCount + threadSeed * 1.13;
@@ -809,7 +966,7 @@
         const cy = c.y + fr[4] * pCy + fr[7] * pCz;
         const cz = c.z + fr[5] * pCy + fr[8] * pCz;
         ringCenters[i] = [cx, cy, cz];
-        const aoCoreBase = clamp(c.ao * 0.56, 0.18, 0.64);
+        const aoCoreBase = clamp(c.ao * 0.72, 0.34, 0.78);
         const verts = new Array(coreSides + 1);
         for (let k = 0; k <= coreSides; k++) {
           const ang = (k / coreSides) * Math.PI * 2;
@@ -855,7 +1012,8 @@
       }
     }
 
-    // Outer helical overlapping fiber ribbons hugging the solid core seamlessly
+    // Outer helical overlapping fiber ribbons hugging the elliptical ply contour smoothly (zero tangent blades!)
+    const halfAng = clamp(bAngleBase * 0.80, 0.16, 0.68);
     for (let p = 0; p < plyCount; p++) {
       const plyPhase0 = (2 * Math.PI * p) / plyCount + threadSeed * 1.13;
       const plyOrbitFrac = plyCount === 1 ? 0 : (spec.orbitR / Math.max(1e-4, spec.d * 0.5));
@@ -863,11 +1021,10 @@
 
       for (let b = 0; b < bundlesPerPly; b++) {
         const meta = assignBundleFiberAndColor(spec, p, b, threadSeed);
-        const phaseOff = b * bAngleBase + (hash2D(threadSeed * 43 + b, p * 71 + 3) - 0.5) * 0.36;
+        const phaseOff = b * bAngleBase + (hash2D(threadSeed * 43 + b, p * 71 + 3) - 0.5) * 0.30;
         const migFreq = isFil ? 0 : (0.55 + hash2D(b + threadSeed * 7, p + 19) * 0.8);
         const migPhase = hash2D(b * 13 + threadSeed, p * 23 + 5) * 6.283;
-        const ribbonHalfWidthScale = clamp((0.80 + (1.55 / Math.sqrt(bundlesPerPly))) * 1.68, 1.48, 2.48);
-        const creaseShade = 0.82 + 0.18 * hash2D(b * 5 + 3, p + threadSeed * 11);
+        const creaseShade = 0.84 + 0.16 * hash2D(b * 5 + 3, p + threadSeed * 11);
 
         let prevL = null, prevR = null;
         for (let i = 0; i < nPts; i++) {
@@ -888,35 +1045,47 @@
           // Subtle radial migration hugging the inner core tube (integrated twist phase — zero ringing!)
           const localTw = isAirJet ? 0 : (strandTwistPerMm / Math.max(0.42, Math.pow(mLocal, 0.72)));
           const sAng = phaseOff + strandPhaseArr[i];
-          const mig = isFil ? 0.94 : (0.86 + 0.12 * (0.5 + 0.5 * Math.sin(c.sMm * migFreq + migPhase)));
+          const mig = isFil ? 0.97 : (0.94 + 0.05 * (0.5 + 0.5 * Math.sin(c.sMm * migFreq + migPhase)));
           const locR = plyRadFrac * mig;
-          const lY = pCy + Math.cos(sAng) * locR;
-          const lZ = pCz + Math.sin(sAng) * locR;
 
-          // World-space offset inside elliptical flattened cross-section
-          const offY = lY * effHW;
-          const offZ = lZ * effHH;
-          const px = c.x + bx * offY + nx * offZ;
-          const py = c.y + by * offY + ny * offZ;
-          const pz = c.z + bz * offY + nz * offZ;
+          // Curved elliptical edge placement — gentle overlap guarantees zero dark seam cracks
+          const angL = sAng - halfAng;
+          const angR = sAng + halfAng;
+          const cL = Math.cos(angL), sL = Math.sin(angL);
+          const cR = Math.cos(angR), sR = Math.sin(angR);
+          const locRL = locR * 0.992;
+          const offYL = (pCy + cL * locRL) * effHW;
+          const offZL = (pCz + sL * locRL) * effHH;
+          const offYR = (pCy + cR * locR) * effHW;
+          const offZR = (pCz + sR * locR) * effHH;
 
-          // Outward radial normal of fiber ribbon on ply
-          const rOy = Math.cos(sAng) / Math.max(1e-4, effHW);
-          const rOz = Math.sin(sAng) / Math.max(1e-4, effHH);
-          let rnX = bx * rOy + nx * rOz;
-          let rnY = by * rOy + ny * rOz;
-          let rnZ = bz * rOy + nz * rOz;
-          const rnL = Math.hypot(rnX, rnY, rnZ) || 1;
-          rnX /= rnL; rnY /= rnL; rnZ /= rnL;
+          const pxL = c.x + bx * offYL + nx * offZL;
+          const pyL = c.y + by * offYL + ny * offZL;
+          const pzL = c.z + bz * offYL + nz * offZL;
+          const pxR = c.x + bx * offYR + nx * offZR;
+          const pyR = c.y + by * offYR + ny * offZR;
+          const pzR = c.z + bz * offYR + nz * offZR;
 
-          // Ribbon width vector tangent to ply circumference (widen so ribbons overlap cleanly)
+          // Smooth outward elliptical normals at angL and angR (no flat plank breaks!)
+          const invHW = 1 / Math.max(1e-4, effHW);
+          const invHH = 1 / Math.max(1e-4, effHH);
+          const rOyL = cL * invHW, rOzL = sL * invHH;
+          let nLx = bx * rOyL + nx * rOzL, nLy = by * rOyL + ny * rOzL, nLz = bz * rOyL + nz * rOzL;
+          const nLl = Math.hypot(nLx, nLy, nLz) || 1;
+          nLx /= nLl; nLy /= nLl; nLz /= nLl;
+
+          const rOyR = cR * invHW, rOzR = sR * invHH;
+          let nRx = bx * rOyR + nx * rOzR, nRy = by * rOyR + ny * rOzR, nRz = bz * rOyR + nz * rOzR;
+          const nRl = Math.hypot(nRx, nRy, nRz) || 1;
+          nRx /= nRl; nRy /= nRl; nRz /= nRl;
+
+          // Tangent width direction for helical fiber orientation
           const wOy = -Math.sin(sAng) * effHW * plyRadFrac;
           const wOz =  Math.cos(sAng) * effHH * plyRadFrac;
           const wMag = Math.hypot(wOy, wOz) || 1;
           const wx = (bx * wOy + nx * wOz) / wMag;
           const wy = (by * wOy + ny * wOz) / wMag;
           const wz = (bz * wOy + nz * wOz) / wMag;
-          const rHalfW = Math.max(0.012, (wMag * bAngleBase * 0.56) * ribbonHalfWidthScale);
 
           // Helical fiber tangent
           const helSlope = spec.singleDirSign * Math.atan(2 * Math.PI * spec.rSingle * mLocal * localTw);
@@ -929,27 +1098,22 @@
           let stapleGap = 1.0;
           if (!isFil) {
             const stp = Math.sin(c.sMm * 1.45 + b * 2.7 + threadSeed * 0.9);
-            if (stp < -0.92) stapleGap = 0.74;
+            if (stp < -0.92) stapleGap = 0.78;
           }
-          const valleyAO = (0.78 + 0.22 * mig) * creaseShade * stapleGap;
-          const aoVal = clamp(c.ao * valleyAO, 0.26, 1.0);
+          const valleyAO = (0.80 + 0.20 * mig) * creaseShade * stapleGap;
+          const aoVal = clamp(c.ao * valleyAO, 0.28, 1.0);
           const uCord = c.sMm;
-
-          // Slight crown tilt on left/right ribbon edges for cylindrical fiber separation
-          const edgeTilt = 0.32;
-          const nLx = rnX - wx * edgeTilt, nLy = rnY - wy * edgeTilt, nLz = rnZ - wz * edgeTilt;
-          const nRx = rnX + wx * edgeTilt, nRy = rnY + wy * edgeTilt, nRz = rnZ + wz * edgeTilt;
 
           // Ribbon cross-width UV spans [-1, +1] matching engine.js shader!
           const curL = [
-            px - wx * rHalfW, py - wy * rHalfW, pz - wz * rHalfW,
+            pxL, pyL, pzL,
             nLx, nLy, nLz, txF, tyF, tzF,
-            meta.r, meta.g, meta.b, meta.fp, aoVal * 0.86, uCord, -1.0
+            meta.r, meta.g, meta.b, meta.fp, aoVal * 0.90, uCord, -1.0
           ];
           const curR = [
-            px + wx * rHalfW, py + wy * rHalfW, pz + wz * rHalfW,
+            pxR, pyR, pzR,
             nRx, nRy, nRz, txF, tyF, tzF,
-            meta.r, meta.g, meta.b, meta.fp, aoVal * 0.98, uCord, 1.0
+            meta.r, meta.g, meta.b, meta.fp, aoVal * 0.99, uCord, 1.0
           ];
           if (prevL) writer.pushQuad(prevL, prevR, curR, curL);
           prevL = curL;
@@ -972,7 +1136,7 @@
         const effHH = c.halfH * mLocal * 1.04;
         const bandW = Math.max(0.012, spec.d * (isAirJet ? 0.14 : 0.10));
         const turns = isAirJet ? 1.0 : 0.75;
-        const segs = 7;
+        const segs = 12;
         let prevL = null, prevR = null;
         for (let s = 0; s <= segs; s++) {
           const t = s / segs;
@@ -1039,11 +1203,11 @@
           const outLenMm = clamp((-Math.log(1 - uRad * 0.985) / hddp.b1) * slubLoft, 0.025, 0.28);
           const isLoop = uLoop < hddp.loopShare;
           const axDriftMm = dirSign * outLenMm * (isLoop ? (2.1 + 2.0 * uSpan) : (1.1 + 1.3 * uSpan));
-          emitOzkayaHairRibbon(writer, c.x + ox, c.y + oy, c.z + oz, rx, ry, rz, fr[0], fr[1], fr[2], sx, sy, sz, outLenMm, axDriftMm, ribbonW, hRgb, hFp, spec.f1.curl, uSpan, uRad, isLoop, 4);
+          emitOzkayaHairRibbon(writer, c.x + ox, c.y + oy, c.z + oz, rx, ry, rz, fr[0], fr[1], fr[2], sx, sy, sz, outLenMm, axDriftMm, ribbonW, hRgb, hFp, spec.f1.curl, uSpan, uRad, isLoop, 6);
         } else {
           const outLenMm = clamp((0.10 - Math.log(1 - uRad * 0.90) / hddp.b2) * slubLoft, 0.14, 0.56);
           const axDriftMm = dirSign * outLenMm * (0.58 + 0.45 * uSpan);
-          emitOzkayaHairRibbon(writer, c.x + ox, c.y + oy, c.z + oz, rx, ry, rz, fr[0], fr[1], fr[2], sx, sy, sz, outLenMm, axDriftMm, ribbonW * 0.82, hRgb, hFp, spec.f1.curl, uSpan, uRad, false, 4);
+          emitOzkayaHairRibbon(writer, c.x + ox, c.y + oy, c.z + oz, rx, ry, rz, fr[0], fr[1], fr[2], sx, sy, sz, outLenMm, axDriftMm, ribbonW * 0.82, hRgb, hFp, spec.f1.curl, uSpan, uRad, false, 6);
         }
         emittedHairs++;
       }
@@ -1051,13 +1215,113 @@
     return emittedHairs;
   }
 
+  function withThreadColor(spec, rgb01) {
+    if (!rgb01) return spec;
+    return Object.assign({}, spec, {
+      color1: rgb01,
+      color2: rgb01,
+      color3: rgb01,
+      colorMode: 'solid'
+    });
+  }
+
+  function sanitizeColorSeq(arr) {
+    if (!Array.isArray(arr) || arr.length === 0) return null;
+    const out = arr.slice(0, 64).map(c => hexToRgb01(c, null)).filter(Boolean);
+    return out.length > 0 ? out : null;
+  }
+
+  function sanitizeColorGrid(grid) {
+    if (!Array.isArray(grid) || grid.length === 0) return null;
+    const out = [];
+    for (let r = 0; r < Math.min(64, grid.length); r++) {
+      const row = grid[r];
+      if (!Array.isArray(row) || row.length === 0) continue;
+      out.push(row.slice(0, 16).map(c => hexToRgb01(c, [0.5, 0.5, 0.6])));
+    }
+    return out.length > 0 ? out : null;
+  }
+
+  function sanitizeWovenMatrix(rawMat) {
+    if (!Array.isArray(rawMat) || rawMat.length < 1 || rawMat.length > 32) return null;
+    if (!Array.isArray(rawMat[0]) || rawMat[0].length < 1 || rawMat[0].length > 32) return null;
+    const cols = rawMat[0].length;
+    const out = [];
+    for (let r = 0; r < rawMat.length; r++) {
+      if (!Array.isArray(rawMat[r]) || rawMat[r].length < cols) return null;
+      const row = new Array(cols);
+      for (let c = 0; c < cols; c++) row[c] = rawMat[r][c] ? 1 : 0;
+      out.push(row);
+    }
+    return out;
+  }
+
+  function sanitizeKnitMatrix(rawMat) {
+    if (!Array.isArray(rawMat) || rawMat.length < 1 || rawMat.length > 32) return null;
+    if (!Array.isArray(rawMat[0]) || rawMat[0].length < 1 || rawMat[0].length > 32) return null;
+    const cols = rawMat[0].length;
+    const allowed = new Set(['K', 'P', 'T', 'M', 'I']);
+    const out = [];
+    for (let r = 0; r < rawMat.length; r++) {
+      if (!Array.isArray(rawMat[r]) || rawMat[r].length < cols) return null;
+      const row = new Array(cols);
+      for (let c = 0; c < cols; c++) {
+        const ch = String(rawMat[r][c] || 'K').toUpperCase();
+        row[c] = allowed.has(ch) ? ch : 'K';
+      }
+      out.push(row);
+    }
+    return out;
+  }
+
+  function boxAvgSeqRgb(seqRgb, posMm, footprintMm, pitchMm) {
+    const n = seqRgb ? seqRgb.length : 0;
+    if (n === 0) return null;
+    if (n === 1) return seqRgb[0];
+    const safePitch = Math.max(1e-4, pitchMm);
+    const period = n * safePitch;
+    const w = Math.max(1e-4, footprintMm);
+    const x0 = posMm - 0.5 * w;
+    const x1 = posMm + 0.5 * w;
+    const fullCycles = Math.floor(w / period);
+    let rSum = 0, gSum = 0, bSum = 0;
+    if (fullCycles > 0) {
+      let mr = 0, mg = 0, mb = 0;
+      for (let i = 0; i < n; i++) { mr += seqRgb[i][0]; mg += seqRgb[i][1]; mb += seqRgb[i][2]; }
+      const cW = fullCycles * safePitch;
+      rSum += mr * cW;
+      gSum += mg * cW;
+      bSum += mb * cW;
+    }
+    const remStart = x0 + fullCycles * period;
+    const remLen = x1 - remStart;
+    if (remLen > 1e-6) {
+      let cur = remStart;
+      let left = remLen;
+      let guard = 0;
+      while (left > 1e-6 && guard++ <= n + 2) {
+        const cellIdxF = Math.floor(cur / safePitch);
+        const cellEnd = (cellIdxF + 1) * safePitch;
+        const step = Math.min(left, cellEnd - cur);
+        const c = seqRgb[wrapMod(cellIdxF, n)];
+        rSum += c[0] * step;
+        gSum += c[1] * step;
+        bSum += c[2] * step;
+        cur += step;
+        left -= step;
+      }
+    }
+    return [rSum / w, gSum / w, bSum / w];
+  }
+
   // --------------------------------------------------------------------------
   // 5. buildWoven3DGeometry(params)
   // --------------------------------------------------------------------------
   function buildWoven3DGeometry(params) {
     const p = params || {};
+    const customMat = sanitizeWovenMatrix(p.customMatrix);
     const structKey = WOVEN_STRUCTURES[p.structure] ? p.structure : (WOVEN_STRUCTURES[p.weave] ? p.weave : 'denim31');
-    const mat = WOVEN_STRUCTURES[structKey].matrix;
+    const mat = customMat || WOVEN_STRUCTURES[structKey].matrix;
     const Ry = mat.length;
     const Rx = mat[0].length;
 
@@ -1091,9 +1355,12 @@
     };
     const weftSpec = normalizeYarnSpec(p.weft || weftDef, weftDef);
 
+    const warpColsRgb = sanitizeColorSeq(p.warpThreadColors);
+    const weftColsRgb = sanitizeColorSeq(p.weftThreadColors);
+
     // Yarn spacing & Peirce/Kemp racetrack flattening
-    const flat1 = clamp(fin(p.warpFlatten, 0.72), 0.50, 1.0);
-    const flat2 = clamp(fin(p.weftFlatten, 0.72), 0.50, 1.0);
+    const flat1 = clamp(fin(p.warpFlatten, 0.72), 0.45, 1.0);
+    const flat2 = clamp(fin(p.weftFlatten, 0.72), 0.45, 1.0);
     const w1Free = warpSpec.d / Math.sqrt(flat1);
     const h1Free = warpSpec.d * Math.sqrt(flat1);
     const w2Free = weftSpec.d / Math.sqrt(flat2);
@@ -1106,15 +1373,23 @@
     const h1 = Math.min((warpSpec.d * warpSpec.d) / w1, warpSpec.d * 1.35);
     const h2 = Math.min((weftSpec.d * weftSpec.d) / w2, weftSpec.d * 1.35);
 
-    const cols = clamp(Math.round(fin(p.cols, 10)), 4, 12);
-    const rows = clamp(Math.round(fin(p.rows, 10)), 4, 12);
+    const maxAuto = (warpSpec.ply + weftSpec.ply >= 5) ? 12 : 16;
+    const repX = Math.max(Rx, warpColsRgb ? Math.min(16, warpColsRgb.length) : 1);
+    const repY = Math.max(Ry, weftColsRgb ? Math.min(16, weftColsRgb.length) : 1);
+    const defaultCols = repX > 5 ? clamp(Math.ceil(10 / repX) * repX, 10, maxAuto) : (repX === 5 ? Math.min(15, maxAuto) : 12);
+    const defaultRows = repY > 5 ? clamp(Math.ceil(10 / repY) * repY, 10, maxAuto) : (repY === 5 ? Math.min(15, maxAuto) : 12);
+    const cols = clamp(Math.round(fin(p.cols, defaultCols)), 4, 16);
+    const rows = clamp(Math.round(fin(p.rows, defaultRows)), 4, 16);
     const spanX = cols * p1;
     const spanY = rows * p2;
+    const endsPerDent = fin(p.endsPerDent, 1);
 
-    // Crimp amplitude balance based on flexural stiffness
+    // Crimp amplitude balance (prefer explicit 2D solver value when supplied)
     const st1 = warpSpec.f1.stiff * Math.pow(h1, 3) * w1;
     const st2 = weftSpec.f1.stiff * Math.pow(h2, 3) * w2;
-    const crimpBal = clamp(st2 / Math.max(1e-8, st1 + st2), 0.18, 0.82);
+    const crimpBal = (p.crimpBalance !== undefined && Number.isFinite(Number(p.crimpBalance)))
+      ? clamp(Number(p.crimpBalance), 0.08, 0.92)
+      : clamp(st2 / Math.max(1e-8, st1 + st2), 0.18, 0.82);
     const A1 = crimpBal * (h1 + h2) * 0.50;
     const A2 = (1 - crimpBal) * (h1 + h2) * 0.50;
 
@@ -1127,16 +1402,17 @@
       const s0 = cell(cIdx, k) ? 1 : -1;
       const s1 = cell(cIdx, k + 1) ? 1 : -1;
       if (s0 === s1) {
+        const bell = 0.5 * (1 - Math.cos(2 * Math.PI * t));
         return {
-          z: s0 * A1 + 0.06 * s0 * A1 * Math.sin(Math.PI * t),
-          dz: (0.06 * s0 * A1 * Math.PI / p2) * Math.cos(Math.PI * t),
+          z: s0 * A1 + 0.055 * s0 * A1 * bell,
+          dz: (0.055 * s0 * A1 * Math.PI / p2) * Math.sin(2 * Math.PI * t),
           over: s0 > 0
         };
       }
-      const sm = t * t * (3 - 2 * t);
+      const sm = t * t * t * (t * (t * 6 - 15) + 10);
       return {
         z: A1 * (s0 + (s1 - s0) * sm),
-        dz: A1 * (s1 - s0) * (6 * t * (1 - t) / p2),
+        dz: A1 * (s1 - s0) * (30 * t * t * (1 - t) * (1 - t) / p2),
         over: t < 0.5 ? s0 > 0 : s1 > 0
       };
     };
@@ -1148,45 +1424,52 @@
       const s0 = cell(k, rIdx) ? -1 : 1;
       const s1 = cell(k + 1, rIdx) ? -1 : 1;
       if (s0 === s1) {
+        const bell = 0.5 * (1 - Math.cos(2 * Math.PI * t));
         return {
-          z: s0 * A2 + 0.06 * s0 * A2 * Math.sin(Math.PI * t),
-          dz: (0.06 * s0 * A2 * Math.PI / p1) * Math.cos(Math.PI * t),
+          z: s0 * A2 + 0.055 * s0 * A2 * bell,
+          dz: (0.055 * s0 * A2 * Math.PI / p1) * Math.sin(2 * Math.PI * t),
           over: s0 > 0
         };
       }
-      const sm = t * t * (3 - 2 * t);
+      const sm = t * t * t * (t * (t * 6 - 15) + 10);
       return {
         z: A2 * (s0 + (s1 - s0) * sm),
-        dz: A2 * (s1 - s0) * (6 * t * (1 - t) / p1),
+        dz: A2 * (s1 - s0) * (30 * t * t * (1 - t) * (1 - t) / p1),
         over: t < 0.5 ? s0 > 0 : s1 > 0
       };
     };
 
-    // Keep total tris comfortably <= 52,000 budget (accounting for core tube per ply + hairs)
-    const warpSegs = clamp(rows * 4, 24, 38);
-    const weftSegs = clamp(cols * 4, 24, 38);
+    // High-smoothness woven triangle budget (~155k tris, ~1.5 ms GPU draw)
     const totalYarns = cols + rows;
-    const wCoreSides = warpSpec.ply > 1 ? 6 : 8;
-    const fCoreSides = weftSpec.ply > 1 ? 6 : 8;
-    const hairsPerWarp = warpSpec.hddp.hairReachMm > 0.01 ? clamp(Math.round(warpSpec.hair * 3.4), 6, 30) : 0;
-    const hairsPerWeft = weftSpec.hddp.hairReachMm > 0.01 ? clamp(Math.round(weftSpec.hair * 3.4), 6, 30) : 0;
+    const warpSegs = clamp(rows * 7, 56, 104);
+    const weftSegs = clamp(cols * 7, 56, 104);
+    const wCoreSides = warpSpec.ply > 1 ? 8 : 12;
+    const fCoreSides = weftSpec.ply > 1 ? 8 : 12;
+    const maxHairPerYarnW = Math.max(0, Math.floor(420 / Math.max(1, cols)));
+    const maxHairPerYarnF = Math.max(0, Math.floor(420 / Math.max(1, rows)));
+    const hairsPerWarp = warpSpec.hddp.hairReachMm > 0.01 ? clamp(Math.round(warpSpec.hair * 3.0), 4, Math.min(26, maxHairPerYarnW)) : 0;
+    const hairsPerWeft = weftSpec.hddp.hairReachMm > 0.01 ? clamp(Math.round(weftSpec.hair * 3.0), 4, Math.min(26, maxHairPerYarnF)) : 0;
     const estCoreAndHairTris =
       cols * warpSpec.ply * (wCoreSides * warpSegs * 2 + wCoreSides * 2) +
       rows * weftSpec.ply * (fCoreSides * weftSegs * 2 + fCoreSides * 2) +
-      (cols * hairsPerWarp + rows * hairsPerWeft) * 8;
-    const bundleTriBudget = Math.max(4000, 50500 - estCoreAndHairTris);
+      (cols * hairsPerWarp + rows * hairsPerWeft) * 12;
+    const bundleTriBudget = Math.max(16000, 152000 - estCoreAndHairTris);
     const avgSegs = 0.5 * (warpSegs + weftSegs);
-    const rawBundles = clamp(Math.floor(bundleTriBudget / Math.max(1, totalYarns * avgSegs * 2)), 4, 16);
-    const bundlesPerPlyW = Math.max(3, Math.floor(rawBundles / warpSpec.ply));
-    const bundlesPerPlyF = Math.max(3, Math.floor(rawBundles / weftSpec.ply));
+    const rawBundles = clamp(Math.floor(bundleTriBudget / Math.max(1, totalYarns * avgSegs * 2)), 6, 16);
+    const bundlesPerPlyW = Math.max(5, Math.floor(rawBundles / warpSpec.ply));
+    const bundlesPerPlyF = Math.max(5, Math.floor(rawBundles / weftSpec.ply));
+    const estTotalTris = estCoreAndHairTris + (cols * bundlesPerPlyW * warpSpec.ply * warpSegs + rows * bundlesPerPlyF * weftSpec.ply * weftSegs) * 2;
 
-    const writer = createMeshWriter(Math.min(52000, Math.round(estCoreAndHairTris + bundleTriBudget)));
+    const writer = createMeshWriter(Math.round(estTotalTris + 1024));
     let totalHairs = 0;
 
     // Warp yarns running along Y (centered around 0,0,0)
     for (let cIdx = 0; cIdx < cols; cIdx++) {
+      const reedShift = endsPerDent > 1.05
+        ? Math.sin(((cIdx + 0.5) / endsPerDent) * Math.PI * 2) * p1 * clamp((endsPerDent - 1) * 0.12, 0, 0.18)
+        : 0;
       const pitchJit = (hash2D(cIdx, 307) - 0.5) * 0.04 * p1;
-      const xBase = (cIdx + 0.5) * p1 - spanX * 0.5 + pitchJit;
+      const xBase = (cIdx + 0.5) * p1 - spanX * 0.5 + pitchJit + reedShift;
       const centers = new Array(warpSegs + 1);
       for (let s = 0; s <= warpSegs; s++) {
         const yMm = (s / warpSegs) * spanY;
@@ -1205,7 +1488,8 @@
           halfH: 0.5 * h1 * crush
         };
       }
-      totalHairs += emitMultiStrandYarn(writer, centers, warpSpec, bundlesPerPlyW, cIdx + 11, hairsPerWarp, false);
+      const wThreadSpec = warpColsRgb ? withThreadColor(warpSpec, warpColsRgb[wrapMod(cIdx, warpColsRgb.length)]) : warpSpec;
+      totalHairs += emitMultiStrandYarn(writer, centers, wThreadSpec, bundlesPerPlyW, cIdx + 11, hairsPerWarp, false, wCoreSides);
     }
 
     // Weft yarns running along X
@@ -1230,7 +1514,8 @@
           halfH: 0.5 * h2 * crush
         };
       }
-      totalHairs += emitMultiStrandYarn(writer, centers, weftSpec, bundlesPerPlyF, rIdx + 101, hairsPerWeft, false);
+      const fThreadSpec = weftColsRgb ? withThreadColor(weftSpec, weftColsRgb[wrapMod(rIdx, weftColsRgb.length)]) : weftSpec;
+      totalHairs += emitMultiStrandYarn(writer, centers, fThreadSpec, bundlesPerPlyF, rIdx + 101, hairsPerWeft, false, fCoreSides);
     }
 
     return writer.finalize(cols * bundlesPerPlyW * warpSpec.ply + rows * bundlesPerPlyF * weftSpec.ply, totalHairs);
@@ -1277,7 +1562,7 @@
     [0.69,  0.16,  0.60],
     [0.84,  0.02, -0.26],
     [1.00, -0.04, -0.62]
-  ], 1);
+  ], 3);
 
   const LOOP_P_SPLINE = catmullRom3D([
     [0.00, -0.04,  0.52],
@@ -1295,43 +1580,119 @@
     [0.71,  0.18, -0.28],
     [0.84,  0.02,  0.40],
     [1.00, -0.04,  0.52]
-  ], 1);
+  ], 3);
+
+  const LOOP_T_SPLINE = catmullRom3D([
+    [0.00, -0.05, -0.60],
+    [0.22,  0.04, -0.32],
+    [0.31,  0.34,  0.16],
+    [0.24,  0.70, -0.06],
+    [0.20,  1.02, -0.24],
+    [0.33,  1.46, -0.38],
+    [0.50,  1.58, -0.42],
+    [0.67,  1.46, -0.38],
+    [0.80,  1.02, -0.24],
+    [0.76,  0.70, -0.06],
+    [0.69,  0.34,  0.16],
+    [0.78,  0.04, -0.32],
+    [1.00, -0.05, -0.60]
+  ], 3);
+
+  const LOOP_M_FACE_SPLINE = catmullRom3D([
+    [0.00, 0.42, -0.50],
+    [0.25, 0.44, -0.54],
+    [0.50, 0.45, -0.56],
+    [0.75, 0.44, -0.54],
+    [1.00, 0.42, -0.50]
+  ], 3);
+
+  const LOOP_M_BACK_SPLINE = catmullRom3D([
+    [0.00, 0.42, 0.56],
+    [0.25, 0.45, 0.61],
+    [0.50, 0.46, 0.64],
+    [0.75, 0.45, 0.61],
+    [1.00, 0.42, 0.56]
+  ], 3);
+
+  const LOOP_I_BACK_SPLINE = catmullRom3D([
+    [0.00,  0.12, 0.28],
+    [0.14,  0.04, 0.46],
+    [0.24, -0.24, 0.64],
+    [0.36, -0.44, 0.74],
+    [0.50, -0.49, 0.76],
+    [0.64, -0.44, 0.74],
+    [0.76, -0.24, 0.64],
+    [0.86,  0.04, 0.46],
+    [1.00,  0.12, 0.28]
+  ], 3);
+
+  const LOOP_I_FACE_SPLINE = catmullRom3D([
+    [0.00, 0.12, -0.52],
+    [0.25, 0.16, -0.55],
+    [0.50, 0.10, -0.58],
+    [0.75, 0.16, -0.55],
+    [1.00, 0.12, -0.52]
+  ], 3);
 
   function buildKnit3DGeometry(params) {
     const p = params || {};
+    const customMat = sanitizeKnitMatrix(p.customMatrix);
     const structKey = KNIT_STRUCTURES[p.structure] ? p.structure : 'jersey';
-    const st = KNIT_STRUCTURES[structKey];
+    const stBase = KNIT_STRUCTURES[structKey];
+    const mat = customMat || stBase.matrix;
+    const isDoubleBed = p.isDoubleBed !== undefined ? !!p.isDoubleBed : stBase.isDoubleBed;
+    const isInterlock = p.isInterlock !== undefined ? !!p.isInterlock : stBase.isInterlock;
+    const ribContract = p.ribContract !== undefined ? clamp(fin(p.ribContract, 0), 0, 0.52) : stBase.ribContract;
+    const isBack = p.side === 'back';
+
     const spec = normalizeYarnSpec(p, {
       fiber1: 'cotton', spin: 'ring_combed', tex: 28,
       color1: '#4a779d', color2: '#d5dde6'
     });
+    const inlaySpec = normalizeYarnSpec({
+      fiber1: spec.fiber1, fiber2: spec.fiber2, blendPct: spec.blendPct,
+      spin: spec.spin, tex: fin(p.inlayTex, 35), ply: 1,
+      hair: isBack ? Math.max(4.2, spec.hair) : spec.hair * 0.7,
+      cvm: spec.cvm, colorMode: 'solid',
+      color1: p.inlayColor || spec.color2, color2: p.inlayColor || spec.color2
+    }, spec);
+    const colorGrid = sanitizeColorGrid(p.colorGrid) || (Array.isArray(p.courseColors) ? sanitizeColorSeq(p.courseColors)?.map(c => [c]) : null);
 
     const wpc = clamp(fin(p.wpc, 17), 4, 50);
     const cpc = clamp(fin(p.cpc, 22), 4, 60);
     const pitchW = 10 / wpc;
     const pitchC = 10 / cpc;
-    const cols = clamp(Math.round(fin(p.cols, 7)), 3, 10);
-    const rows = clamp(Math.round(fin(p.rows, 6)), 3, 10);
+    const Rx = mat[0].length, Ry = mat.length;
+    const defaultCols = Rx >= 4 ? clamp(Math.ceil(6 / Rx) * Rx, 6, 8) : 7;
+    const defaultRows = (Ry >= 4 || (colorGrid && colorGrid.length >= 4)) ? clamp(Math.max(Ry, colorGrid ? Math.min(8, colorGrid.length) : 0), 6, 8) : 6;
+    const cols = clamp(Math.round(fin(p.cols, defaultCols)), 3, 10);
+    const rows = clamp(Math.round(fin(p.rows, defaultRows)), 3, 10);
     const zScale = Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24);
-    const halfY = Math.min(pitchW * 0.24, spec.d * 0.56);
+    const kFlat = clamp(fin(p.knitFlatten, 0.92), 0.55, 1.05);
+    const halfY = Math.min(pitchW * 0.25, spec.d * 0.56 / Math.sqrt(kFlat));
 
     // Spirality skew on single jersey (unbalanced single-ply liveliness)
-    const skewDeg = !st.isDoubleBed
+    const skewDeg = !isDoubleBed
       ? (p.spiralityDeg !== undefined ? fin(p.spiralityDeg, 0) : clamp((spec.singleDirSign * (spec.ply === 1 ? 4.2 : 0.4) * (spec.spin === 'filament' ? 0.35 : 1.0)), -12, 12))
       : 0;
     const skewTan = Math.tan((skewDeg * Math.PI) / 180);
 
-    // Rib lateral contraction layout
+    // Rib lateral contraction layout across full repeat matrix
     const colX = new Array(cols + 1).fill(0);
     const colW = new Array(cols).fill(pitchW);
     const colZ = new Array(cols).fill(0);
-    const Rx = st.matrix[0].length, Ry = st.matrix.length;
-    if (st.ribContract > 0.15) {
+    if (ribContract > 0.12 && !isInterlock) {
       for (let c = 0; c < cols; c++) {
-        const ch = st.matrix[0][wrapMod(c, Rx)];
-        const w = ch === 'P' ? 0.64 : 0.94;
+        const mc = wrapMod(c, Rx);
+        let pCnt = 0, kCnt = 0;
+        for (let r = 0; r < Ry; r++) {
+          const ch = mat[r][mc];
+          if (ch === 'P') pCnt++; else kCnt++;
+        }
+        const pRatio = pCnt / Ry;
+        const w = pRatio > 0.55 ? 0.64 : (kCnt / Ry > 0.55 ? 0.94 : 0.85);
         colW[c] = w * pitchW;
-        colZ[c] = ch === 'P' ? -0.45 * zScale : 0.22 * zScale;
+        colZ[c] = pRatio > 0.55 ? -0.45 * zScale : (kCnt / Ry > 0.55 ? 0.22 * zScale : 0);
         colX[c + 1] = colX[c] + colW[c];
       }
     } else {
@@ -1340,68 +1701,96 @@
     const spanX = colX[cols];
     const spanY = rows * pitchC;
 
-    const totalLoops = cols * rows * (st.isInterlock ? 2 : 1);
+    // Count actual inlay extras so triangle budget stays <= 46,000
+    let extraInlayCells = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (!isInterlock && mat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 'I') extraInlayCells++;
+      }
+    }
+    const totalLoops = cols * rows * (isInterlock ? 2 : 1);
+    const totalUnits = totalLoops + extraInlayCells * 0.65;
     const segsPerLoop = Math.max(1, LOOP_K_SPLINE.length - 1);
-    const kCoreSides = spec.ply > 1 ? 6 : 8;
-    const coreTrisKnit = totalLoops * spec.ply * (kCoreSides * segsPerLoop * 2 + kCoreSides * 2);
-    const hairsPerLoop = spec.hddp.hairReachMm > 0.01 ? clamp(Math.round(spec.hair * 1.2), 2, 10) : 0;
-    const hairTrisKnit = totalLoops * hairsPerLoop * 8;
-    const knitBundleBudget = Math.max(4000, 39500 - coreTrisKnit - hairTrisKnit);
-    const rawKnitBundles = clamp(Math.floor(knitBundleBudget / Math.max(1, totalLoops * segsPerLoop * 2)), 4, 14);
-    const bundlesPerPly = Math.max(3, Math.floor(rawKnitBundles / spec.ply));
+    const kCoreSides = spec.ply > 1 ? 8 : 10;
+    const coreTrisKnit = Math.round(totalUnits * spec.ply * (kCoreSides * segsPerLoop * 2 + kCoreSides * 2));
+    const hairsPerLoop = spec.hddp.hairReachMm > 0.01 ? clamp(Math.round(spec.hair * 1.1), 2, Math.max(2, Math.floor(380 / Math.max(1, totalLoops)))) : 0;
+    const hairTrisKnit = totalLoops * hairsPerLoop * 12;
+    const knitBundleBudget = Math.max(16000, 145000 - coreTrisKnit - hairTrisKnit);
+    const rawKnitBundles = clamp(Math.floor(knitBundleBudget / Math.max(1, totalUnits * segsPerLoop * 2)), 6, 14);
+    const bundlesPerPly = Math.max(5, Math.floor(rawKnitBundles / spec.ply));
 
-    const writer = createMeshWriter(Math.min(42000, Math.round(coreTrisKnit + hairTrisKnit + totalLoops * bundlesPerPly * spec.ply * segsPerLoop * 2)));
+    const writer = createMeshWriter(Math.round(coreTrisKnit + hairTrisKnit + totalUnits * bundlesPerPly * spec.ply * segsPerLoop * 2 + 1024));
     let totalHairs = 0;
+
+    function emitLoopSpline(spline, x0, wC, y0, zOff, isBackBed, loopSpec, seed, hrCount) {
+      const pts = new Array(spline.length);
+      let runS = seed * 1.7;
+      for (let i = 0; i < spline.length; i++) {
+        const sp = spline[i];
+        const py = y0 + sp[1] * pitchC;
+        const px = x0 + sp[0] * wC + py * skewTan;
+        const pz = sp[2] * zScale * (isBackBed ? 0.72 : 1.0) + zOff;
+        pts[i] = [px, py, pz];
+      }
+      const centers = new Array(pts.length);
+      for (let i = 0; i < pts.length; i++) {
+        const pPrev = pts[Math.max(0, i - 1)];
+        const pNext = pts[Math.min(pts.length - 1, i + 1)];
+        const pPrev2 = pts[Math.max(0, i - 2)];
+        const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
+        if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
+        const zNorm = clamp((pts[i][2] + 0.75 * zScale) / Math.max(1e-4, 1.55 * zScale), 0, 1);
+        centers[i] = {
+          x: pts[i][0], y: pts[i][1], z: pts[i][2],
+          tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
+          ty: 0.75 * (pNext[1] - pPrev[1]) + 0.25 * (pNext2[1] - pPrev2[1]),
+          tz: 0.75 * (pNext[2] - pPrev[2]) + 0.25 * (pNext2[2] - pPrev2[2]),
+          rx: 0, ry: 0, rz: 1,
+          sMm: runS,
+          ao: isBackBed ? clamp(0.38 + 0.36 * zNorm, 0.38, 0.74) : clamp(0.38 + 0.60 * zNorm, 0.38, 0.98),
+          halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.0),
+          halfH: halfY * 0.92
+        };
+      }
+      return emitMultiStrandYarn(writer, centers, loopSpec, bundlesPerPly, seed, hrCount, false, kCoreSides);
+    }
 
     function buildLoopCourse(rIdx, isBackBed) {
       const y0 = rIdx * pitchC - spanY * 0.5 + (isBackBed ? -0.18 * pitchC : 0);
       const zBed = isBackBed ? -0.62 * zScale : 0;
-      let runS = rIdx * 17.3 + (isBackBed ? 5.1 : 0);
 
       for (let cIdx = 0; cIdx < cols; cIdx++) {
-        const ch = isBackBed ? 'P' : st.matrix[wrapMod(rIdx, Ry)][wrapMod(cIdx, Rx)];
-        const spline = ch === 'P' ? LOOP_P_SPLINE : LOOP_K_SPLINE;
+        const rawCh = isBackBed ? 'P' : mat[wrapMod(rIdx, Ry)][wrapMod(cIdx, Rx)];
+        const ch = isInterlock ? (isBackBed ? 'P' : 'K') : rawCh;
+        const groundCh = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
         const jitY = (hash2D(cIdx * 7 + rIdx, 541) - 0.5) * 0.04 * pitchC;
         const jitZ = (hash2D(cIdx * 11 + rIdx, 557) - 0.5) * 0.04 * zScale;
         const x0 = colX[cIdx] - spanX * 0.5;
         const wC = colW[cIdx];
         const zOff = colZ[cIdx] + zBed + jitZ;
+        const cellRgb = colorGrid ? colorGrid[wrapMod(rIdx, colorGrid.length)][wrapMod(cIdx, colorGrid[0].length)] : null;
+        const cellSpec = cellRgb ? withThreadColor(spec, cellRgb) : spec;
 
-        const pts = new Array(spline.length);
-        for (let i = 0; i < spline.length; i++) {
-          const sp = spline[i];
-          const py = y0 + sp[1] * pitchC + jitY;
-          const px = x0 + sp[0] * wC + py * skewTan;
-          const pz = sp[2] * zScale * (isBackBed ? 0.72 : 1.0) + zOff;
-          pts[i] = [px, py, pz];
-        }
+        let spline = LOOP_K_SPLINE;
+        if (groundCh === 'P') spline = LOOP_P_SPLINE;
+        else if (groundCh === 'T') spline = LOOP_T_SPLINE;
+        else if (groundCh === 'M') spline = isBack ? LOOP_M_BACK_SPLINE : LOOP_M_FACE_SPLINE;
 
-        const centers = new Array(pts.length);
-        for (let i = 0; i < pts.length; i++) {
-          const pPrev = pts[Math.max(0, i - 1)];
-          const pNext = pts[Math.min(pts.length - 1, i + 1)];
-          if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-          const zNorm = clamp((pts[i][2] + 0.75 * zScale) / Math.max(1e-4, 1.55 * zScale), 0, 1);
-          centers[i] = {
-            x: pts[i][0], y: pts[i][1], z: pts[i][2],
-            tx: pNext[0] - pPrev[0], ty: pNext[1] - pPrev[1], tz: pNext[2] - pPrev[2],
-            rx: 0, ry: 0, rz: 1,
-            sMm: runS,
-            ao: isBackBed ? clamp(0.38 + 0.36 * zNorm, 0.38, 0.74) : clamp(0.38 + 0.60 * zNorm, 0.38, 0.98),
-            halfW: halfY * (spec.phi < 0.55 ? 1.08 : 1.0),
-            halfH: halfY * 0.92
-          };
+        totalHairs += emitLoopSpline(spline, x0, wC, y0 + jitY, zOff, isBackBed, cellSpec, rIdx * 31 + cIdx + (isBackBed ? 300 : 17), hairsPerLoop);
+
+        if (ch === 'I' && !isBackBed) {
+          const iSpline = isBack ? LOOP_I_BACK_SPLINE : LOOP_I_FACE_SPLINE;
+          totalHairs += emitLoopSpline(iSpline, x0, wC, y0 + jitY, zOff + (isBack ? 0.12 : 0) * zScale, false, inlaySpec, rIdx * 37 + cIdx + 617, Math.min(3, hairsPerLoop));
         }
-        totalHairs += emitMultiStrandYarn(writer, centers, spec, bundlesPerPly, rIdx * 31 + cIdx + (isBackBed ? 300 : 17), hairsPerLoop, false);
       }
     }
 
     for (let r = 0; r < rows; r++) {
       buildLoopCourse(r, false);
-      if (st.isInterlock) buildLoopCourse(r, true);
+      if (isInterlock) buildLoopCourse(r, true);
     }
 
-    return writer.finalize(totalLoops * bundlesPerPly * spec.ply, totalHairs);
+    return writer.finalize(Math.round(totalUnits * bundlesPerPly * spec.ply), totalHairs);
   }
 
   // --------------------------------------------------------------------------
@@ -1410,10 +1799,21 @@
   function buildDrape3DGeometry(params) {
     const p = params || {};
     const drapeType = (p.drapeType || p.mode) === 'cusick' ? 'cusick' : 'hanging';
+    const isKnit = p.construction === 'knit';
     const spec = normalizeYarnSpec(p, {
       fiber1: 'cotton', spin: 'ring_combed', tex: 36,
       color1: '#355c82', color2: '#d9d3c5'
     });
+    const weftSpec = (!isKnit && p.weft) ? normalizeYarnSpec(p.weft, spec) : null;
+    const wMat = !isKnit ? sanitizeWovenMatrix(p.customMatrix) : null;
+    let warpFaceShare = 0.5;
+    if (wMat) {
+      let ones = 0, tot = 0;
+      for (let r = 0; r < wMat.length; r++) {
+        for (let c = 0; c < wMat[r].length; c++) { ones += wMat[r][c] ? 1 : 0; tot++; }
+      }
+      if (tot > 0) warpFaceShare = ones / tot;
+    }
 
     const isFil = spec.spin === 'filament';
     const gsm = clamp(fin(p.gsm, spec.tex * 5.2), 35, 750);
@@ -1429,31 +1829,151 @@
       ? [spec.f2.specGain, spec.f2.specPow, spec.f2.velvet, spec.f2.kind]
       : fp1;
     const w1 = spec.blendPct / 100;
-    const blendFp = [
+    const warpFp = [
       w1 * fp1[0] + (1 - w1) * fp2[0],
       w1 * fp1[1] + (1 - w1) * fp2[1],
       w1 * fp1[2] + (1 - w1) * fp2[2],
-      -1.0 // cloth sheet flag: engine.js skips ribbon curve/groove & renders smooth micro-weave relief
+      -1.0
     ];
-    const baseRgb = spec.colorMode === 'melange'
-      ? [
-          spec.color1[0] * (1 - spec.melangePct / 100) + spec.color2[0] * (spec.melangePct / 100),
-          spec.color1[1] * (1 - spec.melangePct / 100) + spec.color2[1] * (spec.melangePct / 100),
-          spec.color1[2] * (1 - spec.melangePct / 100) + spec.color2[2] * (spec.melangePct / 100)
-        ]
-      : spec.color1;
-
-    function surfaceColorAt(uMm, vMm) {
-      // Never sample sub-grid-frequency sine checkerboards per vertex (causes giant Moire/round patches!).
-      // Keep solid cloth color clean and uniform; micro-weave relief is handled anti-aliased in engine.js via fwidth().
-      const warpWeftMix = spec.colorMode === 'marled' ? 0.32 : 0.0;
-      const r = clamp(baseRgb[0] * (1 - warpWeftMix) + spec.color2[0] * warpWeftMix, 0, 1);
-      const g = clamp(baseRgb[1] * (1 - warpWeftMix) + spec.color2[1] * warpWeftMix, 0, 1);
-      const b = clamp(baseRgb[2] * (1 - warpWeftMix) + spec.color2[2] * warpWeftMix, 0, 1);
-      return [r, g, b];
+    let blendFp = warpFp;
+    if (weftSpec) {
+      const fFil = weftSpec.spin === 'filament';
+      const wfp1 = [fFil ? Math.max(0.28, weftSpec.f1.specGain) : weftSpec.f1.specGain, fFil ? Math.max(20, weftSpec.f1.specPow) : weftSpec.f1.specPow, fFil ? Math.min(0.10, weftSpec.f1.velvet) : weftSpec.f1.velvet];
+      blendFp = [
+        warpFaceShare * warpFp[0] + (1 - warpFaceShare) * wfp1[0],
+        warpFaceShare * warpFp[1] + (1 - warpFaceShare) * wfp1[1],
+        warpFaceShare * warpFp[2] + (1 - warpFaceShare) * wfp1[2],
+        -1.0
+      ];
     }
 
-    function writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO) {
+    const s2l = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    const l2s = c => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+    const mixLin = (a, b, t) => [
+      clamp(l2s(s2l(a[0]) * (1 - t) + s2l(b[0]) * t), 0, 1),
+      clamp(l2s(s2l(a[1]) * (1 - t) + s2l(b[1]) * t), 0, 1),
+      clamp(l2s(s2l(a[2]) * (1 - t) + s2l(b[2]) * t), 0, 1)
+    ];
+
+    const baseRgb = spec.colorMode === 'melange'
+      ? mixLin(spec.color1, spec.color2, spec.melangePct / 100)
+      : (spec.colorMode === 'marled' ? mixLin(spec.color1, spec.color2, 0.32) : spec.color1);
+    const weftBaseRgb = weftSpec
+      ? (weftSpec.colorMode === 'melange'
+        ? mixLin(weftSpec.color1, weftSpec.color2, weftSpec.melangePct / 100)
+        : (weftSpec.colorMode === 'marled' ? mixLin(weftSpec.color1, weftSpec.color2, 0.32) : weftSpec.color1))
+      : baseRgb;
+
+    const wSeq = !isKnit ? sanitizeColorSeq(p.warpThreadColors) : null;
+    const fSeq = !isKnit ? sanitizeColorSeq(p.weftThreadColors) : null;
+    const kGrid = isKnit ? sanitizeColorGrid(p.colorGrid) : null;
+    const kCourseSeq = kGrid ? kGrid.map(row => row[0]) : null;
+
+    const p1Mm = 10 / clamp(fin(p.warpEpc, 30), 4, 90);
+    const p2Mm = 10 / clamp(fin(p.weftPpc, 24), 4, 90);
+    const pitchWMm = 10 / clamp(fin(p.wpc, 18), 4, 50);
+    const pitchCMm = 10 / clamp(fin(p.cpc, 22), 4, 60);
+
+    function gcdSmall(a, b) {
+      let x = Math.max(1, a | 0), y = Math.max(1, b | 0);
+      while (y) { const t = x % y; x = y; y = t; }
+      return x;
+    }
+    function lcmSmall(a, b) {
+      const x = Math.max(1, a | 0), y = Math.max(1, b | 0);
+      return (x / gcdSmall(x, y)) * y;
+    }
+
+    function buildClothPatternTexture() {
+      if (isKnit) {
+        const gRy = kGrid ? kGrid.length : 2;
+        const gRx = kGrid ? kGrid[0].length : 2;
+        const repCols = clamp(gRx, 2, 64);
+        const repRows = clamp(gRy, 2, 64);
+        const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 4, 32);
+        const width = repCols * pxPerCell;
+        const height = repRows * pxPerCell;
+        const data = new Uint8Array(width * height * 4);
+        for (let y = 0; y < height; y++) {
+          const r = Math.floor(y / pxPerCell);
+          const fv = (y % pxPerCell + 0.5) / pxPerCell;
+          const courseShade = 0.94 + 0.08 * Math.sin(Math.PI * fv);
+          for (let x = 0; x < width; x++) {
+            const c = Math.floor(x / pxPerCell);
+            const fu = (x % pxPerCell + 0.5) / pxPerCell;
+            const waleShade = 0.95 + 0.07 * Math.sin(Math.PI * fu);
+            const rgb = kGrid ? kGrid[wrapMod(r, gRy)][wrapMod(c, gRx)] : baseRgb;
+            const s = courseShade * waleShade;
+            const o = (y * width + x) * 4;
+            data[o] = clamp(Math.round(rgb[0] * s * 255), 0, 255);
+            data[o + 1] = clamp(Math.round(rgb[1] * s * 255), 0, 255);
+            data[o + 2] = clamp(Math.round(rgb[2] * s * 255), 0, 255);
+            data[o + 3] = 255;
+          }
+        }
+        return { width, height, data, repeatMmX: repCols * pitchWMm, repeatMmY: repRows * pitchCMm };
+      }
+
+      const Rx = wMat ? wMat[0].length : 2;
+      const Ry = wMat ? wMat.length : 2;
+      const wLen = wSeq ? wSeq.length : 1;
+      const fLen = fSeq ? fSeq.length : 1;
+      const lcmX = lcmSmall(Rx, wLen);
+      const lcmY = lcmSmall(Ry, fLen);
+      const repCols = clamp(lcmX <= 64 ? lcmX : (wLen > 1 ? Math.min(64, wLen) : Math.min(64, Rx)), 2, 64);
+      const repRows = clamp(lcmY <= 64 ? lcmY : (fLen > 1 ? Math.min(64, fLen) : Math.min(64, Ry)), 2, 64);
+      const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 4, 32);
+      const width = repCols * pxPerCell;
+      const height = repRows * pxPerCell;
+      const data = new Uint8Array(width * height * 4);
+      const crownAmp = isFil ? 0.045 : 0.09;
+      for (let y = 0; y < height; y++) {
+        const r = Math.floor(y / pxPerCell);
+        const fv = (y % pxPerCell + 0.5) / pxPerCell;
+        const cF = fSeq ? fSeq[wrapMod(r, fLen)] : weftBaseRgb;
+        const crownF = 0.93 + crownAmp * Math.sin(Math.PI * fv);
+        for (let x = 0; x < width; x++) {
+          const c = Math.floor(x / pxPerCell);
+          const fu = (x % pxPerCell + 0.5) / pxPerCell;
+          const cW = wSeq ? wSeq[wrapMod(c, wLen)] : baseRgb;
+          const crownW = 0.93 + crownAmp * Math.sin(Math.PI * fu);
+          const warpOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 1) : (((c + r) & 1) === 0);
+          // Smooth edge crossfade at yarn boundaries avoids sharp pixel stairstepping
+          const edgeW = Math.min(fu, 1 - fu);
+          const edgeF = Math.min(fv, 1 - fv);
+          const mixTop = warpOver
+            ? clamp((edgeW - 0.02) / 0.14, 0, 1) * (0.94 + 0.06 * Math.sin(Math.PI * fv))
+            : 1 - clamp((edgeF - 0.02) / 0.14, 0, 1) * (0.94 + 0.06 * Math.sin(Math.PI * fu));
+          const rVal = (cW[0] * crownW) * mixTop + (cF[0] * crownF) * (1 - mixTop);
+          const gVal = (cW[1] * crownW) * mixTop + (cF[1] * crownF) * (1 - mixTop);
+          const bVal = (cW[2] * crownW) * mixTop + (cF[2] * crownF) * (1 - mixTop);
+          const o = (y * width + x) * 4;
+          data[o] = clamp(Math.round(rVal * 255), 0, 255);
+          data[o + 1] = clamp(Math.round(gVal * 255), 0, 255);
+          data[o + 2] = clamp(Math.round(bVal * 255), 0, 255);
+          data[o + 3] = 255;
+        }
+      }
+      return { width, height, data, repeatMmX: repCols * p1Mm, repeatMmY: repRows * p2Mm };
+    }
+    const patternTex = buildClothPatternTexture();
+
+    function surfaceColorAt(uMm, vMm, duMm, dvMm) {
+      if (isKnit) {
+        if (kCourseSeq && kCourseSeq.length > 1) {
+          return boxAvgSeqRgb(kCourseSeq, vMm, dvMm, pitchCMm) || baseRgb;
+        }
+        return baseRgb;
+      }
+      const cW = (wSeq && wSeq.length > 1) ? (boxAvgSeqRgb(wSeq, uMm, duMm, p1Mm) || baseRgb) : baseRgb;
+      const cF = (fSeq && fSeq.length > 1) ? (boxAvgSeqRgb(fSeq, vMm, dvMm, p2Mm) || weftBaseRgb) : weftBaseRgb;
+      if (weftSpec || (fSeq && fSeq.length > 1)) {
+        return mixLin(cW, cF, 1 - warpFaceShare);
+      }
+      return cW;
+    }
+
+    function writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO, duMm, dvMm) {
       const idx = (i, j) => j * nx + i;
       const gNorm = new Float32Array(nx * ny * 3);
       const gTan = new Float32Array(nx * ny * 3);
@@ -1478,7 +1998,7 @@
 
       const makeV = (k, flip) => {
         const k3 = k * 3;
-        const c = surfaceColorAt(gridU[k], gridV[k]);
+        const c = surfaceColorAt(gridU[k], gridV[k], duMm, dvMm);
         const s = flip ? -1 : 1;
         return [
           gridPos[k3], gridPos[k3 + 1], gridPos[k3 + 2],
@@ -1499,8 +2019,8 @@
 
     if (drapeType === 'cusick') {
       // Exact ISO 9073-9 geometry: 30cm specimen (R=150mm) on 18cm pedestal (R=90mm)
-      const nAng = 96;
-      const nRad = 24;
+      const nAng = 192;
+      const nRad = 56;
       const R_DISC = 90.0;
       const R_SPEC = 150.0;
       const gridPos = new Float32Array((nAng + 1) * (nRad + 1) * 3);
@@ -1534,8 +2054,9 @@
         }
       }
 
+      const cellMm = (R_SPEC * 2) / nRad * 0.55;
       const writer = createMeshWriter(nAng * nRad * 4 + nAng * 4);
-      writeDoubleSidedGrid(writer, nAng + 1, nRad + 1, gridPos, gridU, gridV, gridAO);
+      writeDoubleSidedGrid(writer, nAng + 1, nRad + 1, gridPos, gridU, gridV, gridAO, cellMm, cellMm);
 
       // Add subtle cylindrical 18cm pedestal cap underneath specimen (cloth-sheet safe flag -1.0)
       const pedCol = [0.22, 0.25, 0.31];
@@ -1556,12 +2077,14 @@
           [x0, pedBot, z0, nx0, 0, nz0, -nz0, 0, nx0, pedCol[0] * 0.7, pedCol[1] * 0.7, pedCol[2] * 0.7, pedFp, 0.55, a0, 1]
         );
       }
-      return writer.finalize(1, 0);
+      const meshOut = writer.finalize(1, 0);
+      meshOut.patternTex = patternTex;
+      return meshOut;
     }
 
-    // Default: Hanging pleated studio drape (190 x 140 mm, pinned at top edge)
-    const nx = 64;
-    const ny = 48;
+    // Default: Hanging pleated studio drape (190 x 142 mm, pinned at top edge)
+    const nx = 160;
+    const ny = 116;
     const W = 190.0;
     const H = 142.0;
     const gridPos = new Float32Array(nx * ny * 3);
@@ -1593,8 +2116,10 @@
     }
 
     const writer = createMeshWriter((nx - 1) * (ny - 1) * 4);
-    writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO);
-    return writer.finalize(1, 0);
+    writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO, W / (nx - 1), H / (ny - 1));
+    const meshOut = writer.finalize(1, 0);
+    meshOut.patternTex = patternTex;
+    return meshOut;
   }
 
   root.TextileFabric3D = {
