@@ -1507,6 +1507,7 @@
             <span class="field-head">Cloth Pattern</span>
             <select id="selDrapePat">
               <option value="solid">Solid Color</option>
+              <option value="two_tone">Two-Tone (Warp/Weft)</option>
               <option value="melange">Melange</option>
               <option value="gingham">Gingham Check</option>
               <option value="stripe4">Stripe 4&times;4</option>
@@ -2344,45 +2345,98 @@
       if (typeof fab.buildDrape3DGeometry !== 'function') throw new Error('buildDrape3DGeometry missing.');
       const f2 = state.fab2d;
       const dc = state.drapeCfg;
-      const isK = dc.kind === 'knit';
-      const isFil = dc.fiber1 === 'silk' || dc.fiber1 === 'nylon';
-      const dSeq = buildPatternSeq(dc.pat === 'gingham' ? 'stripe4' : dc.pat, dc.color1, dc.color2);
-      const dParams = Object.assign({}, base, {
-        construction: dc.kind,
-        fiber1: dc.fiber1,
-        spin: isFil ? 'filament' : 'ring_combed',
-        hair: isFil ? 0 : 4.2,
-        colorMode: dc.pat === 'melange' ? 'melange' : 'solid',
-        melangePct: 28,
-        color1: dc.color1,
-        color2: dc.color2,
-        gsm: dc.gsm,
-        drapeStiffness: dc.stiff,
-        drapeType: state.drapeType,
-        structure: state.drapeType === 'cusick' ? 'cusick' : 'plain'
-      });
+      const useLiveBase = !state.drapeDirty;
+      const isK = useLiveBase ? (dc.kind === 'knit') : (dc.kind === 'knit');
+      const wc = state.wovenCfg;
+      const kc = state.knitCfg;
+
       if (isK) {
-        dParams.wpc = state.knitCfg.wpc;
-        dParams.cpc = state.knitCfg.cpc;
-        dParams.colorGrid = (f2 && f2.k === 'knit' && f2.useCustomSeq && Array.isArray(f2.kGrid) && f2.kGrid.length > 1)
-          ? f2.kGrid
-          : (dSeq ? dSeq.map(c => [c]) : null);
-      } else {
-        dParams.customMatrix = (f2 && f2.k === 'woven' && f2.useCustomMat && f2.mat) ? f2.mat : null;
-        dParams.warpEpc = state.wovenCfg.epc;
-        dParams.weftPpc = state.wovenCfg.ppc;
-        dParams.warpThreadColors = (f2 && f2.k === 'woven' && f2.useCustomSeq && Array.isArray(f2.wSeq) && f2.wSeq.length > 1)
-          ? f2.wSeq
-          : (dSeq || null);
-        dParams.weftThreadColors = (f2 && f2.k === 'woven' && f2.useCustomSeq && Array.isArray(f2.fSeq) && f2.fSeq.length > 1)
-          ? f2.fSeq
-          : (dc.pat === 'gingham' ? dSeq : null);
-        dParams.weft = Object.assign({}, dParams, {
-          color1: (dc.pat === 'solid' || dc.pat === 'melange') ? dc.color1 : dc.color2,
-          colorMode: dc.pat === 'melange' ? 'melange' : 'solid'
+        const kMode = useLiveBase ? (kc.pat === 'melange' ? 'melange' : (kc.pat === 'marled' ? 'marled' : 'solid')) : (dc.pat === 'melange' ? 'melange' : 'solid');
+        const kFiber = useLiveBase ? kc.fiber1 : dc.fiber1;
+        const kSpin = useLiveBase ? kc.spin : ((kFiber === 'silk' || kFiber === 'nylon') ? 'filament' : 'ring_combed');
+        const kC1 = useLiveBase ? kc.color1 : dc.color1;
+        const kC2 = useLiveBase ? kc.color2 : dc.color2;
+        const dSeq = buildPatternSeq(useLiveBase ? kc.pat : (dc.pat === 'gingham' ? 'stripe4' : dc.pat), kC1, kC2);
+        const dParams = Object.assign({}, base, {
+          construction: 'knit',
+          knit: state.knitStructure === 'custom2d' ? 'jersey' : state.knitStructure,
+          structure: state.knitStructure === 'custom2d' ? 'jersey' : state.knitStructure,
+          customMatrix: (f2 && f2.k === 'knit' && f2.useCustomMat && f2.kMat) ? f2.kMat : null,
+          side: kc.side,
+          fiber1: kFiber,
+          spin: kSpin,
+          tex: kc.tex,
+          hair: kSpin === 'filament' ? 0 : kc.hair,
+          colorMode: kMode,
+          melangePct: useLiveBase ? (kc.melPct || 25) : 28,
+          color1: kC1,
+          color2: kC2,
+          gsm: dc.gsm,
+          drapeStiffness: dc.stiff,
+          drapeType: state.drapeType,
+          wpc: kc.wpc,
+          cpc: kc.cpc,
+          colorGrid: (useLiveBase && f2 && f2.k === 'knit' && f2.useCustomSeq && Array.isArray(f2.kGrid) && f2.kGrid.length > 1)
+            ? f2.kGrid
+            : (dSeq ? dSeq.map(c => [c]) : null)
         });
+        return fab.buildDrape3DGeometry(dParams);
+      } else {
+        const wSlot = wc.warp;
+        const fSlot = state.contrastWeft
+          ? Object.assign({}, wSlot, { pat: 'solid', color1: contrastWeftHex(wSlot.color1), color2: wSlot.color1 })
+          : wc.weft;
+        const wFiber = useLiveBase ? wSlot.fiber1 : dc.fiber1;
+        const wSpin = useLiveBase ? wSlot.spin : ((wFiber === 'silk' || wFiber === 'nylon') ? 'filament' : 'ring_combed');
+        const wC1 = useLiveBase ? wSlot.color1 : dc.color1;
+        const wC2 = useLiveBase ? wSlot.color2 : dc.color2;
+        const wMode = useLiveBase ? ((wSlot.pat === 'melange' || wSlot.pat === 'marled') ? wSlot.pat : 'solid') : (dc.pat === 'melange' ? 'melange' : 'solid');
+        const fMode = useLiveBase ? ((fSlot.pat === 'melange' || fSlot.pat === 'marled') ? fSlot.pat : 'solid') : (dc.pat === 'melange' ? 'melange' : 'solid');
+        const dSeq = buildPatternSeq(dc.pat === 'gingham' ? 'stripe4' : dc.pat, dc.color1, dc.color2);
+        const liveSeqW = (f2 && f2.k === 'woven' && f2.useCustomSeq && Array.isArray(f2.wSeq) && f2.wSeq.length > 1)
+          ? f2.wSeq
+          : buildPatternSeq(wSlot.pat, wSlot.color1, wSlot.color2);
+        const liveSeqF = state.contrastWeft ? null : ((f2 && f2.k === 'woven' && f2.useCustomSeq && Array.isArray(f2.fSeq) && f2.fSeq.length > 1)
+          ? f2.fSeq
+          : buildPatternSeq(fSlot.pat, fSlot.color1, fSlot.color2));
+        const dParams = Object.assign({}, base, {
+          construction: 'woven',
+          weave: state.wovenStructure === 'custom2d' ? 'plain' : state.wovenStructure,
+          structure: state.wovenStructure === 'custom2d' ? 'plain' : state.wovenStructure,
+          customMatrix: (f2 && f2.k === 'woven' && f2.useCustomMat && f2.mat) ? f2.mat : null,
+          side: wc.side,
+          fiber1: wFiber,
+          spin: wSpin,
+          tex: wSlot.tex,
+          hair: wSpin === 'filament' ? 0 : wSlot.hair,
+          colorMode: wMode,
+          melangePct: useLiveBase ? (wSlot.melPct || 25) : 28,
+          color1: wC1,
+          color2: wC2,
+          gsm: dc.gsm,
+          drapeStiffness: dc.stiff,
+          drapeType: state.drapeType,
+          warpEpc: wc.epc,
+          weftPpc: wc.ppc,
+          warpThreadColors: useLiveBase ? (liveSeqW || null) : (dSeq || null),
+          weftThreadColors: useLiveBase ? (liveSeqF || null) : (dc.pat === 'gingham' ? dSeq : null)
+        });
+        dParams.weft = useLiveBase
+          ? Object.assign({}, dParams, {
+              fiber1: fSlot.fiber1,
+              spin: fSlot.spin,
+              tex: fSlot.tex,
+              colorMode: fMode,
+              melangePct: fSlot.melPct || 25,
+              color1: fSlot.color1,
+              color2: fSlot.color2
+            })
+          : Object.assign({}, dParams, {
+              color1: (dc.pat === 'solid' || dc.pat === 'melange') ? dc.color1 : dc.color2,
+              colorMode: dc.pat === 'melange' ? 'melange' : 'solid'
+            });
+        return fab.buildDrape3DGeometry(dParams);
       }
-      return fab.buildDrape3DGeometry(dParams);
     }
 
     return null;
@@ -2922,10 +2976,11 @@
         state.contrastWeft = !!p.cfg.contrastWeft;
         state.wovenPresetId = p.id;
         state.fab2d = null;
+        state.drapeDirty = false;
         state.drapeCfg = Object.assign({}, state.drapeCfg, {
           kind: 'woven',
           fiber1: p.cfg.warp.fiber1,
-          pat: p.cfg.warp.pat === 'stripe4' && p.cfg.weft.pat === 'stripe4' ? 'gingham' : (p.cfg.warp.pat === 'melange' ? 'melange' : 'solid'),
+          pat: p.cfg.warp.pat === 'stripe4' && p.cfg.weft.pat === 'stripe4' ? 'gingham' : (p.cfg.warp.pat === 'melange' ? 'melange' : (p.cfg.warp.color1.toLowerCase() !== p.cfg.weft.color1.toLowerCase() ? 'two_tone' : 'solid')),
           color1: p.cfg.warp.color1,
           color2: p.cfg.warp.pat === 'stripe4' ? p.cfg.warp.color2 : p.cfg.weft.color1
         });
@@ -2948,6 +3003,7 @@
         state.knitCfg = Object.assign({ melPct: 25 }, p.cfg);
         state.knitPresetId = p.id;
         state.fab2d = null;
+        state.drapeDirty = false;
         state.drapeCfg = Object.assign({}, state.drapeCfg, {
           kind: 'knit', fiber1: p.cfg.fiber1,
           pat: p.cfg.pat === 'stripe2' ? 'stripe2' : (p.cfg.pat === 'melange' ? 'melange' : 'solid'),
@@ -2960,10 +3016,43 @@
     });
   }
 
+  function syncDrapeFromActiveFabric(kind) {
+    const isK = kind === 'knit';
+    if (isK) {
+      const kc = state.knitCfg;
+      state.drapeCfg = Object.assign({}, state.drapeCfg, {
+        kind: 'knit',
+        fiber1: kc.fiber1,
+        pat: ['stripe2', 'stripe4', 'melange'].includes(kc.pat) ? kc.pat : 'solid',
+        color1: kc.color1,
+        color2: kc.color2
+      });
+    } else {
+      const wc = state.wovenCfg;
+      const weftC = state.contrastWeft ? contrastWeftHex(wc.warp.color1) : wc.weft.color1;
+      const sameCol = normalizeHex(wc.warp.color1) === normalizeHex(weftC);
+      const inferredPat = (wc.warp.pat === 'stripe4' && wc.weft.pat === 'stripe4' && !state.contrastWeft)
+        ? 'gingham'
+        : (wc.warp.pat === 'stripe4' ? 'stripe4' : (wc.warp.pat === 'stripe2' ? 'stripe2' : (wc.warp.pat === 'melange' ? 'melange' : (!sameCol ? 'two_tone' : 'solid'))));
+      state.drapeCfg = Object.assign({}, state.drapeCfg, {
+        kind: 'woven',
+        fiber1: wc.warp.fiber1,
+        pat: inferredPat,
+        color1: wc.warp.color1,
+        color2: inferredPat === 'gingham' ? wc.warp.color2 : weftC
+      });
+    }
+    state.drapeDirty = false;
+  }
+
   function setView(viewId) {
     if (!['yarn', 'woven', 'knit', 'drape'].includes(viewId)) return;
     if (state.view === viewId) return;
+    const prev = state.view;
     state.view = viewId;
+    if (viewId === 'drape' && (prev === 'woven' || prev === 'knit')) {
+      syncDrapeFromActiveFabric(prev);
+    }
     syncUI();
     rebuildScene(true);
   }

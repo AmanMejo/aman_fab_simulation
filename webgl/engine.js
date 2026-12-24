@@ -1129,9 +1129,13 @@
 
     vec3 L = normalize(uLightDir);
     vec3 H = normalize(L + V);
-    vec3 albedo = (isCloth && uUsePatternTex > 0.5)
-      ? toLin(texture(uPatternTex, vec2(vUv.x / max(0.05, uPatternRepeatMm.x), vUv.y / max(0.05, uPatternRepeatMm.y))).rgb)
-      : toLin(vColor);
+    vec4 patSample = (isCloth && uUsePatternTex > 0.5)
+      ? texture(uPatternTex, vec2(vUv.x / max(0.05, uPatternRepeatMm.x), vUv.y / max(0.05, uPatternRepeatMm.y)))
+      : vec4(vColor, 1.0);
+    vec3 albedo = (isCloth && uUsePatternTex > 0.5) ? toLin(patSample.rgb) : toLin(vColor);
+    if (isCloth && uUsePatternTex > 0.5) {
+      fiberGroove = mix(0.84, 1.06, patSample.a);
+    }
 
     // Distinct diffuse wrap: silk drops deep into glossy liquid shadows; cotton/wool wrap powdery & matte
     float ndotl = dot(N, L);

@@ -1805,7 +1805,27 @@
       color1: '#355c82', color2: '#d9d3c5'
     });
     const weftSpec = (!isKnit && p.weft) ? normalizeYarnSpec(p.weft, spec) : null;
-    const wMat = !isKnit ? sanitizeWovenMatrix(p.customMatrix) : null;
+    const isBack = p.side === 'back';
+    // Resolve true built-in weave matrix when no custom 2D matrix was provided
+    const wStructKey = String(p.weave || p.structure || 'plain').toLowerCase();
+    const wFallbackMat = (!isKnit && WOVEN_STRUCTURES[wStructKey])
+      ? WOVEN_STRUCTURES[wStructKey].matrix
+      : ((!isKnit && wStructKey === 'cusick') ? WOVEN_STRUCTURES.plain.matrix : null);
+    let wMat = !isKnit ? (sanitizeWovenMatrix(p.customMatrix) || wFallbackMat) : null;
+    if (wMat && isBack) {
+      const RxB = wMat[0].length;
+      wMat = wMat.map(row => row.map((_, c) => (row[RxB - 1 - c] ? 0 : 1)));
+    }
+    // Resolve true built-in knit stitch matrix when no custom 2D matrix was provided
+    const kStructKey = String(p.knit || p.structure || 'jersey').toLowerCase();
+    const kFallbackDef = isKnit ? (KNIT_STRUCTURES[kStructKey] || KNIT_STRUCTURES.jersey) : null;
+    let kMat = isKnit ? (Array.isArray(p.customMatrix) && p.customMatrix.length ? p.customMatrix : (kFallbackDef ? kFallbackDef.matrix : [['K']])) : null;
+    if (kMat && isBack) {
+      kMat = kMat.map(row => row.map(cell => {
+        const ch = String(cell || 'K').toUpperCase();
+        return ch === 'K' ? 'P' : (ch === 'P' ? 'K' : ch);
+      }));
+    }
     let warpFaceShare = 0.5;
     if (wMat) {
       let ones = 0, tot = 0;
@@ -1816,6 +1836,7 @@
     }
 
     const isFil = spec.spin === 'filament';
+    const isSilkCloth = spec.f1.kind === 3 || (weftSpec && weftSpec.f1.kind === 3);
     const gsm = clamp(fin(p.gsm, spec.tex * 5.2), 35, 750);
     const stiffness = clamp(
       p.drapeStiffness !== undefined
@@ -1868,10 +1889,6 @@
     const fSeq = !isKnit ? sanitizeColorSeq(p.weftThreadColors) : null;
     const kGrid = isKnit ? sanitizeColorGrid(p.colorGrid) : null;
     const kCourseSeq = kGrid ? kGrid.map(row => row[0]) : null;
-    const colorDiff = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
-    const hasWovenPattern = !isKnit && ((wSeq && wSeq.length > 1) || (fSeq && fSeq.length > 1) || (weftSpec && colorDiff(baseRgb, weftBaseRgb) > 0.08));
-    const hasKnitPattern = isKnit && (kCourseSeq && kCourseSeq.length > 1);
-
     const p1Mm = 10 / clamp(fin(p.warpEpc, 30), 4, 90);
     const p2Mm = 10 / clamp(fin(p.weftPpc, 24), 4, 90);
     const pitchWMm = 10 / clamp(fin(p.wpc, 18), 4, 50);
@@ -1887,78 +1904,167 @@
       return (x / gcdSmall(x, y)) * y;
     }
 
+    const smoothstep = (e0, e1, x) => {
+      const t = clamp((x - e0) / Math.max(1e-6, e1 - e0), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    function sampleFiberModeRgb(c1, c2, mode, melPct, along, across, seed) {
+      if (mode === 'melange') {
+        const pct = clamp(fin(melPct, 25) / 100, 0.05, 0.95);
+        const n = hash2D(Math.floor(along * 7.0) + seed * 13, Math.floor(across * 10.0) + seed * 7);
+        const t = n < pct ? (0.55 + 0.45 * hash2D(Math.floor(along * 3.0) + seed, Math.floor(across * 5.0))) : (n - pct) * 0.14;
+        return mixLin(c1, c2, clamp(t, 0, 1));
+      }
+      if (mode === 'marled') {
+        const stripe = 0.5 + 0.5 * Math.sin((along * 2.2 + across * 0.85) * Math.PI * 2);
+        return mixLin(c1, c2, smoothstep(0.32, 0.68, stripe));
+      }
+      return c1;
+    }
+
     function buildClothPatternTexture() {
-      // Single solid-color drapes look dramatically cleaner without a synthetic sub-pixel checkerboard
-      if (!hasWovenPattern && !hasKnitPattern) return null;
       if (isKnit) {
-        const gRy = kGrid ? kGrid.length : 2;
-        const gRx = kGrid ? kGrid[0].length : 2;
-        const repCols = clamp(gRx, 2, 64);
-        const repRows = clamp(gRy, 2, 64);
-        const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 4, 32);
+        const kRy = kMat ? kMat.length : 2;
+        const kRx = kMat ? kMat[0].length : 2;
+        const gRy = kGrid ? kGrid.length : 1;
+        const gRx = kGrid ? kGrid[0].length : 1;
+        const hasMultiKnit = kGrid && (gRy > 2 || gRx > 2);
+        const repCols = clamp(lcmSmall(kRx, gRx), 4, 64);
+        const repRows = clamp(lcmSmall(kRy, gRy), 4, 64);
+        const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 6, 32);
         const width = repCols * pxPerCell;
         const height = repRows * pxPerCell;
         const data = new Uint8Array(width * height * 4);
+        const isWool = spec.f1.kind === 1;
+        const ribStr = (kStructKey.includes('rib') || kStructKey === 'interlock') ? 0.20 : 0.13;
         for (let y = 0; y < height; y++) {
           const r = Math.floor(y / pxPerCell);
           const fv = (y % pxPerCell + 0.5) / pxPerCell;
-          const courseShade = 0.97 + 0.04 * Math.sin(Math.PI * fv);
           for (let x = 0; x < width; x++) {
             const c = Math.floor(x / pxPerCell);
             const fu = (x % pxPerCell + 0.5) / pxPerCell;
-            const waleShade = 0.97 + 0.03 * Math.sin(Math.PI * fu);
-            const rgb = kGrid ? kGrid[wrapMod(r, gRy)][wrapMod(c, gRx)] : baseRgb;
-            const s = courseShade * waleShade;
+            const st = String((kMat && kMat[wrapMod(r, kRy)][wrapMod(c, kRx)]) || 'K').toUpperCase();
+            let rgb = kGrid ? kGrid[wrapMod(r, gRy)][wrapMod(c, gRx)] : sampleFiberModeRgb(spec.color1, spec.color2, spec.colorMode, spec.melangePct, r + fv, c + fu, c * 17 + r * 31);
+            // Authentic knit stitch silhouette (V-legs for K, horizontal bump for P, cellular pocket for T/M)
+            let relief = 0.85;
+            if (st === 'P') {
+              const bump = Math.sin(Math.PI * fv);
+              const sidePinch = 0.82 + 0.18 * Math.sin(Math.PI * fu);
+              relief = 0.72 + 0.34 * bump * sidePinch;
+            } else if (st === 'T' || st === 'M') {
+              const cell = Math.sin(Math.PI * fu) * Math.sin(Math.PI * fv);
+              relief = 0.66 + 0.36 * cell;
+            } else {
+              // V-shaped knitted loop legs
+              const vDist = Math.abs(Math.abs(fu - 0.5) - (0.34 * (1 - fv) + 0.08));
+              const leg = Math.exp(-vDist * vDist * 38.0);
+              const valley = Math.exp(-Math.pow(fu - 0.5, 2) * 18.0) * (1 - 0.55 * fv);
+              relief = 0.72 + 0.32 * leg - 0.14 * valley;
+            }
+            const waleRib = 1.0 + ribStr * ((st === 'P' ? -0.45 : 0.45) * Math.sin(Math.PI * fu));
+            const fuzz = isWool ? ((hash2D(x * 3 + 5, y * 3 + 11) - 0.5) * 0.06) : 0;
+            const s = clamp((0.92 + (relief - 0.85) * (isSilkCloth ? 0.45 : 0.95)) * waleRib + fuzz, 0.68, 1.12);
             const o = (y * width + x) * 4;
             data[o] = clamp(Math.round(rgb[0] * s * 255), 0, 255);
             data[o + 1] = clamp(Math.round(rgb[1] * s * 255), 0, 255);
             data[o + 2] = clamp(Math.round(rgb[2] * s * 255), 0, 255);
-            data[o + 3] = 255;
+            data[o + 3] = clamp(Math.round(clamp(relief, 0, 1) * 255), 0, 255);
           }
         }
-        return { width, height, data, repeatMmX: repCols * pitchWMm, repeatMmY: repRows * pitchCMm };
+        const clarScale = hasMultiKnit ? 1.0 : clamp(1.15 / Math.max(0.25, Math.max(pitchWMm, pitchCMm)), 1.0, 2.35);
+        return { width, height, data, repeatMmX: repCols * pitchWMm * clarScale, repeatMmY: repRows * pitchCMm * clarScale };
       }
 
       const Rx = wMat ? wMat[0].length : 2;
       const Ry = wMat ? wMat.length : 2;
       const wLen = wSeq ? wSeq.length : 1;
       const fLen = fSeq ? fSeq.length : 1;
+      const hasMultiSeq = (wLen > 2 || fLen > 2);
       const lcmX = lcmSmall(Rx, wLen);
       const lcmY = lcmSmall(Ry, fLen);
-      const repCols = clamp(lcmX <= 64 ? lcmX : (wLen > 1 ? Math.min(64, wLen) : Math.min(64, Rx)), 2, 64);
-      const repRows = clamp(lcmY <= 64 ? lcmY : (fLen > 1 ? Math.min(64, fLen) : Math.min(64, Ry)), 2, 64);
-      const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 4, 32);
+      const repCols = clamp(lcmX <= 64 ? lcmX : (wLen > 1 ? Math.min(64, wLen) : Math.min(64, Rx)), 4, 64);
+      const repRows = clamp(lcmY <= 64 ? lcmY : (fLen > 1 ? Math.min(64, fLen) : Math.min(64, Ry)), 4, 64);
+      const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 6, 32);
       const width = repCols * pxPerCell;
       const height = repRows * pxPerCell;
       const data = new Uint8Array(width * height * 4);
-      const crownAmp = isFil ? 0.02 : 0.04;
+
+      const isWool = spec.f1.kind === 1 || (weftSpec && weftSpec.f1.kind === 1);
+      const isLinen = spec.f1.kind === 2 || (weftSpec && weftSpec.f1.kind === 2);
+      const crownAmp = isSilkCloth ? 0.06 : (isWool ? 0.16 : 0.14);
+      const grooveDepth = isSilkCloth ? 0.05 : (isWool ? 0.22 : 0.19);
+      const warpMode = wSeq ? 'solid' : spec.colorMode;
+      const weftMode = fSeq ? 'solid' : (weftSpec ? weftSpec.colorMode : spec.colorMode);
+      const weftMel = weftSpec ? weftSpec.melangePct : spec.melangePct;
+
       for (let y = 0; y < height; y++) {
         const r = Math.floor(y / pxPerCell);
         const fv = (y % pxPerCell + 0.5) / pxPerCell;
-        const cF = fSeq ? fSeq[wrapMod(r, fLen)] : weftBaseRgb;
-        const crownF = 0.96 + crownAmp * Math.sin(Math.PI * fv);
+        const cFBase = fSeq ? fSeq[wrapMod(r, fLen)] : (weftSpec ? weftSpec.color1 : spec.color1);
+        const cF2 = fSeq ? cFBase : (weftSpec ? weftSpec.color2 : spec.color2);
+        const edgeF = Math.min(fv, 1 - fv);
+        const crownF = (1 - crownAmp * 0.55) + crownAmp * Math.sin(Math.PI * fv);
+
         for (let x = 0; x < width; x++) {
           const c = Math.floor(x / pxPerCell);
           const fu = (x % pxPerCell + 0.5) / pxPerCell;
-          const cW = wSeq ? wSeq[wrapMod(c, wLen)] : baseRgb;
-          const crownW = 0.96 + crownAmp * Math.sin(Math.PI * fu);
-          const warpOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 1) : (((c + r) & 1) === 0);
+          const cWBase = wSeq ? wSeq[wrapMod(c, wLen)] : spec.color1;
+          const cW2 = wSeq ? cWBase : spec.color2;
           const edgeW = Math.min(fu, 1 - fu);
-          const edgeF = Math.min(fv, 1 - fv);
-          const mixTop = warpOver
-            ? clamp((edgeW - 0.02) / 0.16, 0, 1) * (0.96 + 0.04 * Math.sin(Math.PI * fv))
-            : 1 - clamp((edgeF - 0.02) / 0.16, 0, 1) * (0.96 + 0.04 * Math.sin(Math.PI * fu));
-          const rVal = (cW[0] * crownW) * mixTop + (cF[0] * crownF) * (1 - mixTop);
-          const gVal = (cW[1] * crownW) * mixTop + (cF[1] * crownF) * (1 - mixTop);
-          const bVal = (cW[2] * crownW) * mixTop + (cF[2] * crownF) * (1 - mixTop);
+          const crownW = (1 - crownAmp * 0.55) + crownAmp * Math.sin(Math.PI * fu);
+
+          const warpOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 1) : (((c + r) & 1) === 0);
+          const leftOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c - 1, Rx)] === 1) : !warpOver;
+          const rightOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c + 1, Rx)] === 1) : !warpOver;
+          const upOver = wMat ? (wMat[wrapMod(r - 1, Ry)][wrapMod(c, Rx)] === 1) : !warpOver;
+          const downOver = wMat ? (wMat[wrapMod(r + 1, Ry)][wrapMod(c, Rx)] === 1) : !warpOver;
+
+          // Contact shadow only at REAL interlacing transitions so floats look continuous & silky (twill diagonals & herringbone pop!)
+          let aoX = 1.0;
+          let aoY = 1.0;
+          if (warpOver) {
+            if (!upOver && fv < 0.28) aoY *= 1.0 - grooveDepth * (1 - fv / 0.28);
+            if (!downOver && fv > 0.72) aoY *= 1.0 - grooveDepth * ((fv - 0.72) / 0.28);
+            aoX *= (1 - grooveDepth * 0.42) + grooveDepth * 0.42 * smoothstep(0.0, 0.22, edgeW);
+          } else {
+            if (leftOver && fu < 0.28) aoX *= 1.0 - grooveDepth * (1 - fu / 0.28);
+            if (rightOver && fu > 0.72) aoX *= 1.0 - grooveDepth * ((fu - 0.72) / 0.28);
+            aoY *= (1 - grooveDepth * 0.42) + grooveDepth * 0.42 * smoothstep(0.0, 0.22, edgeF);
+          }
+
+          // Subtle diagonal helical twist striation along each yarn
+          const twistStr = isSilkCloth ? 0.015 : (isWool ? 0.05 : 0.038);
+          const twist = warpOver
+            ? (1.0 + twistStr * Math.sin(((r + fv) * 1.85 + fu * 0.75) * Math.PI * 2))
+            : (1.0 + twistStr * Math.sin(((c + fu) * 1.85 + fv * 0.75) * Math.PI * 2));
+          const slub = isLinen ? (1.0 + 0.06 * Math.sin((warpOver ? r : c) * 2.1 + (warpOver ? c : r) * 0.4)) : 1.0;
+          const micro = (isWool || !isSilkCloth) ? ((hash2D(x * 3 + c, y * 3 + r) - 0.5) * (isWool ? 0.05 : 0.02)) : 0;
+
+          // Smooth yarn coverage edge so warp & weft kiss naturally without jagged stairsteps
+          const gapW = isSilkCloth ? 0.04 : 0.08;
+          const wCov = warpOver ? smoothstep(0.0, gapW, edgeW) : (1.0 - smoothstep(0.0, gapW, edgeF));
+          const cW = sampleFiberModeRgb(cWBase, cW2, warpMode, spec.melangePct, r + fv, c + fu, c * 13 + 7);
+          const cF = sampleFiberModeRgb(cFBase, cF2, weftMode, weftMel, c + fu, r + fv, r * 19 + 3);
+          const sW = crownW * aoX * aoY * twist * slub + micro;
+          const sF = crownF * aoX * aoY * twist * slub + micro;
+
+          const rVal = (cW[0] * sW) * wCov + (cF[0] * sF) * (1 - wCov);
+          const gVal = (cW[1] * sW) * wCov + (cF[1] * sF) * (1 - wCov);
+          const bVal = (cW[2] * sW) * wCov + (cF[2] * sF) * (1 - wCov);
+          const relief = clamp(((warpOver ? crownW : crownF) * aoX * aoY - 0.70) / 0.40, 0, 1);
+
           const o = (y * width + x) * 4;
           data[o] = clamp(Math.round(rVal * 255), 0, 255);
           data[o + 1] = clamp(Math.round(gVal * 255), 0, 255);
           data[o + 2] = clamp(Math.round(bVal * 255), 0, 255);
-          data[o + 3] = 255;
+          data[o + 3] = clamp(Math.round(relief * 255), 0, 255);
         }
       }
-      return { width, height, data, repeatMmX: repCols * p1Mm, repeatMmY: repRows * p2Mm };
+
+      // Perceptual macro clarity boost for fine weaves so twill diagonals/herringbone read clearly on the 190mm drape without Moire!
+      const clarScale = hasMultiSeq ? 1.0 : clamp(1.05 / Math.max(0.25, Math.max(p1Mm, p2Mm)), 1.0, 2.5);
+      return { width, height, data, repeatMmX: repCols * p1Mm * clarScale, repeatMmY: repRows * p2Mm * clarScale };
     }
     const patternTex = buildClothPatternTexture();
 
@@ -1977,7 +2083,7 @@
       return cW;
     }
 
-    function writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO, duMm, dvMm) {
+    function writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO, duMm, dvMm, planarWarpGrain) {
       const idx = (i, j) => j * nx + i;
       const gNorm = new Float32Array(nx * ny * 3);
       const gTan = new Float32Array(nx * ny * 3);
@@ -1989,14 +2095,23 @@
           const c = idx(i, jD) * 3, d = idx(i, jU) * 3;
           const tux = gridPos[b] - gridPos[a], tuy = gridPos[b + 1] - gridPos[a + 1], tuz = gridPos[b + 2] - gridPos[a + 2];
           const tvx = gridPos[d] - gridPos[c], tvy = gridPos[d + 1] - gridPos[c + 1], tvz = gridPos[d + 2] - gridPos[c + 2];
-          const tLen = Math.hypot(tux, tuy, tuz) || 1;
-          const id = idx(i, j) * 3;
-          gTan[id] = tux / tLen; gTan[id + 1] = tuy / tLen; gTan[id + 2] = tuz / tLen;
           let nnx = tuy * tvz - tuz * tvy;
           let nny = tuz * tvx - tux * tvz;
           let nnz = tux * tvy - tuy * tvx;
           const nnLen = Math.hypot(nnx, nny, nnz) || 1;
-          gNorm[id] = nnx / nnLen; gNorm[id + 1] = nny / nnLen; gNorm[id + 2] = nnz / nnLen;
+          nnx /= nnLen; nny /= nnLen; nnz /= nnLen;
+          const id = idx(i, j) * 3;
+          gNorm[id] = nnx; gNorm[id + 1] = nny; gNorm[id + 2] = nnz;
+          if (planarWarpGrain) {
+            // Keep anisotropic yarn tangent aligned to real warp grain (1,0,0) on circular Cusick specimens
+            let px = 1.0 - nnx * nnx, py = -nnx * nny, pz = -nnx * nnz;
+            let pLen = Math.hypot(px, py, pz);
+            if (pLen < 1e-4) { px = 0; py = 0; pz = 1; pLen = 1; }
+            gTan[id] = px / pLen; gTan[id + 1] = py / pLen; gTan[id + 2] = pz / pLen;
+          } else {
+            const tLen = Math.hypot(tux, tuy, tuz) || 1;
+            gTan[id] = tux / tLen; gTan[id + 1] = tuy / tLen; gTan[id + 2] = tuz / tLen;
+          }
         }
       }
 
@@ -2072,7 +2187,7 @@
 
       const cellMm = (R_SPEC * 2) / nRad * 0.55;
       const writer = createMeshWriter(nAng * nRad * 4 + nAng * 10);
-      writeDoubleSidedGrid(writer, nAng + 1, nRad + 1, gridPos, gridU, gridV, gridAO, cellMm, cellMm);
+      writeDoubleSidedGrid(writer, nAng + 1, nRad + 1, gridPos, gridU, gridV, gridAO, cellMm, cellMm, true);
 
       // Machined anodized studio pedestal + top bevel ring underneath ISO 9073-9 specimen
       const pedCol = [0.30, 0.34, 0.41];
