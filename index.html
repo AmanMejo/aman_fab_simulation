@@ -1429,6 +1429,7 @@
     #view-yarn .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #view-yarn .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #view-yarn .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    #view-yarn .col-span-2 { grid-column: span 2 / span 2; }
     #view-yarn .col-span-3 { grid-column: span 3 / span 3; }
     #view-yarn .col-span-4 { grid-column: span 4 / span 4; }
     #view-yarn .col-span-5 { grid-column: span 5 / span 5; }
@@ -1448,10 +1449,14 @@
     #view-yarn .w-full { width: 100%; }
     #view-yarn .w-6 { width: 1.5rem; }
     #view-yarn .w-7 { width: 1.75rem; }
+    #view-yarn .w-11 { width: 2.75rem; }
+    #view-yarn .w-12 { width: 3rem; }
     #view-yarn .w-14 { width: 3.5rem; }
+    #view-yarn .w-16 { width: 4rem; }
     #view-yarn .w-20 { width: 5rem; }
     #view-yarn .h-5 { height: 1.25rem; }
     #view-yarn .h-7 { height: 1.75rem; }
+    #view-yarn .h-\[76px\] { height: 76px; }
     #view-yarn .h-\[196px\] { height: 196px; }
     #view-yarn .h-\[205px\] { height: 205px; }
     #view-yarn .max-h-\[152px\] { max-height: 152px; }
@@ -1474,10 +1479,13 @@
     #view-yarn .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
     #view-yarn .pt-0\.5 { padding-top: 0.125rem; }
     #view-yarn .pt-1 { padding-top: 0.25rem; }
+    #view-yarn .pt-1\.5 { padding-top: 0.375rem; }
     #view-yarn .pt-2 { padding-top: 0.5rem; }
+    #view-yarn .pb-1\.5 { padding-bottom: 0.375rem; }
     #view-yarn .pb-3 { padding-bottom: 0.75rem; }
     #view-yarn .pr-0\.5 { padding-right: 0.125rem; }
     #view-yarn .mt-0\.5 { margin-top: 0.125rem; }
+    #view-yarn .mt-1\.5 { margin-top: 0.375rem; }
     #view-yarn .mt-2 { margin-top: 0.5rem; }
     #view-yarn .mb-1 { margin-bottom: 0.25rem; }
     #view-yarn .mb-1\.5 { margin-bottom: 0.375rem; }
@@ -1503,6 +1511,7 @@
     #view-yarn .border-sky-400\/40 { border-color: rgba(56,189,248,0.4); }
     #view-yarn .border-emerald-500\/30 { border-color: rgba(16,185,129,0.3); }
     #view-yarn .border-amber-500\/40 { border-color: rgba(245,158,11,0.4); }
+    #view-yarn .border-rose-500\/40 { border-color: rgba(244,63,94,0.4); }
     #view-yarn .bg-transparent { background-color: transparent; }
     #view-yarn .bg-slate-900 { background-color: #0f172a; }
     #view-yarn .bg-slate-900\/90 { background-color: rgba(15,23,42,0.9); }
@@ -1518,6 +1527,7 @@
     #view-yarn .bg-emerald-600\/90 { background-color: rgba(5,150,105,0.9); }
     #view-yarn .bg-amber-500\/15 { background-color: rgba(245,158,11,0.15); }
     #view-yarn .bg-amber-600\/90 { background-color: rgba(217,119,6,0.9); }
+    #view-yarn .bg-rose-500\/15 { background-color: rgba(244,63,94,0.15); }
     #view-yarn .bg-sky-500 { background-color: #0ea5e9; }
     #view-yarn .text-white { color: #ffffff; }
     #view-yarn .text-slate-950 { color: #020617; }
@@ -1585,12 +1595,24 @@
     #view-yarn input[type="text"],
     #view-yarn select,
     #view-yarn textarea { min-width: 0; }
+    #view-yarn #slub-subpanel input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
+    #view-yarn #slub-subpanel input[type="number"]::-webkit-outer-spin-button,
+    #view-yarn #slub-subpanel input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
     #view-yarn input[type="number"] { padding-left: 0.3rem; padding-right: 0.3rem; }
     #view-yarn #kpi-den { white-space: normal; }
     #view-yarn #cs-meta { overflow: hidden; text-overflow: ellipsis; }
     #view-yarn .sm\:inline { display: none; }
     @media (min-width: 640px) {
       #view-yarn .sm\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      #view-yarn .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #view-yarn .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       #view-yarn .sm\:col-span-5 { grid-column: span 5 / span 5; }
       #view-yarn .sm\:col-span-7 { grid-column: span 7 / span 7; }
@@ -1726,15 +1748,25 @@
     :root.light #view-yarn .text-violet-300 {
       color: #6d28d9 !important;
     }
-    :root.light #view-yarn #spinnability-banner.text-emerald-300 {
+    :root.light #view-yarn .text-rose-400 {
+      color: #be123c !important;
+    }
+    :root.light #view-yarn #spinnability-banner.text-emerald-300,
+    :root.light #view-yarn #yarn-qa-badge.text-emerald-300 {
       background-color: rgba(16, 185, 129, 0.12) !important;
       border-color: rgba(5, 150, 105, 0.35) !important;
       color: #047857 !important;
     }
-    :root.light #view-yarn #spinnability-banner.text-amber-300 {
+    :root.light #view-yarn #spinnability-banner.text-amber-300,
+    :root.light #view-yarn #yarn-qa-badge.text-amber-300 {
       background-color: rgba(245, 158, 11, 0.14) !important;
       border-color: rgba(217, 119, 6, 0.4) !important;
       color: #b45309 !important;
+    }
+    :root.light #view-yarn #yarn-qa-badge.text-rose-400 {
+      background-color: rgba(244, 63, 94, 0.12) !important;
+      border-color: rgba(225, 29, 72, 0.35) !important;
+      color: #be123c !important;
     }
     :root.light #view-yarn #yarn-code-input {
       background-color: #f8fafc !important;
@@ -3326,24 +3358,85 @@
               </button>
             </div>
           </div>
-          <!-- Advanced Slub Sub-Panel (shown when Slub checked) -->
-          <div id="slub-subpanel" class="hidden flex-wrap items-center gap-x-4 gap-y-1.5 px-3 py-1.5 bg-slate-950/80 border-b border-slate-800/80 text-[11px]">
-            <div class="flex items-center gap-1.5">
-              <label for="ctrl-slub-dia" class="text-slate-400 font-mono">Slub Ø</label>
-              <input id="ctrl-slub-dia" type="range" min="1.2" max="3.5" step="0.1" class="w-20 h-1.5 cursor-pointer" />
-              <input id="num-slub-dia" type="number" min="1.2" max="3.5" step="0.1" aria-label="Slub Diameter Multiplier" class="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] font-mono text-right text-amber-300" />
-              <span id="val-slub-dia" class="font-mono text-[10px] text-slate-400">×</span>
+          <!-- Advanced Slub & Slub-on-Slub Sub-Panel (shown when Slub checked) -->
+          <div id="slub-subpanel" class="hidden px-3 py-2 bg-slate-950/80 border-b border-slate-800/80 text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-800/70">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-sky-300 font-semibold">1st-Tier Base Slub</span>
+                <span id="slub-ReadoutBadge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300 whitespace-nowrap"></span>
+              </div>
+              <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer select-none whitespace-nowrap">
+                <input id="ctrl-slub-on-slub" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0" />
+                <span class="font-mono text-[10.5px] text-amber-300 font-semibold">Slub-on-Slub (2nd Tier)</span>
+              </label>
             </div>
-            <div class="flex items-center gap-1.5">
-              <label for="ctrl-slub-len" class="text-slate-400 font-mono">Length</label>
-              <input id="ctrl-slub-len" type="range" min="0.4" max="8.0" step="0.2" class="w-20 h-1.5 cursor-pointer" />
-              <input id="num-slub-len" type="number" min="0.4" max="8.0" step="0.2" aria-label="Slub Length mm" class="w-14 bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] font-mono text-right text-amber-300" />
-              <span id="val-slub-len" class="font-mono text-[10px] text-slate-400">mm</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 pt-1.5">
+              <div class="flex items-center gap-1 min-w-0" title="Carrier slub diameter multiplier relative to base yarn Ø (mass ≈ Ø²)">
+                <label for="ctrl-slub-dia" class="text-slate-400 font-mono text-[10px] whitespace-nowrap w-12 shrink-0">Slub Ø</label>
+                <input id="ctrl-slub-dia" type="range" min="1.2" max="4.0" step="0.05" class="flex-1 min-w-0 cursor-pointer" />
+                <input id="num-slub-dia" type="number" min="1.2" max="4.0" step="0.05" aria-label="Slub Diameter Multiplier" class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-amber-300 shrink-0" />
+                <span id="val-slub-dia" class="font-mono text-[10px] text-slate-400 shrink-0">×</span>
+              </div>
+              <div class="flex items-center gap-1 min-w-0" title="Carrier slub length (mm)">
+                <label for="ctrl-slub-len" class="text-slate-400 font-mono text-[10px] whitespace-nowrap w-12 shrink-0">Length</label>
+                <input id="ctrl-slub-len" type="range" min="0.4" max="40.0" step="0.2" class="flex-1 min-w-0 cursor-pointer" />
+                <input id="num-slub-len" type="number" min="0.4" max="40.0" step="0.2" aria-label="Slub Length mm" class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-amber-300 shrink-0" />
+                <span id="val-slub-len" class="font-mono text-[10px] text-slate-400 shrink-0">mm</span>
+              </div>
+              <div class="flex items-center gap-1 min-w-0" title="Base gap / pause between consecutive slubs (mm)">
+                <label for="ctrl-slub-pause" class="text-slate-400 font-mono text-[10px] whitespace-nowrap w-12 shrink-0">Pause</label>
+                <input id="ctrl-slub-pause" type="range" min="0.6" max="60.0" step="0.2" class="flex-1 min-w-0 cursor-pointer" />
+                <input id="num-slub-pause" type="number" min="0.6" max="60.0" step="0.2" aria-label="Slub Pause Gap mm" class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-sky-300 shrink-0" />
+                <span class="font-mono text-[10px] text-slate-400 shrink-0">mm</span>
+              </div>
+              <div class="flex items-center gap-1 min-w-0" title="Ramp taper: 0.15 = sharp step plateau · 1.00 = smooth flame taper">
+                <label for="ctrl-slub-ramp" class="text-slate-400 font-mono text-[10px] whitespace-nowrap w-12 shrink-0">Ramp</label>
+                <input id="ctrl-slub-ramp" type="range" min="0.15" max="1.00" step="0.05" class="flex-1 min-w-0 cursor-pointer" />
+                <input id="num-slub-ramp" type="number" min="0.15" max="1.00" step="0.05" aria-label="Slub Ramp Taper" class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-sky-300 shrink-0" />
+              </div>
+              <div class="flex items-center gap-1 min-w-0" title="Randomization jitter (0% = periodic · 35%+ = anti-barré random)">
+                <label for="ctrl-slub-jitter" class="text-slate-400 font-mono text-[10px] whitespace-nowrap w-12 shrink-0">Jitter</label>
+                <input id="ctrl-slub-jitter" type="range" min="0" max="80" step="5" class="flex-1 min-w-0 cursor-pointer" />
+                <input id="num-slub-jitter" type="number" min="0" max="80" step="5" aria-label="Slub Random Jitter Percent" class="w-11 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-sky-300 shrink-0" />
+                <span class="font-mono text-[10px] text-slate-400 shrink-0">%</span>
+              </div>
+              <div class="flex items-center gap-1 min-w-0" title="Post-slub drafting thin-place necking trough (% Ø dip)">
+                <label for="ctrl-slub-neck" class="text-slate-400 font-mono text-[10px] whitespace-nowrap w-12 shrink-0">Neck</label>
+                <input id="ctrl-slub-neck" type="range" min="0" max="25" step="1" class="flex-1 min-w-0 cursor-pointer" />
+                <input id="num-slub-neck" type="number" min="0" max="25" step="1" aria-label="Post-Slub Tail Neck Dip Percent" class="w-11 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-rose-400 shrink-0" />
+                <span class="font-mono text-[10px] text-slate-400 shrink-0">%</span>
+              </div>
             </div>
-            <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer select-none">
-              <input id="ctrl-slub-on-slub" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0" />
-              <span class="font-mono text-[10px] text-amber-200">Slub-on-Slub</span>
-            </label>
+            <div id="sos-subpanel" class="hidden mt-1.5 pt-1.5 border-t border-amber-500/40">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-amber-300 font-semibold">2nd-Tier Slub-on-Slub (Crown / Step-Down)</span>
+                <span class="font-mono text-[10px] text-slate-400">&lt;1.00× lower than 1st slub · &gt;1.00× crown</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
+                <div class="flex items-center gap-1 min-w-0" title="2nd-tier Ø multiplier relative to 1st slub (&lt;1.00× = lower-side thickness, &gt;1.00× = crown)">
+                  <label for="ctrl-sos-mult" class="text-amber-200 font-mono text-[10px] whitespace-nowrap shrink-0">2nd Ø ×</label>
+                  <input id="ctrl-sos-mult" type="range" min="0.40" max="2.20" step="0.05" class="flex-1 min-w-0 cursor-pointer" />
+                  <input id="num-sos-mult" type="number" min="0.40" max="2.20" step="0.05" aria-label="Slub-on-Slub 2nd-Tier Multiplier" class="w-12 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-amber-300 shrink-0" />
+                </div>
+                <div class="flex items-center gap-1 min-w-0" title="Number of 2nd-tier crown or step-down zones per 1st slub">
+                  <label for="ctrl-sos-count" class="text-amber-200 font-mono text-[10px] whitespace-nowrap shrink-0">Zones</label>
+                  <input id="ctrl-sos-count" type="range" min="1" max="4" step="1" class="flex-1 min-w-0 cursor-pointer" />
+                  <input id="num-sos-count" type="number" min="1" max="4" step="1" aria-label="Slub-on-Slub Sub-Zone Count" class="w-11 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-amber-300 shrink-0" />
+                </div>
+                <div class="flex items-center gap-1 min-w-0" title="Secondary crown width as % of carrier slub length">
+                  <label for="ctrl-sos-width" class="text-amber-200 font-mono text-[10px] whitespace-nowrap shrink-0">Width</label>
+                  <input id="ctrl-sos-width" type="range" min="15" max="75" step="1" class="flex-1 min-w-0 cursor-pointer" />
+                  <input id="num-sos-width" type="number" min="15" max="75" step="1" aria-label="Slub-on-Slub Width Percent" class="w-11 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-amber-300 shrink-0" />
+                  <span class="font-mono text-[10px] text-slate-400 shrink-0">%</span>
+                </div>
+                <div class="flex items-center gap-1 min-w-0" title="Peak shift along carrier slub: − head · 0 center · + tail">
+                  <label for="ctrl-sos-shift" class="text-amber-200 font-mono text-[10px] whitespace-nowrap shrink-0">Shift</label>
+                  <input id="ctrl-sos-shift" type="range" min="-50" max="50" step="5" class="flex-1 min-w-0 cursor-pointer" />
+                  <input id="num-sos-shift" type="number" min="-50" max="50" step="5" aria-label="Slub-on-Slub Peak Shift Percent" class="w-11 bg-slate-950 border border-slate-700 rounded px-1 py-0.5 text-[10.5px] font-mono text-right text-amber-300 shrink-0" />
+                  <span class="font-mono text-[10px] text-slate-400 shrink-0">%</span>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="relative w-full yarn-canvas-frame">
             <canvas id="canvas-longitudinal" title="Drag to pan along yarn · Double-click to reset" class="block w-full h-[205px] sm:h-[225px] cursor-grab active:cursor-grabbing touch-none"></canvas>
@@ -3422,6 +3515,63 @@
             <div id="kpi-ne" class="text-base font-mono font-semibold text-violet-300 mt-0.5">—</div>
             <div id="kpi-den" class="text-[10.5px] font-mono text-slate-400 mt-0.5 whitespace-nowrap tracking-tight">—</div>
           </div>
+        </section>
+
+        <!-- Yarn QA, Tensile & Uster Testing Card -->
+        <section id="yarn-qa-card" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2.5 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xs font-semibold text-slate-200 whitespace-nowrap">Yarn QA, Tensile &amp; Uster Testing</span>
+              <span id="yarn-qa-badge" class="text-[10px] font-mono px-2 py-0.5 rounded border whitespace-nowrap">Specs</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-yarn-copy-qa" type="button" class="px-2 py-1 text-[11px] font-medium rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors whitespace-nowrap">Copy Report</button>
+              <button id="btn-yarn-download-docx" type="button" class="px-2.5 py-1 text-[11px] font-medium rounded-md bg-sky-600/90 hover:bg-sky-500 text-white transition-colors whitespace-nowrap" title="Download Yarn QA &amp; Spec report as a watermarked Word (.docx) file">Download Word</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="bg-slate-950/70 rounded-lg px-2.5 py-2 border border-slate-800/70">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Single-End Strength (est. ISO 2062)</div>
+              <div id="yqa-strength" class="text-xs font-mono font-semibold text-sky-300 mt-0.5">—</div>
+              <div id="yqa-csp" class="text-[10px] font-mono text-slate-400 mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-lg px-2.5 py-2 border border-slate-800/70">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Elongation &amp; Twist Regime</div>
+              <div id="yqa-elong" class="text-xs font-mono font-semibold text-emerald-300 mt-0.5">—</div>
+              <div id="yqa-twist-regime" class="text-[10px] font-mono text-slate-400 mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-lg px-2.5 py-2 border border-slate-800/70">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Huberty / Uster Evenness</div>
+              <div id="yqa-uster-i" class="text-xs font-mono font-semibold text-amber-300 mt-0.5">—</div>
+              <div id="yqa-uster-sub" class="text-[10px] font-mono text-slate-400 mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-lg px-2.5 py-2 border border-slate-800/70">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Imperfections IPI (est. /km)</div>
+              <div id="yqa-ipi-total" class="text-xs font-mono font-semibold text-slate-200 mt-0.5">—</div>
+              <div id="yqa-ipi-sub" class="text-[10px] font-mono text-slate-400 mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-lg px-2.5 py-2 border border-slate-800/70">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Hairiness H, THw &amp; S3</div>
+              <div id="yqa-hair" class="text-xs font-mono font-semibold text-violet-300 mt-0.5">—</div>
+              <div id="yqa-hair-sub" class="text-[10px] font-mono text-slate-400 mt-0.5">—</div>
+            </div>
+            <div class="bg-slate-950/70 rounded-lg px-2.5 py-2 border border-slate-800/70">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Twist Liveliness &amp; Snarl</div>
+              <div id="yqa-torque" class="text-xs font-mono font-semibold text-slate-200 mt-0.5">—</div>
+              <div id="yqa-torque-sub" class="text-[10px] font-mono text-slate-400 mt-0.5">—</div>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/70">
+            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
+              <span>Twist–Tenacity Curve (αe 0.5–7.5)</span>
+              <span id="yqa-curve-legend">● current · dashed α_opt</span>
+            </div>
+            <canvas id="canvas-yarn-twist-curve" class="block w-full h-[76px]" aria-label="Hearle twist multiplier versus tenacity curve"></canvas>
+          </div>
+
+          <p class="text-[10px] text-slate-400 leading-snug">Exact: Nf, CV_lim, Huberty I = CVm/CV_lim. Estimates: ISO 2062 tenacity via Hearle twist-efficiency + CVm weak-link model; Thin/Thick (/km) via Rice level-crossing on skewed mass process; Neps (/km) via spinning-system model; Hairiness via Ozkaya et al. (2007) bi-exponential HDDP (THw) &amp; Zweigle S3 (/100m).</p>
         </section>
 
       </div>
@@ -5248,16 +5398,71 @@
 
     const slubOn = typeof slubCfg === 'object' && slubCfg !== null ? !!slubCfg.slub : !!slubCfg;
     if (slubOn) {
-      const slubDia = clamp(Number(slubCfg.slubDia) || 1.8, 1.2, 3.5);
-      const slubLen = clamp(Number(slubCfg.slubLen) || 1.6, 0.4, 8.0);
+      const slubDia = clamp(Number(slubCfg.slubDia) || 1.8, 1.2, 4.0);
+      const slubLen = clamp(Number(slubCfg.slubLen) || 1.6, 0.4, 40.0);
+      const slubPause = clamp(Number.isFinite(Number(slubCfg.slubPause)) ? Number(slubCfg.slubPause) : Math.max(1.0, slubLen * 1.2 + 1.0), 0.6, 60.0);
+      const slubRamp = clamp(Number.isFinite(Number(slubCfg.slubRamp)) ? Number(slubCfg.slubRamp) : 0.45, 0.15, 1.00);
+      const slubJitter = clamp(Number.isFinite(Number(slubCfg.slubJitter)) ? Number(slubCfg.slubJitter) : 35, 0, 80);
+      const slubNeck = clamp(Number.isFinite(Number(slubCfg.slubNeck)) ? Number(slubCfg.slubNeck) : 6, 0, 25);
       const slubOnSlub = !!slubCfg.slubOnSlub;
-      const basePeriod = Math.max(2.6, slubLen * 2.2 + 1.2);
+      const sosMult = clamp(Number.isFinite(Number(slubCfg.sosMult)) ? Number(slubCfg.sosMult) : 1.35, 0.40, 2.20);
+      const sosCount = clamp(Math.round(Number(slubCfg.sosCount) || 1), 1, 4);
+      const sosWidth = clamp(Number.isFinite(Number(slubCfg.sosWidth)) ? Number(slubCfg.sosWidth) : 36, 15, 75);
+      const sosShift = clamp(Number.isFinite(Number(slubCfg.sosShift)) ? Number(slubCfg.sosShift) : 0, -50, 50);
+      const basePeriod = Math.max(1.0, slubLen + slubPause);
+      const pShape = clamp(1.6 / slubRamp, 1.6, 9.0);
+      const uCut = 1.0 + 1.45 * slubRamp;
+      const jit = slubJitter / 100;
       const seedHash = (seed | 0) * 31;
       const smoothFade = (u, a, b) => {
         if (u <= a) return 1;
         if (u >= b) return 0;
         const t = (u - a) / (b - a);
         return 1 - t * t * (3 - 2 * t);
+      };
+
+      const evalCell = (cIdx, cellOrigin, period, local) => {
+        const availShift = Math.max(0, period - slubLen * 0.85) * 0.44;
+        const center = cellOrigin + period * 0.5 + (hash2D(cIdx + seedHash, 91) - 0.5) * 2 * jit * availShift;
+        const halfW = Math.max(0.12, slubLen * 0.5 * (1 + (hash2D(cIdx + seedHash, 137) - 0.5) * 0.50 * jit));
+        const ampMult = 1 + (hash2D(cIdx + seedHash, 149) - 0.5) * 0.34 * jit;
+        const uSigned = (local - center) / halfW;
+        const u = Math.abs(uSigned);
+        if (u < uCut) {
+          const env = Math.exp(-0.693147 * Math.pow(u, pShape)) * smoothFade(u, 0.95, uCut);
+          const carrierAmp = Math.max(0.1, (slubDia - 1) * ampMult);
+          factor += carrierAmp * env;
+          if (slubOnSlub && Math.abs(sosMult - 1.0) > 1e-3) {
+            const sosJit = 1 + (hash2D(cIdx + seedHash, 193) - 0.5) * 0.26 * jit;
+            const effSosMult = sosMult >= 1.0
+              ? (1 + (sosMult - 1) * sosJit)
+              : clamp(1 - (1 - sosMult) * sosJit, 0.35, 0.995);
+            const localCarrier = 1 + carrierAmp * env;
+            const sosDelta = localCarrier * (effSosMult - 1);
+            const carrierGate = clamp(env * 1.25, 0, 1);
+            const subHalfW = Math.max(0.06, (halfW * (sosWidth / 100)) / Math.max(1, sosCount * 0.72));
+            const shiftMm = (sosShift / 100) * halfW * 0.85;
+            const pSub = Math.max(2.1, pShape * 0.85);
+            let sumSubEnv = 0;
+            for (let q = 0; q < sosCount; q++) {
+              const baseOff = sosCount > 1 ? (-0.58 + (1.16 * q) / (sosCount - 1)) * halfW : 0;
+              const qJit = (hash2D(cIdx * 13 + q + seedHash, 173) - 0.5) * 0.22 * jit * halfW;
+              const uSub = Math.abs(local - (center + baseOff + shiftMm + qJit)) / subHalfW;
+              if (uSub < 2.3) {
+                sumSubEnv += Math.exp(-0.693147 * Math.pow(uSub, pSub)) * smoothFade(uSub, 1.05, 2.3);
+              }
+            }
+            if (sumSubEnv > 0) {
+              const subMask = sosMult >= 1.0 ? Math.min(1.15, sumSubEnv) : Math.min(1.0, sumSubEnv);
+              factor += sosDelta * carrierGate * subMask;
+            }
+          }
+        }
+        if (slubNeck > 0 && uSigned > 0.4 && uSigned < uCut + 1.6) {
+          const uNeckCenter = 1.05 + 0.65 * slubRamp;
+          const uNeck = (uSigned - uNeckCenter) / 0.52;
+          if (Math.abs(uNeck) < 2.5) factor -= (slubNeck / 100) * Math.exp(-uNeck * uNeck);
+        }
       };
 
       if (periodMm > 0) {
@@ -5267,50 +5472,51 @@
         const idx = Math.floor(zW / period) % nCells;
         const local = zW - idx * period;
         for (let pass = -1; pass <= 1; pass++) {
-          const cIdx = wrapMod(idx + pass, nCells);
-          const cellOrigin = pass * period;
-          const center = cellOrigin + slubLen * 0.6 + hash2D(cIdx + seedHash, 91) * Math.max(0.4, period - slubLen * 1.15);
-          const halfW = slubLen * 0.5 * (0.85 + hash2D(cIdx + seedHash, 137) * 0.30);
-          const u = Math.abs(local - center) / halfW;
-          if (u < 2.2) {
-            factor += (slubDia - 1) * Math.exp(-u * u * 1.85) * smoothFade(u, 1.2, 2.2);
-            if (slubOnSlub) {
-              const subCenter = center + (hash2D(cIdx + seedHash, 173) - 0.5) * halfW * 0.4;
-              const subW = halfW * (0.30 + hash2D(cIdx + seedHash, 181) * 0.15);
-              const uSub = Math.abs(local - subCenter) / Math.max(0.08, subW);
-              if (uSub < 2.4) {
-                const subGain = 0.35 + hash2D(cIdx + seedHash, 193) * 0.25;
-                factor += subGain * slubDia * Math.exp(-uSub * uSub * 2.1) * smoothFade(uSub, 1.3, 2.4);
-              }
-            }
-          }
+          evalCell(wrapMod(idx + pass, nCells), pass * period, period, local);
         }
       } else {
         const local = ((zMm % basePeriod) + basePeriod) % basePeriod;
         const idx = Math.floor(zMm / basePeriod);
         for (let pass = -1; pass <= 1; pass++) {
-          const cIdx = idx + pass;
-          const cellOrigin = pass * basePeriod;
-          const center = cellOrigin + slubLen * 0.6 + hash2D(cIdx + seedHash, 91) * Math.max(0.4, basePeriod - slubLen * 1.15);
-          const halfW = slubLen * 0.5 * (0.85 + hash2D(cIdx + seedHash, 137) * 0.30);
-          const u = Math.abs(local - center) / halfW;
-          if (u < 2.2) {
-            factor += (slubDia - 1) * Math.exp(-u * u * 1.85) * smoothFade(u, 1.2, 2.2);
-            if (slubOnSlub) {
-              const subCenter = center + (hash2D(cIdx + seedHash, 173) - 0.5) * halfW * 0.4;
-              const subW = halfW * (0.30 + hash2D(cIdx + seedHash, 181) * 0.15);
-              const uSub = Math.abs(local - subCenter) / Math.max(0.08, subW);
-              if (uSub < 2.4) {
-                const subGain = 0.35 + hash2D(cIdx + seedHash, 193) * 0.25;
-                factor += subGain * slubDia * Math.exp(-uSub * uSub * 2.1) * smoothFade(uSub, 1.3, 2.4);
-              }
-            }
-          }
+          evalCell(idx + pass, pass * basePeriod, basePeriod, local);
         }
       }
     }
-    const out = factor > 3.8 ? (3.8 + 0.8 * Math.tanh((factor - 3.8) / 0.8)) : factor;
-    return Math.max(0.55, out);
+    const out = factor > 5.4 ? (5.4 + 0.9 * Math.tanh((factor - 5.4) / 0.9)) : factor;
+    return Math.max(0.40, out);
+  }
+
+  const OZKAYA_SPIN_HDDP = {
+    ring_carded:  { b1: 10.4, b2: 2.25, f2: 0.080 },
+    ring_combed:  { b1: 12.4, b2: 2.55, f2: 0.045 },
+    compact_ring: { b1: 15.8, b2: 3.15, f2: 0.014 },
+    rotor:        { b1: 13.8, b2: 2.85, f2: 0.024 },
+    air_jet:      { b1: 16.4, b2: 3.25, f2: 0.012 },
+    filament:     { b1: 22.0, b2: 4.50, f2: 0.002 }
+  };
+  function computeOzkayaHddpProps(hair, spin, stapleMm, dtex, rhoF, texSingle, singleTpm, trapFactor) {
+    const hEff = clamp(Number(hair) || 0, 0, 12) * clamp(Number(trapFactor) || 1, 0.5, 1.1);
+    const dFibMm = Math.sqrt((4 * clamp(Number(dtex) || 1.5, 0.6, 8.0)) / (10000 * Math.PI * Math.max(0.85, Number(rhoF) || 1.5)));
+    if (hEff <= 0.02 || spin === 'filament') {
+      return { hddpA1: 0, hddpB1: 18, hddpA2: 0, hddpB2: 3.5, hddpThw: 0, hairReachMm: 0, dFibMm };
+    }
+    const cfg = OZKAYA_SPIN_HDDP[spin] || OZKAYA_SPIN_HDDP.ring_combed;
+    const neS = 590.54 / Math.max(0.5, Number(texSingle) || 20);
+    const alphaE = (clamp(Number(singleTpm) || 0, 0, 4000) / 39.3700787) / Math.sqrt(Math.max(0.05, neS));
+    const twistTight = clamp(0.84 + 0.055 * alphaE, 0.80, 1.24);
+    const stp = clamp(Number(stapleMm) || 30, 15, 80);
+    const b1 = cfg.b1 * twistTight * clamp(Math.pow(30 / stp, 0.16), 0.84, 1.16);
+    const b2 = cfg.b2 * clamp(0.88 + 0.035 * alphaE, 0.84, 1.18) * clamp(Math.pow(30 / stp, 0.25), 0.78, 1.20);
+    const uniAreaMm = 0.5 * hEff * dFibMm;
+    const f2 = cfg.f2;
+    const A1 = clamp((1 - f2) * uniAreaMm * b1, 0, 0.85);
+    const A2 = clamp(f2 * uniAreaMm * b2, 0, 0.16);
+    const thw = (2 / 0.014) * ((A1 / b1) + (A2 / b2));
+    const eps = 0.0042;
+    const x1 = A1 > eps ? Math.log(A1 / eps) / b1 : 0;
+    const x2 = A2 > eps ? Math.log(A2 / eps) / b2 : 0;
+    const hairReachMm = clamp(Math.max(x1, x2), 0.025, 0.48);
+    return { hddpA1: A1, hddpB1: b1, hddpA2: A2, hddpB2: b2, hddpThw: thw, hairReachMm, dFibMm };
   }
 
   function resolveSlotYarnProps(slot) {
@@ -5360,9 +5566,17 @@
       const hair = clamp(Number(sim.hair) || 0, 0, 12);
       const cvm = Number.isFinite(Number(sim.cvm)) ? clamp(Number(sim.cvm), 0, 35) : 11.5;
       const slub = !!sim.slub;
-      const slubDia = clamp(Number(sim.slubDia) || 1.8, 1.2, 3.5);
-      const slubLen = clamp(Number(sim.slubLen) || 1.6, 0.4, 8.0);
+      const slubDia = clamp(Number(sim.slubDia) || 1.8, 1.2, 4.0);
+      const slubLen = clamp(Number(sim.slubLen) || 1.6, 0.4, 40.0);
+      const slubPause = clamp(Number.isFinite(Number(sim.slubPause)) ? Number(sim.slubPause) : Math.max(1.0, slubLen * 1.2 + 1.0), 0.6, 60.0);
+      const slubRamp = clamp(Number.isFinite(Number(sim.slubRamp)) ? Number(sim.slubRamp) : 0.45, 0.15, 1.00);
+      const slubJitter = clamp(Number.isFinite(Number(sim.slubJitter)) ? Number(sim.slubJitter) : 35, 0, 80);
+      const slubNeck = clamp(Number.isFinite(Number(sim.slubNeck)) ? Number(sim.slubNeck) : 6, 0, 25);
       const slubOnSlub = !!sim.slubOnSlub;
+      const sosMult = clamp(Number.isFinite(Number(sim.sosMult)) ? Number(sim.sosMult) : 1.35, 0.40, 2.20);
+      const sosCount = clamp(Math.round(Number(sim.sosCount) || 1), 1, 4);
+      const sosWidth = clamp(Number.isFinite(Number(sim.sosWidth)) ? Number(sim.sosWidth) : 36, 15, 75);
+      const sosShift = clamp(Number.isFinite(Number(sim.sosShift)) ? Number(sim.sosShift) : 0, -50, 50);
       const staple = clamp(Number(sim.staple) || 30, 15, 80);
       const segLenMm = Math.max(0.45, staple * 0.08);
       const dyeAmp = isFil ? 0.03 : 0.15;
@@ -5373,9 +5587,11 @@
       const strandTwistPerMm = isAirJet ? 0 : (singleTpm / 1000);
       const plyTwistPerMm = plyTpm / 1000;
       const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
-      const hairReachMm = hair > 0.02 ? (0.015 + 0.022 * hair * (0.65 + 0.35 * staple / 30)) * trapFactor : 0;
+      const hddp = computeOzkayaHddpProps(hair, spin, staple, dtex, rhoF, texSingle, singleTpm, trapFactor);
+      const hairReachMm = hddp.hairReachMm;
+      const peakSlubDia = slubOnSlub ? Math.max(slubDia, slubDia * sosMult) : slubDia;
       const maxSlubFactor = slub
-        ? clamp(1 + (cvm / 100) * 1.15 + (slubDia - 1) + (slubOnSlub ? 0.6 * slubDia : 0), 1.0, 4.6)
+        ? clamp(1 + (cvm / 100) * 1.15 + (peakSlubDia - 1) * 1.18, 1.0, 6.2)
         : (1 + (cvm / 100) * 1.15);
       const meanOrbitR = ply > 1 ? layout.offsets.reduce((s, o) => s + Math.hypot(o.x, o.y), 0) / ply : 0;
       const activeTpm = ply > 1 ? plyTpm : singleTpm;
@@ -5386,9 +5602,10 @@
         hasYarnSim: true, sim, slot, tex: texTotal, texSingle, ply,
         rhoF, phi, d, dSingle, rSingle, layout, normLayout, dtex, nf, nfSingle,
         isFil, isWrapper, isAirJet, curl, specPow, specGain, velvet, rough,
-        hair, cvm, slub, slubDia, slubLen, slubOnSlub, staple, segLenMm, dyeAmp,
+        hair, cvm, slub, slubDia, slubLen, slubPause, slubRamp, slubJitter, slubNeck, slubOnSlub, sosMult, sosCount, sosWidth, sosShift, staple, segLenMm, dyeAmp,
         singleTpm, singleDirSign, plyTpm, plyDirSign,
         strandTwistPerMm, plyTwistPerMm, trapFactor, hairReachMm, maxSlubFactor,
+        hddpA1: hddp.hddpA1, hddpB1: hddp.hddpB1, hddpA2: hddp.hddpA2, hddpB2: hddp.hddpB2, hddpThw: hddp.hddpThw, dFibMm: hddp.dFibMm,
         twistAngleDeg, pattern, melPct, color1, color2,
         crimpTex: fallbackF.crimpTex || 0,
         toneVar: fallbackF.toneVar || 0,
@@ -5407,10 +5624,12 @@
     const hair = clamp(fallbackF.hair * 22, 0, 10);
     const staple = fiberKey === 'wool' ? 42 : (isFil ? 60 : 30);
     const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(tpmState / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
-    const hairReachMm = fallbackF.hair > 0.02 ? Math.max(0.03, fallbackF.hair * 0.24) : 0;
     const twistAngleDeg = Math.atan((Math.PI * d * tpmState) / 1000) * (180 / Math.PI);
     const dtex = 1.5;
     const nf = texTotal / (dtex / 10);
+    const spinKey = isFil ? 'filament' : (fiberKey === 'cotton_carded' ? 'ring_carded' : 'ring_combed');
+    const hddp = computeOzkayaHddpProps(hair, spinKey, staple, dtex, fallbackF.rho, texTotal / ply, tpmState, trapFactor);
+    const hairReachMm = hddp.hairReachMm;
 
     return {
       hasYarnSim: false, sim: null, slot, tex: texTotal, texSingle: texTotal / ply, ply,
@@ -5421,7 +5640,7 @@
       specPow: fallbackF.power, specGain: fallbackF.spec * 0.85,
       velvet: fallbackF.hair > 0.1 ? 0.20 : 0.08,
       rough: fallbackF.hair * 0.15,
-      hair, cvm: 11.0, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false,
+      hair, cvm: 11.0, slub: false, slubDia: 1.8, slubLen: 1.6, slubPause: 2.6, slubRamp: 0.45, slubJitter: 35, slubNeck: 6, slubOnSlub: false, sosMult: 1.35, sosCount: 1, sosWidth: 36, sosShift: 0,
       staple, segLenMm: 2.4, dyeAmp: isFil ? 0.03 : (fallbackF.toneVar || 0.04) * 1.4,
       singleTpm: tpmState, singleDirSign: dirState,
       plyTpm: ply > 1 ? Math.round(tpmState * 0.7) : tpmState,
@@ -5429,6 +5648,7 @@
       strandTwistPerMm: tpmState / 1000,
       plyTwistPerMm: (ply > 1 ? Math.round(tpmState * 0.7) : tpmState) / 1000,
       trapFactor, hairReachMm, maxSlubFactor: 1 + (fallbackF.slub || 0) * 1.4,
+      hddpA1: hddp.hddpA1, hddpB1: hddp.hddpB1, hddpA2: hddp.hddpA2, hddpB2: hddp.hddpB2, hddpThw: hddp.hddpThw, dFibMm: hddp.dFibMm,
       twistAngleDeg, pattern, melPct, color1, color2,
       crimpTex: fallbackF.crimpTex || 0,
       toneVar: fallbackF.toneVar || 0,
@@ -5436,7 +5656,7 @@
       elong: fallbackF.elong || 10,
       friction: fallbackF.friction || 0.26,
       abrasion: fallbackF.abrasion || 1.0,
-      spin: isFil ? 'filament' : (fiberKey === 'cotton_carded' ? 'ring_carded' : 'ring_combed'),
+      spin: spinKey,
       legacyHair: fallbackF.hair,
       legacySlub: fallbackF.slub || 0
     };
@@ -5562,28 +5782,41 @@
   }
 
   function evalDirectionalHairAlpha(alongMm, distOutMm, hairReachMm, props, periodMm, threadSeed) {
-    if (hairReachMm <= 1e-4 || distOutMm > hairReachMm) return 0;
-    const dNorm = clamp(distOutMm / hairReachMm, 0, 1);
+    if (hairReachMm <= 1e-4 || distOutMm < 0 || distOutMm > hairReachMm) return 0;
+    const A1 = props.hddpA1 || 0;
+    const A2 = props.hddpA2 || 0;
+    if (A1 + A2 <= 1e-5) return 0;
+    const b1 = props.hddpB1 || 12.4;
+    const b2 = props.hddpB2 || 2.55;
+    const dInner = A1 * Math.exp(-b1 * distOutMm);
+    const dOuter = A2 * Math.exp(-b2 * distOutMm);
+    const hddpD = dInner + dOuter;
+    if (hddpD <= 0.0015) return 0;
+
     const flowSign = props.ply > 1 ? props.plyDirSign : props.singleDirSign;
     const activeTpm = props.ply > 1 ? props.plyTpm : props.singleTpm;
     const activeD = props.ply > 1 ? props.d : props.dSingle;
     const thetaRad = Math.atan((Math.PI * activeD * activeTpm) / 1000);
     const axSlope = flowSign * Math.cos(thetaRad * 0.72) * 0.68;
-    const curlShift = props.curl * 0.032 * Math.sin(distOutMm * 34 + alongMm * 11 + threadSeed * 1.7);
+    const curlShift = props.curl * 0.018 * Math.sin(distOutMm * 52 + alongMm * 15 + threadSeed * 1.7);
     const zFlow = alongMm - distOutMm * axSlope + curlShift;
 
     let n1, n2;
     if (periodMm > 0) {
-      n1 = periodicSmoothNoise1D(zFlow, periodMm, 26, 311 + (threadSeed | 0) * 13, threadSeed * 0.17);
-      n2 = periodicSmoothNoise1D(zFlow + distOutMm * 0.35, periodMm, 54, 613 + (threadSeed | 0) * 29, threadSeed * 0.31);
+      n1 = periodicSmoothNoise1D(zFlow, periodMm, 72, 311 + (threadSeed | 0) * 13, threadSeed * 0.17);
+      n2 = periodicSmoothNoise1D(zFlow + distOutMm * 0.28, periodMm, 144, 613 + (threadSeed | 0) * 29, threadSeed * 0.31);
     } else {
-      n1 = smoothNoise1D(zFlow * 26 + threadSeed * 13.7, 311);
-      n2 = smoothNoise1D((zFlow + distOutMm * 0.35) * 54 + threadSeed * 29.3, 613);
+      n1 = smoothNoise1D(zFlow * 72 + threadSeed * 13.7, 311);
+      n2 = smoothNoise1D((zFlow + distOutMm * 0.28) * 144 + threadSeed * 29.3, 613);
     }
-    const filament = n1 * 0.62 + n2 * 0.38;
-    const densityGain = clamp(0.42 + (props.hair / 12) * 0.42, 0.40, 0.84);
-    const falloff = Math.pow(1 - dNorm, 1.55);
-    return falloff * clamp(0.14 + 0.84 * filament - dNorm * 0.28, 0, 1) * densityGain;
+    const fibril = n1 * 0.58 + n2 * 0.42;
+    const skinBlend = Math.exp(-b1 * distOutMm * 0.85);
+    const thresh = clamp(0.68 - 1.35 * hddpD, 0.16, 0.66);
+    const strandMask = clamp((fibril - thresh) / Math.max(0.12, 1 - thresh), 0, 1);
+    const dNorm = distOutMm / hairReachMm;
+    const edgeFade = dNorm > 0.78 ? (1 - (dNorm - 0.78) / 0.22) : 1.0;
+    const rawAlpha = (hddpD * (0.62 * skinBlend + (1.55 - 0.55 * skinBlend) * strandMask)) * edgeFade;
+    return clamp(rawAlpha, 0, 0.64);
   }
 
   function resolveStudioPlyColor(plyIdx, plyCount, pattern, melPct, alongMm, laneIdx, segLenMm, rgb1, rgb2, rgb3, periodMm, threadSeed, outRgb) {
@@ -7171,7 +7404,7 @@
         const absNy = Math.abs(subCylScratch.ny);
         if (edgeU > 0 && absNy > 1.0 - edgeU) {
           const rimT = clamp((1.0 - absNy) / edgeU, 0, 1);
-          const rimFloor = hairReach > 1e-4 ? clamp(evalDirectionalHairAlpha(alongMm, 0.002, hairReach, props, periodMm, tIdx), 0.08, 0.72) : 0.06;
+          const rimFloor = hairReach > 1e-4 ? clamp(evalDirectionalHairAlpha(alongMm, 0.002, hairReach, props, periodMm, tIdx), 0.05, 0.48) : 0.06;
           edgeAlpha = rimFloor + (1.0 - rimFloor) * rimT;
         }
         outHit.valid = true; outHit.tIdx = tIdx; outHit.u = u; outHit.absU = absU;
@@ -7185,7 +7418,7 @@
         const distOutMm = subCylScratch.minEdgeDist * halfW;
         if (distOutMm <= hairReach) {
           const alpha = evalDirectionalHairAlpha(alongMm, distOutMm, hairReach, props, periodMm, tIdx);
-          if (alpha > 0.015) {
+          if (alpha > 0.008) {
             outHit.valid = true; outHit.tIdx = tIdx; outHit.u = u; outHit.absU = absU;
             outHit.wEff = wEff; outHit.slubNorm = slubNorm; outHit.alpha = alpha; outHit.isSolid = false;
             outHit.bestPly = subCylScratch.bestPly; outHit.ny = subCylScratch.ny; outHit.bestR = subCylScratch.bestR;
@@ -8742,7 +8975,7 @@
         const absNy = Math.abs(knitSubCylScratch.ny);
         if (edgeU > 0 && absNy > 1.0 - edgeU) {
           const rimT = clamp((1.0 - absNy) / edgeU, 0, 1);
-          const rimFloor = hairReach > 1e-4 ? clamp(evalDirectionalHairAlpha(sCourseMm, 0.002, hairReach, props, cPeriodMm, wR * 13 + wC), 0.08, 0.72) : 0.05;
+          const rimFloor = hairReach > 1e-4 ? clamp(evalDirectionalHairAlpha(sCourseMm, 0.002, hairReach, props, cPeriodMm, wR * 13 + wC), 0.05, 0.48) : 0.05;
           edgeAlpha = rimFloor + (1.0 - rimFloor) * rimT;
         }
         const sameAsBest = bestSolid.valid && bestSolid.absC === absC && bestSolid.absR === absR && bestSolid.layerTag === layerTag;
@@ -8763,7 +8996,7 @@
         const distOutMm = edgeGapU * effHalf;
         if (hairReach > 1e-4 && distOutMm <= hairReach) {
           const alpha = evalDirectionalHairAlpha(sCourseMm, distOutMm, hairReach, props, cPeriodMm, wR * 13 + wC);
-          if (alpha > 0.015 && surfaceZ > bestHair.surfaceZ) {
+          if (alpha > 0.008 && surfaceZ > bestHair.surfaceZ) {
             assignHit(bestHair, alpha, surfaceZ, zRaw, uNorm, absU, tx, ty, tz, isInlay, isFloat, layerTag, absC, absR, arcTVal, slubNorm,
               knitSubCylScratch.bestPly, knitSubCylScratch.ny, 1.0, clamp(distOutMm / hairReach, 0, 1), sCourseMm);
           }
@@ -11932,7 +12165,9 @@
       const f1Name = (YARN_STUDIO_FIBERS_SPEC[sim.fiber1] && YARN_STUDIO_FIBERS_SPEC[sim.fiber1].name) || sim.fiber1;
       const f2Name = (YARN_STUDIO_FIBERS_SPEC[sim.fiber2] && YARN_STUDIO_FIBERS_SPEC[sim.fiber2].name) || sim.fiber2;
       const blendStr = sim.blendPct < 100 ? `${Math.round(sim.blendPct)}/${Math.round(100 - sim.blendPct)} ${f1Name}/${f2Name}` : f1Name;
-      const slubStr = sim.slub ? (sim.slubOnSlub ? `Slub² ${Number(sim.slubDia).toFixed(1)}×` : `Slub ${Number(sim.slubDia).toFixed(1)}×`) : 'No slub';
+      const slubStr = sim.slub
+        ? (sim.slubOnSlub ? `Slub² ${Number(sim.slubDia).toFixed(2).replace(/\.?0+$/, '')}×→${(Number(sim.slubDia) * Number(sim.sosMult || 1.35)).toFixed(2)}× (${Number(sim.sosMult || 1.35).toFixed(2)}×${(sim.sosCount || 1) > 1 ? '×' + sim.sosCount : ''})` : `Slub ${Number(sim.slubDia).toFixed(1)}×`)
+        : 'No slub';
       summary.textContent = `${spinName} · ${blendStr} · CVm ${Number(sim.cvm).toFixed(1)}% · Hair ${Number(sim.hair).toFixed(1)} · ${slubStr}`;
     });
 
@@ -12669,20 +12904,23 @@
     const now = meta.date instanceof Date ? meta.date : new Date();
     const owner = REPORT_OWNER_NAME;
     const year = now.getFullYear();
+    const subject = meta.subject || 'Fabric Export QA Report';
+    const itemHeading = meta.itemHeading || 'Fabric / Preset: ';
+    const disclaimer = meta.disclaimer || 'Tier 1 values are exact geometric / mass-balance specifications. Tier 2 performance values (tensile, tear, burst, seam slippage, pilling, abrasion, stretch) are comparative engineering estimates, not certified laboratory results. Verify with accredited ISO / ASTM testing before commercial acceptance.';
     const watermark = `\u00a9 ${owner} \u00b7 ${REPORT_APP_NAME}`;
     const label = (k, v, color) => _wPara(_wRun(k, { b: true, sz: 19, color: '334155' }) + _wRun(v, { sz: 19, color: color || '334155' }), { after: 20 });
     const body = [
       _wPara(_wRun(REPORT_APP_NAME.toUpperCase(), { b: true, sz: 18, color: '0284C7' }), { after: 40 }),
       _wPara(_wRun(title, { b: true, sz: 30, color: '0F172A' }), { after: 140 }),
       label('Generated: ', now.toLocaleString()),
-      label('Fabric / Preset: ', meta.label || '\u2014'),
+      label(itemHeading, meta.label || '\u2014'),
       label('Source: ', `https://${REPORT_SITE_URL}/`, '0284C7'),
       label('Prepared with: ', `${REPORT_APP_NAME} by ${owner}`),
       _wPara('', { after: 140 }),
       _wTable(rows),
       _wPara(
         _wRun('Disclaimer: ', { b: true, sz: 17, color: '475569' }) +
-        _wRun('Tier 1 values are exact geometric / mass-balance specifications. Tier 2 performance values (tensile, tear, burst, seam slippage, pilling, abrasion, stretch) are comparative engineering estimates, not certified laboratory results. Verify with accredited ISO / ASTM testing before commercial acceptance.', { i: true, sz: 17, color: '475569' }),
+        _wRun(disclaimer, { i: true, sz: 17, color: '475569' }),
         { before: 240, after: 100 }
       ),
       _wPara(_wRun(`\u00a9 ${year} ${owner}. This report was generated on ${REPORT_SITE_URL} (${REPORT_APP_NAME}). All rights reserved. Removing this notice or watermark is not permitted.`, { sz: 16, color: '64748B' }), { after: 0 })
@@ -12693,7 +12931,7 @@
     const files = [
       { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>' },
       { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>' },
-      { name: 'docProps/core.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${_xmlEsc(title)}</dc:title><dc:subject>Fabric Export QA Report</dc:subject><dc:creator>${_xmlEsc(owner)}</dc:creator><cp:keywords>${_xmlEsc(REPORT_SITE_URL)}</cp:keywords><cp:lastModifiedBy>${_xmlEsc(owner)}</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${iso}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${iso}</dcterms:modified></cp:coreProperties>` },
+      { name: 'docProps/core.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${_xmlEsc(title)}</dc:title><dc:subject>${_xmlEsc(subject)}</dc:subject><dc:creator>${_xmlEsc(owner)}</dc:creator><cp:keywords>${_xmlEsc(REPORT_SITE_URL)}</cp:keywords><cp:lastModifiedBy>${_xmlEsc(owner)}</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${iso}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${iso}</dcterms:modified></cp:coreProperties>` },
       { name: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdHdr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rIdFtr1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>' },
       { name: 'word/document.xml', data: docXml },
       { name: 'word/header1.xml', data: _wWatermarkHeader(watermark) },
@@ -12701,6 +12939,9 @@
     ];
     return _buildStoredZip(files);
   }
+  window.TextileDocxExport = {
+    buildReportDocx: buildQaReportDocx
+  };
   // ===== end Word export =====
 
   let pendingSkipId = null;
@@ -13881,8 +14122,8 @@
     const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const line = lines.find(l => /^YRN1\|/i.test(l)) || lines[0] || '';
     const parts = line.split('|').map(p => p.trim());
-    if (![13, 17, 22].includes(parts.length) || parts[0].toUpperCase() !== 'YRN1') {
-      return { error: 'Invalid YRN1 code (need 13, 17, or 22 fields)' };
+    if (![13, 17, 22, 30].includes(parts.length) || parts[0].toUpperCase() !== 'YRN1') {
+      return { error: 'Invalid YRN1 code (need 13, 17, 22, or 30 fields)' };
     }
 
     const [, fiberRaw, texRaw, spinRaw, tpmRaw, dirRaw, plyRaw, hairRaw, cvmRaw, modeRaw, melRaw, hex1Raw, hex2Raw] = parts;
@@ -13954,6 +14195,14 @@
     let slubDia = 1.8;
     let slubLen = 1.6;
     let slubOnSlub = false;
+    let slubPause = 2.6;
+    let slubRamp = 0.45;
+    let slubJitter = 35;
+    let slubNeck = 6;
+    let sosMult = 1.35;
+    let sosCount = 1;
+    let sosWidth = 36;
+    let sosShift = 0;
 
     if (parts.length >= 17) {
       const phiVal = parseFloat(parts[13]);
@@ -13974,7 +14223,7 @@
       slub = slubRaw === '1' || slubRaw === 'true';
     }
 
-    if (parts.length === 22) {
+    if (parts.length >= 22) {
       const plyTpmVal = parseFloat(parts[17]);
       const plyDirRaw = parts[18].toUpperCase();
       const slubDiaVal = parseFloat(parts[19]);
@@ -13993,9 +14242,24 @@
       }
       plyTpm = clamp(plyTpmVal, 0, 4000);
       plyDir = plyDirRaw;
-      slubDia = clamp(slubDiaVal, 1.2, 3.5);
-      slubLen = clamp(slubLenVal, 0.4, 8.0);
+      slubDia = clamp(slubDiaVal, 1.2, 4.0);
+      slubLen = clamp(slubLenVal, 0.4, 40.0);
       slubOnSlub = sosRaw === '1' || sosRaw === 'true';
+    }
+
+    if (parts.length === 30) {
+      const pVals = parts.slice(22, 30).map(parseFloat);
+      if (pVals.some(v => !Number.isFinite(v))) {
+        return { error: 'Invalid extended slub parameters in 30-field YRN1 code' };
+      }
+      slubPause = clamp(pVals[0], 0.6, 60.0);
+      slubRamp = clamp(pVals[1], 0.15, 1.00);
+      slubJitter = clamp(pVals[2], 0, 80);
+      slubNeck = clamp(pVals[3], 0, 25);
+      sosMult = clamp(pVals[4], 0.40, 2.20);
+      sosCount = clamp(Math.round(pVals[5]), 1, 4);
+      sosWidth = clamp(pVals[6], 15, 75);
+      sosShift = clamp(pVals[7], -50, 50);
     }
 
     return {
@@ -14018,7 +14282,15 @@
       slub,
       slubDia,
       slubLen,
+      slubPause,
+      slubRamp,
+      slubJitter,
+      slubNeck,
       slubOnSlub,
+      sosMult,
+      sosCount,
+      sosWidth,
+      sosShift,
       colorMode,
       melPct,
       color1,
@@ -14081,7 +14353,15 @@
       slub: parsed.slub,
       slubDia: parsed.slubDia,
       slubLen: parsed.slubLen,
+      slubPause: parsed.slubPause,
+      slubRamp: parsed.slubRamp,
+      slubJitter: parsed.slubJitter,
+      slubNeck: parsed.slubNeck,
       slubOnSlub: parsed.slubOnSlub,
+      sosMult: parsed.sosMult,
+      sosCount: parsed.sosCount,
+      sosWidth: parsed.sosWidth,
+      sosShift: parsed.sosShift,
       colorMode: parsed.colorMode,
       melPct,
       color1: parsed.color1,
@@ -14798,13 +15078,22 @@
       const LIB_KEY = (window.TextileYarnStore && window.TextileYarnStore.STORAGE_KEY) || 'yarn_studio_library_v1';
 
       const FIBERS = {
-        cotton:    { name: 'Cotton',    rho: 1.54, curl: 0.72, specPow: 7,  specGain: 0.09, velvet: 0.22, rough: 0.045 },
-        polyester: { name: 'Polyester', rho: 1.38, curl: 0.20, specPow: 20, specGain: 0.24, velvet: 0.10, rough: 0.018 },
-        wool:      { name: 'Wool',      rho: 1.31, curl: 0.95, specPow: 5,  specGain: 0.06, velvet: 0.26, rough: 0.065 },
-        linen:     { name: 'Linen',     rho: 1.50, curl: 0.14, specPow: 14, specGain: 0.16, velvet: 0.14, rough: 0.052 },
-        silk:      { name: 'Silk',      rho: 1.34, curl: 0.35, specPow: 34, specGain: 0.42, velvet: 0.08, rough: 0.008 },
-        viscose:   { name: 'Viscose',   rho: 1.52, curl: 0.30, specPow: 24, specGain: 0.30, velvet: 0.10, rough: 0.015 },
-        nylon:     { name: 'Nylon',     rho: 1.14, curl: 0.22, specPow: 22, specGain: 0.26, velvet: 0.10, rough: 0.015 }
+        cotton:    { name: 'Cotton',    rho: 1.54, curl: 0.72, specPow: 7,  specGain: 0.09, velvet: 0.22, rough: 0.045, tenacity: 31, elong: 7.3,  stiff: 1.00 },
+        polyester: { name: 'Polyester', rho: 1.38, curl: 0.20, specPow: 20, specGain: 0.24, velvet: 0.10, rough: 0.018, tenacity: 40, elong: 21.0, stiff: 0.96 },
+        wool:      { name: 'Wool',      rho: 1.31, curl: 0.95, specPow: 5,  specGain: 0.06, velvet: 0.26, rough: 0.065, tenacity: 13, elong: 32.0, stiff: 0.74 },
+        linen:     { name: 'Linen',     rho: 1.50, curl: 0.14, specPow: 14, specGain: 0.16, velvet: 0.14, rough: 0.052, tenacity: 48, elong: 2.5,  stiff: 1.46 },
+        silk:      { name: 'Silk',      rho: 1.34, curl: 0.35, specPow: 34, specGain: 0.42, velvet: 0.08, rough: 0.008, tenacity: 38, elong: 18.0, stiff: 0.52 },
+        viscose:   { name: 'Viscose',   rho: 1.52, curl: 0.30, specPow: 24, specGain: 0.30, velvet: 0.10, rough: 0.015, tenacity: 22, elong: 18.0, stiff: 0.60 },
+        nylon:     { name: 'Nylon',     rho: 1.14, curl: 0.22, specPow: 22, specGain: 0.26, velvet: 0.10, rough: 0.015, tenacity: 52, elong: 24.0, stiff: 0.84 }
+      };
+
+      const SPIN_QA_SPEC = {
+        ring_carded:  { optTm: 4.25, strMult: 0.94, trans: 0.55, tailC: 1.15, nepBase: 240, s3Mult: 1.15, meanHairMult: 1.05, torqueMult: 1.00 },
+        ring_combed:  { optTm: 3.85, strMult: 1.02, trans: 0.55, tailC: 1.11, nepBase: 55,  s3Mult: 0.85, meanHairMult: 0.88, torqueMult: 1.00 },
+        compact_ring: { optTm: 3.80, strMult: 1.07, trans: 0.55, tailC: 1.08, nepBase: 42,  s3Mult: 0.42, meanHairMult: 0.72, torqueMult: 0.96 },
+        rotor:        { optTm: 4.50, strMult: 0.84, trans: 0.55, tailC: 1.04, nepBase: 135, s3Mult: 0.55, meanHairMult: 0.78, torqueMult: 0.78 },
+        air_jet:      { optTm: 4.10, strMult: 0.90, trans: 0.55, tailC: 1.05, nepBase: 72,  s3Mult: 0.45, meanHairMult: 0.74, torqueMult: 0.62 },
+        filament:     { optTm: 1.20, strMult: 1.00, trans: 0.86, tailC: 0.50, nepBase: 0,   s3Mult: 0.00, meanHairMult: 0.50, torqueMult: 0.55 }
       };
 
       const SPIN_SYSTEMS = {
@@ -14823,7 +15112,7 @@
         },
         {
           label: '16s Rotor Denim',
-          patch: { fiber1: 'cotton', fiber2: 'polyester', blendPct: 100, dtex: 1.65, staple: 26, tex: 36.91, spin: 'rotor', phi: 0.54, hair: 3.6, singleTpm: 720, singleDir: 'Z', plyTpm: 500, plyDir: 'S', ply: 1, customPly: false, cvm: 13.8, slub: true, slubDia: 1.9, slubLen: 1.8, slubOnSlub: false, colorMode: 'solid', melPct: 0, color1: '#1e3a6d', color2: '#cbd5e1' }
+          patch: { fiber1: 'cotton', fiber2: 'polyester', blendPct: 100, dtex: 1.65, staple: 26, tex: 36.91, spin: 'rotor', phi: 0.54, hair: 3.6, singleTpm: 720, singleDir: 'Z', plyTpm: 500, plyDir: 'S', ply: 1, customPly: false, cvm: 13.8, slub: true, slubDia: 1.9, slubLen: 1.8, slubPause: 2.8, slubRamp: 0.45, slubJitter: 35, slubNeck: 7, slubOnSlub: false, sosMult: 1.35, sosCount: 1, sosWidth: 36, sosShift: 0, colorMode: 'solid', melPct: 0, color1: '#1e3a6d', color2: '#cbd5e1' }
         },
         {
           label: '2/40s Compact Suiting',
@@ -14856,7 +15145,15 @@
           slub: src.slub,
           slubDia: src.slubDia,
           slubLen: src.slubLen,
+          slubPause: src.slubPause !== undefined ? src.slubPause : 2.6,
+          slubRamp: src.slubRamp !== undefined ? src.slubRamp : 0.45,
+          slubJitter: src.slubJitter !== undefined ? src.slubJitter : 35,
+          slubNeck: src.slubNeck !== undefined ? src.slubNeck : 6,
           slubOnSlub: src.slubOnSlub,
+          sosMult: src.sosMult !== undefined ? src.sosMult : 1.35,
+          sosCount: src.sosCount !== undefined ? src.sosCount : 1,
+          sosWidth: src.sosWidth !== undefined ? src.sosWidth : 36,
+          sosShift: src.sosShift !== undefined ? src.sosShift : 0,
           colorMode: src.colorMode,
           melPct: src.melPct,
           color1: src.color1,
@@ -14884,8 +15181,16 @@
         cvm: 11.5,
         slub: false,
         slubDia: 1.8,
-        slubLen: 1.6,
+        slubLen: 1.8,
+        slubPause: 2.6,
+        slubRamp: 0.45,
+        slubJitter: 35,
+        slubNeck: 6,
         slubOnSlub: false,
+        sosMult: 1.35,
+        sosCount: 1,
+        sosWidth: 36,
+        sosShift: 0,
         zoom: 220,
         panMm: 0,
         colorMode: 'solid',
@@ -15173,9 +15478,17 @@
 
         const slubOn = typeof slubCfg === 'object' && slubCfg !== null ? !!slubCfg.slub : !!slubCfg;
         if (slubOn) {
-          const slubDia = clamp(Number(slubCfg.slubDia) || 1.8, 1.2, 3.5);
-          const slubLen = clamp(Number(slubCfg.slubLen) || 1.6, 0.4, 8.0);
+          const slubDia = clamp(Number(slubCfg.slubDia) || 1.8, 1.2, 4.0);
+          const slubLen = clamp(Number(slubCfg.slubLen) || 1.8, 0.4, 40.0);
+          const slubPause = clamp(Number.isFinite(Number(slubCfg.slubPause)) ? Number(slubCfg.slubPause) : Math.max(1.0, slubLen * 1.2 + 1.0), 0.6, 60.0);
+          const slubRamp = clamp(Number.isFinite(Number(slubCfg.slubRamp)) ? Number(slubCfg.slubRamp) : 0.45, 0.15, 1.00);
+          const slubJitter = clamp(Number.isFinite(Number(slubCfg.slubJitter)) ? Number(slubCfg.slubJitter) : 35, 0, 80);
+          const slubNeck = clamp(Number.isFinite(Number(slubCfg.slubNeck)) ? Number(slubCfg.slubNeck) : 6, 0, 25);
           const slubOnSlub = !!slubCfg.slubOnSlub;
+          const sosMult = clamp(Number.isFinite(Number(slubCfg.sosMult)) ? Number(slubCfg.sosMult) : 1.35, 0.40, 2.20);
+          const sosCount = clamp(Math.round(Number(slubCfg.sosCount) || 1), 1, 4);
+          const sosWidth = clamp(Number.isFinite(Number(slubCfg.sosWidth)) ? Number(slubCfg.sosWidth) : 36, 15, 75);
+          const sosShift = clamp(Number.isFinite(Number(slubCfg.sosShift)) ? Number(slubCfg.sosShift) : 0, -50, 50);
           const seedHash = (seed | 0) * 31;
           const smoothFade = (u, a, b) => {
             if (u <= a) return 1;
@@ -15184,33 +15497,110 @@
             return 1 - t * t * (3 - 2 * t);
           };
 
-          const period = Math.max(2.6, slubLen * 2.2 + 1.2);
+          const period = Math.max(1.0, slubLen + slubPause);
+          const pShape = clamp(1.6 / slubRamp, 1.6, 9.0);
+          const uCut = 1.0 + 1.45 * slubRamp;
+          const jit = slubJitter / 100;
           const local = ((zMm % period) + period) % period;
           const idx = Math.floor(zMm / period);
           for (let pass = -1; pass <= 1; pass++) {
             const cIdx = idx + pass;
             const cellOrigin = pass * period;
-            const center = cellOrigin + slubLen * 0.6 + hash2D(cIdx + seedHash, 91) * Math.max(0.4, period - slubLen * 1.15);
-            const halfW = slubLen * 0.5 * (0.85 + hash2D(cIdx + seedHash, 137) * 0.30);
-            const u = Math.abs(local - center) / halfW;
-            if (u < 2.2) {
-              const shoulder = Math.exp(-u * u * 1.85) * smoothFade(u, 1.2, 2.2);
-              factor += (slubDia - 1) * shoulder;
-
-              if (slubOnSlub) {
-                const subCenter = center + (hash2D(cIdx + seedHash, 173) - 0.5) * halfW * 0.4;
-                const subW = halfW * (0.30 + hash2D(cIdx + seedHash, 181) * 0.15);
-                const uSub = Math.abs(local - subCenter) / Math.max(0.08, subW);
-                if (uSub < 2.4) {
-                  const subGain = 0.35 + hash2D(cIdx + seedHash, 193) * 0.25;
-                  factor += subGain * slubDia * Math.exp(-uSub * uSub * 2.1) * smoothFade(uSub, 1.3, 2.4);
+            const availShift = Math.max(0, period - slubLen * 0.85) * 0.44;
+            const center = cellOrigin + period * 0.5 + (hash2D(cIdx + seedHash, 91) - 0.5) * 2 * jit * availShift;
+            const halfW = Math.max(0.12, slubLen * 0.5 * (1 + (hash2D(cIdx + seedHash, 137) - 0.5) * 0.50 * jit));
+            const ampMult = 1 + (hash2D(cIdx + seedHash, 149) - 0.5) * 0.34 * jit;
+            const uSigned = (local - center) / halfW;
+            const u = Math.abs(uSigned);
+            if (u < uCut) {
+              const env = Math.exp(-0.693147 * Math.pow(u, pShape)) * smoothFade(u, 0.95, uCut);
+              const carrierAmp = Math.max(0.1, (slubDia - 1) * ampMult);
+              factor += carrierAmp * env;
+              if (slubOnSlub && Math.abs(sosMult - 1.0) > 1e-3) {
+                const sosJit = 1 + (hash2D(cIdx + seedHash, 193) - 0.5) * 0.26 * jit;
+                const effSosMult = sosMult >= 1.0
+                  ? (1 + (sosMult - 1) * sosJit)
+                  : clamp(1 - (1 - sosMult) * sosJit, 0.35, 0.995);
+                const localCarrier = 1 + carrierAmp * env;
+                const sosDelta = localCarrier * (effSosMult - 1);
+                const carrierGate = clamp(env * 1.25, 0, 1);
+                const subHalfW = Math.max(0.06, (halfW * (sosWidth / 100)) / Math.max(1, sosCount * 0.72));
+                const shiftMm = (sosShift / 100) * halfW * 0.85;
+                const pSub = Math.max(2.1, pShape * 0.85);
+                let sumSubEnv = 0;
+                for (let q = 0; q < sosCount; q++) {
+                  const baseOff = sosCount > 1 ? (-0.58 + (1.16 * q) / (sosCount - 1)) * halfW : 0;
+                  const qJit = (hash2D(cIdx * 13 + q + seedHash, 173) - 0.5) * 0.22 * jit * halfW;
+                  const uSub = Math.abs(local - (center + baseOff + shiftMm + qJit)) / subHalfW;
+                  if (uSub < 2.3) {
+                    sumSubEnv += Math.exp(-0.693147 * Math.pow(uSub, pSub)) * smoothFade(uSub, 1.05, 2.3);
+                  }
+                }
+                if (sumSubEnv > 0) {
+                  const subMask = sosMult >= 1.0 ? Math.min(1.15, sumSubEnv) : Math.min(1.0, sumSubEnv);
+                  factor += sosDelta * carrierGate * subMask;
                 }
               }
             }
+            if (slubNeck > 0 && uSigned > 0.4 && uSigned < uCut + 1.6) {
+              const uNeckCenter = 1.05 + 0.65 * slubRamp;
+              const uNeck = (uSigned - uNeckCenter) / 0.52;
+              if (Math.abs(uNeck) < 2.5) factor -= (slubNeck / 100) * Math.exp(-uNeck * uNeck);
+            }
           }
         }
-        const out = factor > 3.8 ? (3.8 + 0.8 * Math.tanh((factor - 3.8) / 0.8)) : factor;
-        return Math.max(0.55, out);
+        const out = factor > 5.4 ? (5.4 + 0.9 * Math.tanh((factor - 5.4) / 0.9)) : factor;
+        return Math.max(0.40, out);
+      }
+
+      // Pan-invariant local twist phase lag inside each slub cell (thick bellies untwist & thin waists accumulate twist)
+      function slubTwistPhaseLag(zMm, slubCfg, mLocal, seed = 0) {
+        if (!slubCfg || !slubCfg.slub || Math.abs(mLocal - 1.0) <= 0.02) return 0;
+        const slubLen = clamp(Number(slubCfg.slubLen) || 1.8, 0.4, 40.0);
+        const slubPause = clamp(Number.isFinite(Number(slubCfg.slubPause)) ? Number(slubCfg.slubPause) : Math.max(1.0, slubLen * 1.2 + 1.0), 0.6, 60.0);
+        const slubJitter = clamp(Number.isFinite(Number(slubCfg.slubJitter)) ? Number(slubCfg.slubJitter) : 35, 0, 80);
+        const period = Math.max(1.0, slubLen + slubPause);
+        const jit = slubJitter / 100;
+        const local = ((zMm % period) + period) % period;
+        const idx = Math.floor(zMm / period);
+        const availShift = Math.max(0, period - slubLen * 0.85) * 0.44;
+        const center = period * 0.5 + (hash2D(idx + (seed | 0) * 31, 91) - 0.5) * 2 * jit * availShift;
+        const halfW = Math.max(0.15, slubLen * 0.5);
+        const rel = clamp((local - center) / halfW, -1.6, 1.6) * halfW;
+        return rel * (1 - 1 / Math.pow(Math.max(0.42, mLocal), 1.15));
+      }
+
+      // Ozkaya, Acar & Jackson (2007) bi-exponential Hairiness Density Distribution Profile (HDDP)
+      // doi:10.1080/00405000701462419 — matches <script> #3 constants bit-for-bit
+      const OZKAYA_SPIN_HDDP = {
+        ring_carded:  { b1: 10.4, b2: 2.25, f2: 0.080 },
+        ring_combed:  { b1: 12.4, b2: 2.55, f2: 0.045 },
+        compact_ring: { b1: 15.8, b2: 3.15, f2: 0.014 },
+        rotor:        { b1: 13.8, b2: 2.85, f2: 0.024 },
+        air_jet:      { b1: 16.4, b2: 3.25, f2: 0.012 },
+        filament:     { b1: 22.0, b2: 4.50, f2: 0.002 }
+      };
+      function computeOzkayaHddp(ps, trapFactor) {
+        const hEff = clamp(Number(ps.hair) || 0, 0, 12) * clamp(Number(trapFactor) || 1, 0.5, 1.1);
+        const dFibMm = Math.sqrt((4 * clamp(Number(ps.dtex) || 1.5, 0.6, 8.0)) / (10000 * Math.PI * Math.max(0.85, Number(ps.rhoF) || 1.5)));
+        if (hEff <= 0.02 || ps.spin === 'filament') {
+          return { A1: 0, b1: 18, A2: 0, b2: 3.5, thw: 0, pOuter: 0, dFibMm };
+        }
+        const cfg = OZKAYA_SPIN_HDDP[ps.spin] || OZKAYA_SPIN_HDDP.ring_combed;
+        const neS = 590.54 / Math.max(0.5, Number(ps.tex) || 20);
+        const alphaE = (clamp(Number(ps.singleTpm) || 0, 0, 4000) / 39.3700787) / Math.sqrt(Math.max(0.05, neS));
+        const twistTight = clamp(0.84 + 0.055 * alphaE, 0.80, 1.24);
+        const stp = clamp(Number(ps.staple) || 30, 15, 80);
+        const b1 = cfg.b1 * twistTight * clamp(Math.pow(30 / stp, 0.16), 0.84, 1.16);
+        const b2 = cfg.b2 * clamp(0.88 + 0.035 * alphaE, 0.84, 1.18) * clamp(Math.pow(30 / stp, 0.25), 0.78, 1.20);
+        const uniAreaMm = 0.5 * hEff * dFibMm;
+        const f2 = cfg.f2;
+        const A1 = clamp((1 - f2) * uniAreaMm * b1, 0, 0.85);
+        const A2 = clamp(f2 * uniAreaMm * b2, 0, 0.16);
+        const thw = (2 / 0.014) * ((A1 / b1) + (A2 / b2));
+        const denomN = (1 - f2) * b1 + f2 * b2;
+        const pOuter = denomN > 0 ? (f2 * b2) / denomN : 0;
+        return { A1, b1, A2, b2, thw, pOuter, dFibMm };
       }
 
       function buildYarnCode(s) {
@@ -15245,8 +15635,16 @@
         const staple = Math.round(safeNum(s.staple, 30, 15, 80));
         const plyTpm = Math.round(safeNum(s.plyTpm, Math.round(singleTpm * 0.7), 0, 4000));
         const plyDir = String(s.plyDir || (singleDir === 'Z' ? 'S' : 'Z')).toUpperCase() === 'S' ? 'S' : 'Z';
-        const slubDia = safeNum(s.slubDia, 1.8, 1.2, 3.5);
-        const slubLen = safeNum(s.slubLen, 1.6, 0.4, 8.0);
+        const slubDia = safeNum(s.slubDia, 1.8, 1.2, 4.0);
+        const slubLen = safeNum(s.slubLen, 1.8, 0.4, 40.0);
+        const slubPause = safeNum(s.slubPause, 2.6, 0.6, 60.0);
+        const slubRamp = safeNum(s.slubRamp, 0.45, 0.15, 1.00);
+        const slubJitter = Math.round(safeNum(s.slubJitter, 35, 0, 80));
+        const slubNeck = Math.round(safeNum(s.slubNeck, 6, 0, 25));
+        const sosMult = safeNum(s.sosMult, 1.35, 0.40, 2.20);
+        const sosCount = clamp(Math.round(safeNum(s.sosCount, 1, 1, 4)), 1, 4);
+        const sosWidth = Math.round(safeNum(s.sosWidth, 36, 15, 75));
+        const sosShift = Math.round(safeNum(s.sosShift, 0, -50, 50));
         return [
           'YRN1',
           fiberField,
@@ -15267,9 +15665,17 @@
           s.slub ? 1 : 0,
           plyTpm,
           plyDir,
-          slubDia.toFixed(1),
+          slubDia.toFixed(2).replace(/\.?0+$/, ''),
           slubLen.toFixed(1),
-          s.slubOnSlub ? 1 : 0
+          s.slubOnSlub ? 1 : 0,
+          slubPause.toFixed(1),
+          slubRamp.toFixed(2),
+          slubJitter,
+          slubNeck,
+          sosMult.toFixed(2),
+          sosCount,
+          sosWidth,
+          sosShift
         ].join('|');
       }
 
@@ -15280,8 +15686,8 @@
         const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
         const line = lines.find(l => /^YRN1\|/i.test(l)) || lines[0] || '';
         const parts = line.split('|').map(p => p.trim());
-        if (![13, 17, 22].includes(parts.length) || parts[0].toUpperCase() !== 'YRN1') {
-          return { error: 'Expected 13, 17, or 22 pipe-delimited fields starting with YRN1' };
+        if (![13, 17, 22, 30].includes(parts.length) || parts[0].toUpperCase() !== 'YRN1') {
+          return { error: 'Expected 13, 17, 22, or 30 pipe-delimited fields starting with YRN1' };
         }
         const [, fiberRaw, texRaw, spinRaw, tpmRaw, dirRaw, plyRaw, hairRaw, cvmRaw, modeRaw, melRaw, hex1Raw, hex2Raw] = parts;
 
@@ -15344,7 +15750,9 @@
           singleTpm, singleDir,
           plyTpm: Math.round(singleTpm * 0.7),
           plyDir: singleDir === 'Z' ? 'S' : 'Z',
-          ply, hair, cvm, colorMode, melPct, color1: c1, color2: c2
+          ply, hair, cvm, colorMode, melPct, color1: c1, color2: c2,
+          slubPause: 2.6, slubRamp: 0.45, slubJitter: 35, slubNeck: 6,
+          sosMult: 1.35, sosCount: 1, sosWidth: 36, sosShift: 0
         };
 
         if (parts.length >= 17) {
@@ -15366,7 +15774,7 @@
           patch.slub = slubRaw === '1' || slubRaw === 'true';
         }
 
-        if (parts.length === 22) {
+        if (parts.length >= 22) {
           const plyTpmVal = parseFloat(parts[17]);
           const plyDirRaw = parts[18].toUpperCase();
           const slubDiaVal = parseFloat(parts[19]);
@@ -15375,7 +15783,7 @@
           if (!Number.isFinite(plyTpmVal) || plyTpmVal < 0 ||
               !Number.isFinite(slubDiaVal) || slubDiaVal <= 0 ||
               !Number.isFinite(slubLenVal) || slubLenVal <= 0) {
-            return { error: 'Invalid plyTpm or slub parameters in 22-field code' };
+            return { error: 'Invalid plyTpm or slub parameters in yarn code' };
           }
           if (plyDirRaw !== 'Z' && plyDirRaw !== 'S') {
             return { error: `Invalid ply twist direction: ${parts[18]}` };
@@ -15385,9 +15793,24 @@
           }
           patch.plyTpm = clamp(plyTpmVal, 0, 4000);
           patch.plyDir = plyDirRaw;
-          patch.slubDia = clamp(slubDiaVal, 1.2, 3.5);
-          patch.slubLen = clamp(slubLenVal, 0.4, 8.0);
+          patch.slubDia = clamp(slubDiaVal, 1.2, 4.0);
+          patch.slubLen = clamp(slubLenVal, 0.4, 40.0);
           patch.slubOnSlub = sosRaw === '1' || sosRaw === 'true';
+        }
+
+        if (parts.length === 30) {
+          const pVals = parts.slice(22, 30).map(parseFloat);
+          if (pVals.some(v => !Number.isFinite(v))) {
+            return { error: 'Invalid extended slub parameters in 30-field code' };
+          }
+          patch.slubPause = clamp(pVals[0], 0.6, 60.0);
+          patch.slubRamp = clamp(pVals[1], 0.15, 1.00);
+          patch.slubJitter = clamp(pVals[2], 0, 80);
+          patch.slubNeck = clamp(pVals[3], 0, 25);
+          patch.sosMult = clamp(pVals[4], 0.40, 2.20);
+          patch.sosCount = clamp(Math.round(pVals[5]), 1, 4);
+          patch.sosWidth = clamp(pVals[6], 15, 75);
+          patch.sosShift = clamp(pVals[7], -50, 50);
         }
 
         return { patch };
@@ -15503,7 +15926,8 @@
         const rgb3Main = thirdMarledColor(rgb1Main, rgb2Main);
         const N_LANES = 18;
 
-        // Precompute fiber optical & geometric properties per ply
+        // Precompute fiber optical, geometric & Ozkaya HDDP hairiness properties per ply
+        const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(phys.plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
         const plyMeta = plies.map((ps) => {
           const w1 = clamp(ps.blendPct, 0, 100) / 100;
           const f1 = FIBERS[ps.fiber1], f2 = FIBERS[ps.fiber2];
@@ -15518,7 +15942,14 @@
           const dyeAmp = isFil ? 0.03 : 0.15;
           const r1 = hexToRgb(ps.color1);
           const r2 = hexToRgb(ps.color2);
-          return { ps, specPow, specGain, velvet, rough, strandTwistPerMm, strandDirSign, segLenMm, dyeAmp, isFil, r1, r2 };
+          const hddp = computeOzkayaHddp(ps, trapFactor);
+          const activeD = ply > 1 ? phys.d : ps.d;
+          const activeTpm = ply > 1 ? phys.plyTpm : ps.singleTpm;
+          const flowSign = ply > 1 ? plyDirSign : strandDirSign;
+          const axSlope = flowSign * Math.cos(Math.atan((Math.PI * activeD * activeTpm) / 1000) * 0.72) * 0.68;
+          const auraReachMm = hddp.A1 > 0.005 ? Math.min(0.10, 2.3 / hddp.b1) : 0;
+          const auraReachPx = auraReachMm * pxPerMm;
+          return { ps, specPow, specGain, velvet, rough, strandTwistPerMm, strandDirSign, segLenMm, dyeAmp, isFil, r1, r2, hddp, axSlope, auraReachMm, auraReachPx };
         });
 
         const plyCy = new Float32Array(W * ply);
@@ -15544,7 +15975,7 @@
             const pos = computePlyPosAt(zMm, p, ply, offsets, pxPerMm, m, plyTwistPerMm, plyDirSign);
             plyCy[idx] = pos.cy;
             plyCz[idx] = pos.cz;
-            maxExtentPx = Math.max(maxExtentPx, Math.abs(pos.cy) + rPx * 1.15);
+            maxExtentPx = Math.max(maxExtentPx, Math.abs(pos.cy) + rPx * 1.15 + (pm.ps.hair > 0.05 ? pm.auraReachPx : 0));
           }
         }
 
@@ -15563,6 +15994,8 @@
             let bestPly = -1;
             let bestDy = 0;
             let bestR = 1;
+            let nearPly = -1;
+            let minEdgeDistPx = 1e9;
 
             for (let p = 0; p < ply; p++) {
               const idx = x * ply + p;
@@ -15571,6 +16004,11 @@
               const dy = dyGlobal - plyCy[idx];
               const edgeJig = 1 + pm.rough * Math.sin(zMm * 23 + p * 3.1 + 1.7 * clamp(dy / Math.max(1e-4, plyR[idx]), -1, 1));
               const r = plyR[idx] * edgeJig;
+              const edgeDistPx = Math.abs(dy) - r;
+              if (edgeDistPx < minEdgeDistPx) {
+                minEdgeDistPx = edgeDistPx;
+                nearPly = p;
+              }
               if (Math.abs(dy) <= r) {
                 const nzLocal = Math.sqrt(Math.max(0, r * r - dy * dy));
                 const depth = plyCz[idx] + nzLocal;
@@ -15583,13 +16021,43 @@
               }
             }
 
-            if (bestPly < 0) continue;
+            if (bestPly < 0) {
+              // Inner-zone core-skin HDDP fuzz aura (0 < distOutMm <= auraReachMm)
+              if (nearPly >= 0 && minEdgeDistPx > 0) {
+                const pmN = plyMeta[nearPly];
+                if (pmN.auraReachPx > 0.5 && minEdgeDistPx <= pmN.auraReachPx) {
+                  const distOutMm = minEdgeDistPx / pxPerMm;
+                  const dInner = pmN.hddp.A1 * Math.exp(-pmN.hddp.b1 * distOutMm);
+                  const zFlow = zMm - distOutMm * pmN.axSlope;
+                  const fib = 0.5 + 0.32 * Math.sin(zFlow * 82 + nearPly * 2.3) + 0.18 * Math.sin((zFlow + distOutMm * 0.35) * 158 + nearPly * 4.7);
+                  const uA = clamp((distOutMm - 0.5 * pmN.auraReachMm) / Math.max(1e-4, 0.5 * pmN.auraReachMm), 0, 1);
+                  const win = 1 - uA * uA * (3 - 2 * uA);
+                  const auraAlpha = clamp(dInner * (0.42 + 0.58 * fib) * win * 0.58, 0, 0.30);
+                  if (auraAlpha > 0.004) {
+                    const laneIdxA = ((Math.floor(zFlow * 9) % N_LANES) + N_LANES) % N_LANES;
+                    const auraRgb = resolvePlyBaseRgb(
+                      nearPly, ply, pmN.ps, zMm, laneIdxA, pmN.segLenMm,
+                      state.colorMode, rgb1Main, rgb2Main, rgb3Main, pmN.r1, pmN.r2
+                    );
+                    const pIdx = (y * W + x) * 4;
+                    data[pIdx]     = clamp(Math.round(auraRgb[0] * 0.88 + 26), 0, 255);
+                    data[pIdx + 1] = clamp(Math.round(auraRgb[1] * 0.88 + 26), 0, 255);
+                    data[pIdx + 2] = clamp(Math.round(auraRgb[2] * 0.88 + 26), 0, 255);
+                    data[pIdx + 3] = Math.round(auraAlpha * 255);
+                  }
+                }
+              }
+              continue;
+            }
 
             const pm = plyMeta[bestPly];
+            const mLocal = plyMod[x * ply + bestPly];
             const ny = bestDy / bestR;
             const nz = Math.sqrt(Math.max(0, 1 - ny * ny));
             const alpha = Math.atan2(ny, nz);
-            const helixAngle = alpha - pm.strandDirSign * 2 * Math.PI * pm.strandTwistPerMm * zMm;
+            const twistLag = pm.ps.slub ? slubTwistPhaseLag(zMm, pm.ps, mLocal, bestPly) : 0;
+            const zHelix = zMm - twistLag;
+            const helixAngle = alpha - pm.strandDirSign * 2 * Math.PI * pm.strandTwistPerMm * zHelix;
             const wrapped = ((helixAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
             const laneFloat = (wrapped / (2 * Math.PI)) * N_LANES;
             const laneIdx = Math.floor(laneFloat) % N_LANES;
@@ -15615,8 +16083,11 @@
             const wrapDiff = clamp((ly * nNy + lz * nNz + 0.35) / 1.35, 0, 1);
             const diff = pm.isFil ? ndotl : (0.55 * ndotl + 0.45 * wrapDiff);
 
-            // Kajiya-Kay fiber-tangent anisotropic specular sheen
-            const slopeAng = pm.strandDirSign * Math.atan(2 * Math.PI * (pm.ps.r * plyMod[x * ply + bestPly]) * pm.strandTwistPerMm);
+            // Kajiya-Kay fiber-tangent anisotropic specular sheen (twist redistributes inversely on thick bellies & thin waists)
+            const localTwistPerMm = pm.ps.slub
+              ? (pm.strandTwistPerMm / Math.pow(Math.max(0.42, mLocal), 1.25))
+              : pm.strandTwistPerMm;
+            const slopeAng = pm.strandDirSign * Math.atan(2 * Math.PI * (pm.ps.r * mLocal) * localTwistPerMm);
             const cosS = Math.cos(slopeAng), sinS = Math.sin(slopeAng);
             const tx = cosS, ty = sinS * nNz, tz = -sinS * nNy;
             const tDotH = clamp(tx * hx + ty * hy + tz * hz, -1, 1);
@@ -15671,21 +16142,29 @@
         const maxOrbitCss = maxOrbitPx / dpr;
 
         const maxHair = Math.max(...plies.map(p => p.hair));
-        const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(phys.plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
 
-        const MAX_LAYER_HAIRS = 640;
+        const HAIR_MORPH = {
+          ring_carded:  { loopShare: 0.62, align: 0.50 },
+          ring_combed:  { loopShare: 0.68, align: 0.78 },
+          compact_ring: { loopShare: 0.80, align: 0.88 },
+          rotor:        { loopShare: 0.78, align: 0.44 },
+          air_jet:      { loopShare: 0.84, align: 0.82 },
+          filament:     { loopShare: 0.88, align: 0.92 }
+        };
+        const MAX_LAYER_HAIRS = 360;
         function drawHairLayer(isBack) {
           if (maxHair <= 0.02) return;
-          const cellSizeMm = 0.25;
-          const cellStart = Math.floor(zStartMm / cellSizeMm) - 1;
-          const cellEnd = Math.ceil(zEndMm / cellSizeMm) + 1;
+          const cellSizeMm = 0.14;
+          const cellStart = Math.floor(zStartMm / cellSizeMm) - 2;
+          const cellEnd = Math.ceil(zEndMm / cellSizeMm) + 2;
           const cellSpan = Math.max(1, cellEnd - cellStart + 1);
-          const cellStride = Math.max(1, Math.ceil(cellSpan / 180));
+          const cellStride = Math.max(1, Math.ceil(cellSpan / 220));
           const effCells = Math.max(1, Math.ceil(cellSpan / cellStride));
-          const hairsPerCell = clamp(Math.round(maxHair * 3.1), 1, Math.max(1, Math.floor(MAX_LAYER_HAIRS / effCells)));
+          const hairsPerCell = clamp(Math.round(maxHair * 0.72 + 0.6), 1, Math.max(1, Math.floor(MAX_LAYER_HAIRS / effCells)));
           let drawnCount = 0;
 
           ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
 
           for (let cellIdx = cellStart; cellIdx <= cellEnd; cellIdx += cellStride) {
             if (drawnCount >= MAX_LAYER_HAIRS) break;
@@ -15693,91 +16172,107 @@
               if (drawnCount >= MAX_LAYER_HAIRS) break;
               const p = Math.floor(hash2D(cellIdx * 97 + k, 7) * ply);
               const ps = plies[p];
-              if (ps.hair <= 0.02) continue;
+              const hddp = plyMeta[p].hddp;
+              if (ps.hair <= 0.02 || hddp.A1 + hddp.A2 <= 1e-5) continue;
               if (ps.hair < maxHair && hash2D(cellIdx * 97 + k, 83) > ps.hair / maxHair) continue;
 
               const z = (cellIdx + hash2D(cellIdx * 97 + k, 11)) * cellSizeMm;
               const xCss = (z - state.panMm) * cssPxPerMm;
-              if (xCss < -45 || xCss > cssW + 45) continue;
+              if (xCss < -180 || xCss > cssW + 180) continue;
 
               const m = unevenDiameterFactor(z, ps.cvm, ps);
+              const slubLoft = m >= 1.0 ? (1 + clamp(m - 1, 0, 2.6) * 0.22) : clamp(0.82 + 0.18 * m, 0.78, 1.0);
               const rPlyCss = ps.r * cssPxPerMm * m;
               const posCss = computePlyPosAt(z, p, ply, offsets, cssPxPerMm, m, plyTwistPerMm, plyDirSign);
 
-              // Depth sort by plyCzCss (rear-facing plies -> back layer, front-facing -> front layer)
-              const layerU = hash2D(cellIdx * 131 + k, 19);
-              let hairIsBack;
-              if (ply > 1 && maxOrbitCss > 1) {
-                const czNorm = posCss.cz / maxOrbitCss;
-                if (czNorm < -0.15) hairIsBack = true;
-                else if (czNorm > 0.15) hairIsBack = false;
-                else hairIsBack = layerU < 0.34;
-              } else {
-                hairIsBack = layerU < 0.34;
-              }
+              // 3D circumferential azimuth φ ∈ [-π, π] around the ply cylinder
+              const phiAng = (hash2D(cellIdx * 131 + k, 19) * 2 - 1) * Math.PI;
+              const sinPhi = Math.sin(phiAng);
+              const cosPhi = Math.cos(phiAng);
+              const zRoot = posCss.cz + cosPhi * rPlyCss;
+              const hairIsBack = zRoot < -0.10 * rPlyCss;
               if (hairIsBack !== isBack) continue;
               drawnCount++;
 
-              const side = hash2D(cellIdx * 97 + k, 23) > 0.5 ? 1 : -1;
-              const yRoot = cssCy + posCss.cy + side * rPlyCss * (0.65 + 0.30 * hash2D(cellIdx * 97 + k, 29));
-
-              const uExp = hash2D(cellIdx * 97 + k, 37);
-              const expLen = -Math.log(1 - uExp * 0.96);
-              const lenPx = clamp(
-                (0.014 + expLen * 0.045 * (ps.hair / 4.5) * (0.6 + 0.4 * ps.staple / 30)) * cssPxPerMm * trapFactor,
-                2.2,
-                46
-              );
+              const morph = HAIR_MORPH[ps.spin] || HAIR_MORPH.ring_combed;
+              const side = sinPhi >= 0 ? 1 : -1;
+              const silFactor = Math.abs(sinPhi);
+              const yRoot = cssCy + posCss.cy + sinPhi * rPlyCss * 0.96;
 
               const hairRgb = resolvePlyBaseRgb(
                 p, ply, ps, z, Math.floor(hash2D(cellIdx * 97 + k, 67) * N_LANES),
                 Math.max(0.45, ps.staple * 0.08), state.colorMode, rgb1Main, rgb2Main, rgb3Main, plyMeta[p].r1, plyMeta[p].r2
               );
+              const rimBoost = 10 + 26 * Math.pow(silFactor, 2.0);
               const tipRgb = [
-                clamp(hairRgb[0] + 55, 0, 255),
-                clamp(hairRgb[1] + 55, 0, 255),
-                clamp(hairRgb[2] + 55, 0, 255)
+                clamp(Math.round(hairRgb[0] + rimBoost), 0, 255),
+                clamp(Math.round(hairRgb[1] + rimBoost), 0, 255),
+                clamp(Math.round(hairRgb[2] + rimBoost), 0, 255)
               ];
 
               const w1 = clamp(ps.blendPct, 0, 100) / 100;
               const curlFactor = w1 * FIBERS[ps.fiber1].curl + (1 - w1) * FIBERS[ps.fiber2].curl;
-              ctx.lineWidth = clamp(Math.sqrt(ps.dtex) * state.zoom * 0.0032, 0.35, 1.3);
-
-              const depthDim = isBack ? 0.56 : 1.0;
-              const thetaRadP = Math.atan((Math.PI * (ply > 1 ? phys.d : ps.d) * (ply > 1 ? phys.plyTpm : ps.singleTpm)) / 1000);
+              const baseLw = clamp(hddp.dFibMm * cssPxPerMm * (isBack ? 0.22 : 0.26), 0.25, 0.56);
+              const depthDim = isBack ? 0.48 : (0.72 + 0.28 * Math.max(0, cosPhi * 0.5 + silFactor * 0.6));
               const flowSign = ply > 1 ? plyDirSign : (ps.singleDir === 'Z' ? 1 : -1);
-              const typeU = hash2D(cellIdx * 97 + k, 43);
+              const dirSign = hash2D(cellIdx * 97 + k, 47) < morph.align ? flowSign : -flowSign;
 
-              if (typeU < 0.70) {
-                const axSign = (hash2D(cellIdx * 97 + k, 47) > 0.22 ? 1 : -1) * flowSign;
-                const axRun = axSign * lenPx * Math.cos(thetaRadP * 0.72) * (0.45 + 0.55 * hash2D(cellIdx * 97 + k, 59));
-                const curlSign = (hash2D(cellIdx * 97 + k, 53) - 0.5) * 2 * curlFactor;
-                const cp1x = xCss + axRun * 0.42;
-                const cp1y = yRoot + side * lenPx * 0.30;
-                const cp2x = xCss + axRun * 0.85 + curlSign * lenPx * 0.46;
-                const cp2y = yRoot + side * lenPx * (0.78 - 0.16 * Math.abs(curlSign));
-                const endX = xCss + axRun + curlSign * lenPx * 0.55;
-                const endY = yRoot + side * lenPx;
+              const uZone = hash2D(cellIdx * 97 + k, 43);
+              const uRad = hash2D(cellIdx * 97 + k, 37);
+              const uSpan = hash2D(cellIdx * 97 + k, 61);
+              const uLoop = hash2D(cellIdx * 97 + k, 29);
 
+              if (uZone >= hddp.pOuter) {
+                // Zone 1: steep inner HDDP decay (97.5%–99.7% of hairs by count)
+                const outMm = (-Math.log(1 - uRad * 0.985) / hddp.b1) * slubLoft;
+                const outPx = clamp(outMm * cssPxPerMm * (0.35 + 0.65 * silFactor), 1.2, 62);
+                ctx.lineWidth = baseLw;
+                if (uLoop < morph.loopShare) {
+                  const spanMm = clamp(outMm * (2.2 + 2.4 * uSpan), 0.06, 0.52);
+                  const spanPx = spanMm * cssPxPerMm * dirSign;
+                  const yPeak = yRoot + side * outPx;
+                  const cAlpha = clamp((0.15 + 0.15 * silFactor) * depthDim, 0.07, 0.30);
+                  ctx.strokeStyle = `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${cAlpha.toFixed(2)})`;
+                  ctx.beginPath();
+                  ctx.moveTo(xCss, yRoot);
+                  ctx.bezierCurveTo(xCss + spanPx * 0.26, yPeak, xCss + spanPx * 0.74, yPeak, xCss + spanPx, yRoot);
+                  ctx.stroke();
+                } else {
+                  const axMm = clamp(outMm * (1.35 + 1.55 * uSpan), 0.04, 0.48) * dirSign;
+                  const axPx = axMm * cssPxPerMm;
+                  const cS = (hash2D(cellIdx * 97 + k, 53) - 0.5) * 1.4 * curlFactor;
+                  const endX = xCss + axPx + cS * outPx * 0.22;
+                  const endY = yRoot + side * outPx;
+                  const grad = ctx.createLinearGradient(xCss, yRoot, endX, endY);
+                  grad.addColorStop(0, `rgba(${hairRgb[0]},${hairRgb[1]},${hairRgb[2]},${(0.28 * depthDim).toFixed(2)})`);
+                  grad.addColorStop(1, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},0.0)`);
+                  ctx.strokeStyle = grad;
+                  ctx.beginPath();
+                  ctx.moveTo(xCss, yRoot);
+                  ctx.quadraticCurveTo(xCss + axPx * 0.55 + cS * outPx * 0.14, yRoot + side * outPx * 0.48, endX, endY);
+                  ctx.stroke();
+                }
+              } else {
+                // Zone 2: sparse outer HDDP exponential tail (fine stray fibers)
+                const outMm = clamp((0.14 - Math.log(1 - uRad * 0.92) / hddp.b2) * slubLoft, 0.15, 1.35);
+                const outPx = clamp(outMm * cssPxPerMm * (0.32 + 0.68 * silFactor), 18, 150);
+                const axPx = dirSign * outPx * (0.58 + 0.42 * uSpan);
+                const c1 = (hash2D(cellIdx * 97 + k, 53) - 0.5) * 2 * (0.35 + curlFactor * 0.55);
+                const c2 = -c1 * (0.55 + 0.45 * hash2D(cellIdx * 97 + k, 59));
+                const midX = xCss + axPx * 0.50 + c1 * outPx * 0.16;
+                const midY = yRoot + side * outPx * 0.55 + c2 * outPx * 0.12;
+                const endX = xCss + axPx + c2 * outPx * 0.14;
+                const endY = yRoot + side * outPx;
+                ctx.lineWidth = Math.max(0.22, baseLw * 0.82);
                 const grad = ctx.createLinearGradient(xCss, yRoot, endX, endY);
-                grad.addColorStop(0, `rgba(${hairRgb[0]},${hairRgb[1]},${hairRgb[2]},${(0.74 * depthDim).toFixed(2)})`);
-                grad.addColorStop(0.62, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.46 * depthDim).toFixed(2)})`);
-                grad.addColorStop(1, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.08 * depthDim).toFixed(2)})`);
-
+                grad.addColorStop(0, `rgba(${hairRgb[0]},${hairRgb[1]},${hairRgb[2]},${(0.22 * depthDim).toFixed(2)})`);
+                grad.addColorStop(0.55, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.10 * depthDim).toFixed(2)})`);
+                grad.addColorStop(1, `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},0.0)`);
                 ctx.strokeStyle = grad;
                 ctx.beginPath();
                 ctx.moveTo(xCss, yRoot);
-                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, endX, endY);
-                ctx.stroke();
-              } else {
-                const spanX = (hash2D(cellIdx * 97 + k, 61) > 0.5 ? 1 : -1) * clamp(lenPx * (0.7 + 0.6 * curlFactor), 4, 22);
-                const archH = clamp(lenPx * 0.56, 2.5, 16);
-                const yArchEdge = cssCy + posCss.cy + side * rPlyCss * 0.88;
-                const yPeak = yArchEdge + side * archH;
-                ctx.strokeStyle = `rgba(${tipRgb[0]},${tipRgb[1]},${tipRgb[2]},${(0.58 * depthDim).toFixed(2)})`;
-                ctx.beginPath();
-                ctx.moveTo(xCss, yArchEdge);
-                ctx.bezierCurveTo(xCss + spanX * 0.25, yPeak, xCss + spanX * 0.75, yPeak, xCss + spanX, yArchEdge);
+                ctx.bezierCurveTo(xCss + axPx * 0.24, yRoot + side * outPx * 0.18, midX - axPx * 0.10, midY + c1 * outPx * 0.10, midX, midY);
+                ctx.bezierCurveTo(midX + axPx * 0.16, midY - c1 * outPx * 0.08, endX - axPx * 0.16, endY - side * outPx * 0.14, endX, endY);
                 ctx.stroke();
               }
             }
@@ -15981,6 +16476,48 @@
               ctx.fill();
             }
           }
+
+          // Outer hairiness halo: Ozkaya et al. (2007) bi-exponential HDDP radial sampling
+          if (ps.hair > 0.15) {
+            const trapFactorCs = ply > 1 ? clamp(1 - 0.18 * clamp(phys.plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
+            const hddpCs = computeOzkayaHddp(ps, trapFactorCs);
+            if (hddpCs.A1 + hddpCs.A2 > 1e-5) {
+              const haloCount = Math.min(46, Math.round(ps.hair * 3.6));
+              const rFibPx = clamp(0.5 * hddpCs.dFibMm * scale, 0.55, Math.max(1.2, dotR * 0.52));
+              for (let hi = 0; hi < haloCount; hi++) {
+                const ang = hash2D(hi * 17 + p * 313, 401) * Math.PI * 2;
+                const uZone = hash2D(hi * 19 + p * 313, 419);
+                const uRad = hash2D(hi * 29 + p * 313, 409);
+                const distOutMm = uZone < hddpCs.pOuter
+                  ? (0.12 - Math.log(1 - uRad * 0.88) / hddpCs.b2)
+                  : (-Math.log(1 - uRad * 0.97) / hddpCs.b1);
+                const distOutPx = Math.min(maxEnvR * 0.40, distOutMm * scale);
+                const hr = rPlyPx + distOutPx;
+                const hx = c.x + hr * Math.cos(ang);
+                const hy = c.y + hr * Math.sin(ang);
+                const hCol = (ps.colorMode === 'melange' && hash2D(hi * 13 + p * 97, 421) < (ps.melPct / 100)) ? ps.color2 : ps.color1;
+                const alphaH = clamp(0.46 * Math.exp(-distOutMm * 3.2), 0.10, 0.45);
+                ctx.save();
+                ctx.globalAlpha = alphaH;
+                if (hash2D(hi + p * 71, 433) < 0.58) {
+                  const sAng = ang + (hash2D(hi, 439) - 0.5) * 0.9;
+                  const sLen = 2.0 + hash2D(hi, 443) * Math.min(maxEnvR * 0.14, Math.max(3, distOutPx * 0.85));
+                  ctx.strokeStyle = hCol;
+                  ctx.lineWidth = clamp(rFibPx * 0.85, 0.42, 1.0);
+                  ctx.beginPath();
+                  ctx.moveTo(hx - Math.cos(sAng) * sLen * 0.3, hy - Math.sin(sAng) * sLen * 0.3);
+                  ctx.lineTo(hx + Math.cos(sAng) * sLen * 0.7, hy + Math.sin(sAng) * sLen * 0.7);
+                  ctx.stroke();
+                } else {
+                  ctx.fillStyle = hCol;
+                  ctx.beginPath();
+                  ctx.arc(hx, hy, rFibPx, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            }
+          }
         }
 
         ctx.fillStyle = 'rgba(148, 163, 184, 0.9)';
@@ -16027,6 +16564,397 @@
       function isYarnViewActive() {
         const el = document.getElementById('view-yarn');
         return Boolean(el && !el.classList.contains('hidden'));
+      }
+
+      let lastYarnQaReportText = '';
+      let _lastTwistCurveSig = '';
+
+      function evalSingleTwistEfficiency(tmE, spinKey, stapleMm, dSingleMm, neSingle) {
+        const spec = SPIN_QA_SPEC[spinKey] || SPIN_QA_SPEC.ring_combed;
+        if (spinKey === 'filament') {
+          const tpm = tmE * 39.3700787 * Math.sqrt(Math.max(0.05, neSingle));
+          const tanTheta = (Math.PI * Math.max(0.02, dSingleMm) * tpm) / 1000;
+          const cos2 = 1 / (1 + tanTheta * tanTheta);
+          const eff = clamp(cos2 * (0.99 + 0.03 * Math.min(tmE, 1.2)), 0.50, 1.03);
+          return { eff, optTm: 1.20 };
+        }
+        const optTm = spec.optTm * clamp(Math.pow(30 / clamp(stapleMm, 15, 80), 0.20), 0.78, 1.22);
+        let eff;
+        if (tmE <= optTm) {
+          const u = clamp(tmE / Math.max(0.5, optTm), 0, 1);
+          eff = clamp(0.06 + 0.94 * u * u * (3 - 2 * u), 0.06, 1.0);
+        } else {
+          eff = clamp(1.0 - 0.042 * Math.pow(tmE - optTm, 2), 0.32, 1.0);
+        }
+        return { eff, optTm };
+      }
+
+      function computeYarnQA(phys, s) {
+        const ply = phys.ply;
+        const plies = phys.plies;
+        const texTot = Math.max(0.5, phys.tex);
+        let sumPlyForceCN = 0;
+        let wElong = 0, wTwEff = 0, wOptTm = 0, wTmE = 0, wSingleTpm = 0;
+        let wStaple = 0, wStiff = 0, wTailC = 0, wS3Mult = 0, wMeanHairMult = 0, wTorqueMult = 0;
+        const trapFactor = ply > 1 ? clamp(1 - 0.18 * clamp(phys.plyTpm / 1200, 0.4, 1.25), 0.76, 0.90) : 1.0;
+        let wHair = 0, wCvmSq = 0, wCvmMean = 0, wNepSum = 0;
+        let wThw = 0, wB1 = 0, wB2 = 0;
+        let allFilament = true;
+        let hasFancySlub = false;
+
+        for (let i = 0; i < plies.length; i++) {
+          const p = plies[i];
+          const w1 = clamp(p.blendPct, 0, 100) / 100;
+          const f1 = FIBERS[p.fiber1] || FIBERS.cotton;
+          const f2 = FIBERS[p.fiber2] || FIBERS.polyester;
+          const spec = SPIN_QA_SPEC[p.spin] || SPIN_QA_SPEC.ring_combed;
+          const isFil = p.spin === 'filament';
+          if (!isFil) allFilament = false;
+          if (p.slub) hasFancySlub = true;
+
+          const tf = w1 * f1.tenacity + (1 - w1) * f2.tenacity;
+          const ef = w1 * f1.elong + (1 - w1) * f2.elong;
+          const curl = w1 * f1.curl + (1 - w1) * f2.curl;
+          const stiff = w1 * f1.stiff + (1 - w1) * f2.stiff;
+          const stp = clamp(Number(p.staple) || 30, 15, 80);
+          const sTpm = clamp(Number(p.singleTpm) || 0, 0, 4000);
+          const neSingle = 590.54 / Math.max(0.5, p.tex);
+          const tmE = (sTpm / 39.3700787) / Math.sqrt(Math.max(0.05, neSingle));
+          const tw = evalSingleTwistEfficiency(tmE, p.spin, stp, p.d, neSingle);
+          const cvmVal = Number.isFinite(Number(p.cvm)) ? clamp(Number(p.cvm), 0, 35) : 11.5;
+          const cvmPenalty = isFil ? 1.0 : clamp(1 - 0.018 * (cvmVal - 11.0), 0.68, 1.06);
+          const neckDip = clamp(Number.isFinite(Number(p.slubNeck)) ? Number(p.slubNeck) : 6, 0, 25) / 100;
+          const sosSubBaseDip = (p.slubOnSlub && Number.isFinite(Number(p.sosMult)) && Number(p.sosMult) < 1.0)
+            ? Math.max(0, 1 - clamp(Number(p.slubDia) || 1.8, 1.2, 4.0) * clamp(Number(p.sosMult), 0.40, 2.20))
+            : 0;
+          const slubWeakLink = p.slub ? clamp(1 - Math.max(neckDip, sosSubBaseDip) * 0.78, 0.52, 1.0) : 1.0;
+          const plyTenacity = tf * spec.trans * tw.eff * spec.strMult * cvmPenalty * slubWeakLink;
+          sumPlyForceCN += p.tex * plyTenacity;
+
+          const frac = p.tex / texTot;
+          wElong += ef * frac;
+          wTwEff += tw.eff * frac;
+          wOptTm += tw.optTm * frac;
+          wTmE += tmE * frac;
+          wSingleTpm += sTpm * frac;
+          wStaple += stp * frac;
+          wStiff += stiff * frac;
+          wTailC += spec.tailC * frac;
+          wS3Mult += spec.s3Mult * frac;
+          wMeanHairMult += spec.meanHairMult * frac;
+          wTorqueMult += spec.torqueMult * frac;
+          wHair += clamp(Number(p.hair) || 0, 0, 12) * frac;
+          const hddpP = computeOzkayaHddp(p, trapFactor);
+          wThw += hddpP.thw * frac;
+          wB1 += hddpP.b1 * frac;
+          wB2 += hddpP.b2 * frac;
+          wCvmMean += cvmVal * frac;
+          wCvmSq += (p.tex * cvmVal) * (p.tex * cvmVal);
+
+          if (!isFil && spec.nepBase > 0) {
+            const pNep = spec.nepBase
+              * Math.pow(neSingle / 30, 0.85)
+              * Math.pow(1.5 / clamp(Number(p.dtex) || 1.5, 0.8, 6.0), 1.15)
+              * (0.55 + 0.65 * curl)
+              * Math.pow(clamp(cvmVal, 4, 35) / 12.5, 1.2);
+            wNepSum += pNep;
+          }
+        }
+
+        const primaryDir = (plies[0] && plies[0].singleDir) || s.singleDir || 'Z';
+        const sameDir = (ply > 1) && (s.plyDir === primaryDir);
+        const plyBonus = ply > 1 ? (sameDir ? 0.95 : (1 + 0.06 * Math.min(2, ply - 1))) : 1.0;
+        const plyObliq = ply > 1 ? clamp(Math.cos((phys.thetaP * Math.PI) / 180), 0.78, 1.0) : 1.0;
+        const forceCN = Math.max(1, sumPlyForceCN * plyBonus * plyObliq);
+        const tenacityCNTex = forceCN / texTot;
+        const rkm = tenacityCNTex * 1.0197;
+        const csp = Math.round(tenacityCNTex * (allFilament ? 162 : 148));
+        const elongPct = clamp(wElong * (0.76 + 0.16 * wTwEff) * (1 + 0.22 * Math.pow(Math.sin((phys.thetaDeg * Math.PI) / 180), 2)), 1.2, 45);
+
+        let twistRegime;
+        if (allFilament) twistRegime = wTmE > 2.2 ? 'High-Twist Fil' : 'Low-Twist Fil';
+        else if (wTmE < wOptTm * 0.78) twistRegime = 'Under-twisted';
+        else if (wTmE > wOptTm * 1.24) twistRegime = 'Over-twisted';
+        else twistRegime = 'Optimal Twist';
+
+        // Point 2: Huberty/Uster I, Rice level-crossing Thin/Thick (/km), spinning-process Neps (/km), Zweigle S3 (/100m)
+        const cvmEff = Math.sqrt(wCvmSq) / texTot;
+        const hubertyI = cvmEff / Math.max(0.1, phys.cvLim);
+        let evennessRating;
+        if (allFilament) evennessRating = 'Filament';
+        else if (hubertyI <= 1.30) evennessRating = 'Excellent';
+        else if (hubertyI <= 1.58) evennessRating = 'Good';
+        else if (hubertyI <= 1.88) evennessRating = 'Average';
+        else evennessRating = 'Uneven';
+
+        let thin50 = 0, thick50 = 0, neps200 = 0;
+        if (!allFilament) {
+          const corrMm = 12 + 0.55 * wStaple;
+          const nu0 = 1e6 / (2 * Math.PI * corrMm);
+          const sigE = Math.max(0.02, (cvmEff / 100) * wTailC);
+          const zThick = (Math.log(1.5) + 0.5 * sigE * sigE) / sigE;
+          const zThin = 0.50 / (sigE * 0.96);
+          thick50 = clamp(Math.round(nu0 * Math.exp(-0.5 * zThick * zThick)), 0, 5000);
+          thin50 = clamp(Math.round(nu0 * Math.exp(-0.5 * zThin * zThin)), 0, 3000);
+          neps200 = clamp(Math.round((wNepSum / ply) * Math.pow(ply, -0.85)), 0, 6000);
+        }
+        const ipiTotal = thin50 + thick50 + neps200;
+
+        const hairH = wHair * trapFactor;
+        const thw = wThw;
+        const meanHairLenMm = (0.85 + 0.018 * wStaple) * wMeanHairMult * trapFactor;
+        const s3 = (allFilament || hairH <= 0.05)
+          ? 0
+          : clamp(Math.round(4200 * hairH * wS3Mult * Math.exp(-3.0 / Math.max(0.25, meanHairLenMm))), 0, 25000);
+        const hairClass = hairH <= 0.4 ? 'Filament' : (hairH < 3.0 ? 'Low' : (hairH < 5.5 ? 'Medium' : 'High'));
+
+        // Point 3: Twist Liveliness / Snarling & Torque Balance Index
+        const singleTorque = clamp((wTmE / 4.0) * (wTmE / 4.0) * 58 * wStiff * wTorqueMult, 0, 100);
+        const sSign = primaryDir === 'Z' ? 1 : -1;
+        let torqueIdx, torqueDir, torqueLabel, torqueHint;
+        if (ply === 1) {
+          torqueIdx = Math.round(singleTorque);
+          torqueDir = torqueIdx < 12 ? 'Calm' : (sSign > 0 ? 'Z-Lively' : 'S-Lively');
+          torqueLabel = torqueIdx >= 50 ? 'High Snarl' : (torqueIdx >= 25 ? 'Moderate' : 'Calm');
+          torqueHint = torqueIdx >= 45 ? '1-ply lively · steam-set (knit skew)' : '1-ply low residual torque';
+        } else {
+          const balRatio = ply === 2 ? 0.64 : 0.56;
+          const recPlyTpm = Math.round(wSingleTpm * balRatio);
+          const actualRatio = wSingleTpm > 0 ? (phys.plyTpm / wSingleTpm) : 0;
+          const pSign = s.plyDir === 'Z' ? 1 : -1;
+          const oppDir = sSign > 0 ? 'S' : 'Z';
+          if (pSign === sSign) {
+            torqueIdx = clamp(Math.round(singleTorque * (1 + 0.65 * actualRatio)), 15, 100);
+            torqueDir = pSign > 0 ? 'ZZ-Snarl' : 'SS-Snarl';
+            torqueLabel = 'Severe Snarl';
+            torqueHint = `Twist-on-twist · switch ply to ${oppDir} ~${recPlyTpm} TPM`;
+          } else {
+            const netSigned = pSign * (actualRatio - balRatio) * singleTorque * 1.45;
+            torqueIdx = clamp(Math.round(Math.abs(netSigned) + singleTorque * 0.08), 0, 100);
+            torqueDir = (Math.abs(actualRatio - balRatio) <= 0.11 || torqueIdx <= 14) ? 'Balanced' : (netSigned > 0 ? `${s.plyDir}-Dom` : `${primaryDir}-Dom`);
+            torqueLabel = torqueIdx <= 16 ? 'Balanced' : (torqueIdx <= 38 ? 'Low Snarl' : 'Unbalanced');
+            torqueHint = torqueIdx <= 16 ? `Balanced (${recPlyTpm} TPM ideal)` : `Target ~${recPlyTpm} TPM ${oppDir} for balance`;
+          }
+        }
+
+        const warnings = [];
+        if (!phys.spinnability.ok) warnings.push(phys.spinnability.msg);
+        if (twistRegime === 'Under-twisted') warnings.push(`Under-twisted (αe ${wTmE.toFixed(2)} vs opt ${wOptTm.toFixed(2)}) — slippage strength loss.`);
+        if (twistRegime === 'Over-twisted') warnings.push(`Over-twisted (αe ${wTmE.toFixed(2)} vs opt ${wOptTm.toFixed(2)}) — obliquity loss.`);
+        if (!allFilament && hubertyI > 1.88) warnings.push(`High irregularity index I = ${hubertyI.toFixed(2)} (Uneven).`);
+        if (torqueLabel === 'Severe Snarl') warnings.push(`Severe snarl torque (${torqueDir}) — reverse ply direction.`);
+
+        const status = (!phys.spinnability.ok || torqueLabel === 'Severe Snarl' || twistRegime === 'Under-twisted')
+          ? 'fail'
+          : (warnings.length > 0 ? 'warn' : 'pass');
+
+        const spinName = (SPIN_SYSTEMS[s.spin] && SPIN_SYSTEMS[s.spin].name) || s.spin;
+        const primary = plies[0] || {};
+        const f1n = (FIBERS[primary.fiber1] && FIBERS[primary.fiber1].name) || primary.fiber1;
+        const f2n = (FIBERS[primary.fiber2] && FIBERS[primary.fiber2].name) || primary.fiber2;
+        const blendDesc = (s.customPly && ply > 1)
+          ? `Custom ${ply}-Ply (${plies.map((p, idx) => `P${idx + 1} ${p.tex.toFixed(1)}Tex`).join(', ')})`
+          : (primary.blendPct < 100 ? `${Math.round(primary.blendPct)}% ${f1n} / ${Math.round(100 - primary.blendPct)}% ${f2n}` : `100% ${f1n}`);
+        const lines = [
+          `YARN ENGINEERING & QA REPORT (${spinName.toUpperCase()} · ${ply}-PLY — ESTIMATE)`,
+          `Yarn Code (YRN1): ${buildYarnCode(s)}`,
+          `Composition: ${blendDesc}`,
+          `Count: ${phys.tex.toFixed(2)} Tex · Ne ${phys.ne.toFixed(2)} · Nm ${phys.nm.toFixed(1)} · ${phys.den.toFixed(1)} Den`,
+          `Geometry & Packing: Ø ${phys.d.toFixed(3)} mm (1-ply ${phys.dSingle.toFixed(3)} mm) · φ ${phys.phi.toFixed(2)} · ρf ${phys.rhoF.toFixed(3)} g/cm³`,
+          `Twist: Single ${Math.round(phys.singleTpm)} TPM (${s.singleDir}, ${phys.thetaS.toFixed(1)}°)${ply > 1 ? ` · Ply ${Math.round(phys.plyTpm)} TPM (${s.plyDir}, ${phys.thetaP.toFixed(1)}°)` : ''} · αe ${wTmE.toFixed(2)} (opt ${wOptTm.toFixed(2)})`,
+          `Single-End Strength (est. ISO 2062): ${Math.round(forceCN)} cN · ${tenacityCNTex.toFixed(2)} cN/tex · RKM ${rkm.toFixed(2)} · CSP ${csp}`,
+          `Breaking Elongation (est.): ${elongPct.toFixed(1)}% · Regime: ${twistRegime}`,
+          `Fibers & Limit CV: Nf ${phys.nf.toFixed(1)} · CV_lim ${phys.cvLim.toFixed(1)}% · CVm_eff ${cvmEff.toFixed(1)}%${ply > 1 ? ` (1-ply ${wCvmMean.toFixed(1)}%)` : ''}`,
+          `Huberty / Uster Index I: ${hubertyI.toFixed(2)} (${evennessRating})`,
+          `Imperfections IPI (est. /km): ${ipiTotal} total (Thin -50%: ${thin50} · Thick +50%: ${thick50} · Neps +200%: ${neps200})${hasFancySlub ? ' [base yarn, excl. fancy slub]' : ''}`,
+          `Hairiness: Uster H ${hairH.toFixed(1)} · Ozkaya HDDP THw ${thw.toFixed(2)} (b1=${wB1.toFixed(1)}/mm, b2=${wB2.toFixed(2)}/mm) · Zweigle S3 ${s3} /100m (${hairClass})`,
+          `Twist Liveliness: Index ${torqueIdx}/100 · ${torqueDir} (${torqueLabel}) — ${torqueHint}`
+        ];
+        if (s.slub) {
+          const slLen = clamp(Number(s.slubLen) || 1.8, 0.4, 40);
+          const slPause = clamp(Number.isFinite(Number(s.slubPause)) ? Number(s.slubPause) : 2.6, 0.6, 60);
+          const slPitch = slLen + slPause;
+          const slPerM = 1000 / Math.max(1, slPitch);
+          const slDia = clamp(Number(s.slubDia) || 1.8, 1.2, 4.0);
+          const sosVal = clamp(Number(s.sosMult) || 1.35, 0.40, 2.20);
+          const sosLabel = sosVal < 1.0 ? 'step-down zone(s)' : 'crown peak(s)';
+          const sosPart = s.slubOnSlub
+            ? ` | Slub-on-Slub: ${sosVal.toFixed(2)}× (${clamp(Math.round(Number(s.sosCount) || 1), 1, 4)} ${sosLabel}, ${Math.round(Number(s.sosWidth) || 36)}% width, ${Math.round(Number(s.sosShift) || 0)}% shift)`
+            : '';
+          lines.push(`Fancy Slub Profile: Ø ${slDia.toFixed(2)}× · ${slLen.toFixed(1)}mm / ${slPause.toFixed(1)}mm gap (${slPerM.toFixed(0)}/m) · Ramp ${clamp(Number(s.slubRamp) || 0.45, 0.15, 1).toFixed(2)} · Jitter ${Math.round(Number(s.slubJitter) || 35)}% · Neck −${Math.round(Number(s.slubNeck) || 0)}%${sosPart}`);
+        }
+        if (warnings.length) lines.push(`Warnings: ${warnings.join(' | ')}`);
+
+        return {
+          forceCN, tenacityCNTex, rkm, csp, elongPct, twistRegime,
+          meanTmE: wTmE, optTm: wOptTm, weightedTwEff: wTwEff,
+          cvmEff, cvmSingleMean: wCvmMean, hubertyI, evennessRating,
+          thin50, thick50, neps200, ipiTotal, hasFancySlub,
+          hairH, thw, hddpB1: wB1, hddpB2: wB2, s3, hairClass,
+          torqueIdx, torqueDir, torqueLabel, torqueHint,
+          allFilament, warnings, status,
+          reportText: lines.join('\n')
+        };
+      }
+
+      function drawYarnTwistCurve(phys, qa, force = false) {
+        const canvas = $('canvas-yarn-twist-curve');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 2 && !force) return;
+        const cssW = Math.max(200, Math.round(rect.width || 460));
+        const cssH = 76;
+        const isLight = document.documentElement.classList.contains('light');
+        const p0 = phys.plies[0] || { spin: state.spin, staple: state.staple, d: phys.dSingle, tex: phys.tex, blendPct: state.blendPct, fiber1: state.fiber1, fiber2: state.fiber2, cvm: state.cvm };
+        const sig = `${p0.spin}|${p0.staple}|${p0.d.toFixed(3)}|${phys.tex.toFixed(1)}|${qa.meanTmE.toFixed(2)}|${qa.tenacityCNTex.toFixed(2)}|${qa.optTm.toFixed(2)}|${isLight ? 1 : 0}|${cssW}`;
+        if (!force && sig === _lastTwistCurveSig) return;
+        _lastTwistCurveSig = sig;
+
+        const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+        const W = Math.round(cssW * dpr);
+        const H = Math.round(cssH * dpr);
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        const padL = 30, padR = 10, padT = 8, padB = 16;
+        const plotW = cssW - padL - padR;
+        const plotH = cssH - padT - padB;
+        const tmMin = 0.5, tmMax = 7.5;
+        const steps = 48;
+
+        const neSingle = 590.54 / Math.max(0.5, p0.tex);
+        const spec = SPIN_QA_SPEC[p0.spin] || SPIN_QA_SPEC.ring_combed;
+        const f1 = FIBERS[p0.fiber1] || FIBERS.cotton;
+        const f2 = FIBERS[p0.fiber2] || FIBERS.polyester;
+        const w1 = clamp(p0.blendPct, 0, 100) / 100;
+        const tf = w1 * f1.tenacity + (1 - w1) * f2.tenacity;
+        const cvmPen = p0.spin === 'filament' ? 1.0 : clamp(1 - 0.018 * (clamp(p0.cvm, 0, 35) - 11.0), 0.68, 1.06);
+        const baseScale = tf * spec.trans * spec.strMult * cvmPen;
+
+        const pts = [];
+        let maxY = Math.max(1, qa.tenacityCNTex * 1.15);
+        for (let i = 0; i <= steps; i++) {
+          const tm = tmMin + (tmMax - tmMin) * (i / steps);
+          const { eff } = evalSingleTwistEfficiency(tm, p0.spin, p0.staple, p0.d, neSingle);
+          const ten = baseScale * eff;
+          if (ten > maxY) maxY = ten;
+          pts.push({ tm, ten });
+        }
+        maxY *= 1.08;
+        const toX = tm => padL + (clamp(tm, tmMin, tmMax) - tmMin) / (tmMax - tmMin) * plotW;
+        const toY = ten => padT + plotH - clamp(ten / maxY, 0, 1) * plotH;
+
+        const axisCol = isLight ? 'rgba(15,23,42,0.22)' : 'rgba(148,163,184,0.22)';
+        const txtCol = isLight ? 'rgba(15,23,42,0.65)' : 'rgba(148,163,184,0.75)';
+        const curveCol = isLight ? '#0284c7' : '#38bdf8';
+        const optCol = isLight ? '#059669' : '#34d399';
+        const dotCol = isLight ? '#d97706' : '#fbbf24';
+
+        // Axes & ticks
+        ctx.strokeStyle = axisCol;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = txtCol;
+        ctx.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(maxY.toFixed(0), padL - 4, padT + 6);
+        ctx.fillText('0', padL - 4, padT + plotH + 1);
+        ctx.textAlign = 'center';
+        [1, 2, 3, 4, 5, 6, 7].forEach(t => {
+          ctx.fillText(String(t), toX(t), cssH - 4);
+        });
+
+        // Optimal αe dashed line
+        const optX = toX(qa.optTm);
+        ctx.save();
+        ctx.strokeStyle = optCol;
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(optX, padT);
+        ctx.lineTo(optX, padT + plotH);
+        ctx.stroke();
+        ctx.restore();
+
+        // Curve fill & stroke
+        ctx.beginPath();
+        pts.forEach((pt, idx) => {
+          const x = toX(pt.tm), y = toY(pt.ten);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = curveCol;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.lineTo(toX(tmMax), padT + plotH);
+        ctx.lineTo(toX(tmMin), padT + plotH);
+        ctx.closePath();
+        ctx.fillStyle = isLight ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.12)';
+        ctx.fill();
+
+        // Current operating point
+        const curX = toX(qa.meanTmE);
+        const curY = toY(qa.tenacityCNTex);
+        ctx.fillStyle = dotCol;
+        ctx.strokeStyle = isLight ? '#ffffff' : '#0f172a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+
+      function updateYarnQAUI(phys) {
+        if (!$('yarn-qa-card')) return;
+        const qa = computeYarnQA(phys, state);
+        lastYarnQaReportText = qa.reportText;
+
+        const badge = $('yarn-qa-badge');
+        if (badge) {
+          if (qa.status === 'fail') {
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded border whitespace-nowrap bg-rose-500/15 border-rose-500/40 text-rose-400';
+            badge.textContent = qa.warnings.length ? `${qa.warnings.length} Alert` : 'Check';
+          } else if (qa.status === 'warn') {
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded border whitespace-nowrap bg-amber-500/15 border-amber-500/40 text-amber-300';
+            badge.textContent = `${qa.warnings.length} Warn`;
+          } else {
+            badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded border whitespace-nowrap bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+            badge.textContent = 'Balanced / OK';
+          }
+        }
+
+        $('yqa-strength').textContent = `${Math.round(qa.forceCN)} cN · ${qa.tenacityCNTex.toFixed(1)} cN/tex`;
+        $('yqa-csp').textContent = `CSP ${qa.csp} · RKM ${qa.rkm.toFixed(1)}`;
+        $('yqa-elong').textContent = `${qa.elongPct.toFixed(1)}% break`;
+        $('yqa-twist-regime').textContent = `${qa.twistRegime} (αe ${qa.meanTmE.toFixed(2)}/${qa.optTm.toFixed(2)})`;
+        $('yqa-uster-i').textContent = `I = ${qa.hubertyI.toFixed(2)} · ${qa.evennessRating}`;
+        $('yqa-uster-sub').textContent = phys.ply > 1
+          ? `CVm_eff ${qa.cvmEff.toFixed(1)}% / lim ${phys.cvLim.toFixed(1)}%`
+          : `CVm ${qa.cvmEff.toFixed(1)}% / lim ${phys.cvLim.toFixed(1)}%`;
+        $('yqa-ipi-total').textContent = `${qa.ipiTotal} /km total`;
+        $('yqa-ipi-sub').textContent = `-50%:${qa.thin50} · +50%:${qa.thick50} · +200%:${qa.neps200}${qa.hasFancySlub ? '*' : ''}`;
+        $('yqa-hair').textContent = `H ${qa.hairH.toFixed(1)} · THw ${qa.thw.toFixed(1)} · S3 ${qa.s3}`;
+        $('yqa-hair-sub').textContent = `HDDP b₁ ${qa.hddpB1.toFixed(1)}/b₂ ${qa.hddpB2.toFixed(1)} mm⁻¹ · ${qa.hairClass}`;
+        $('yqa-torque').textContent = `Idx ${qa.torqueIdx} · ${qa.torqueLabel}`;
+        $('yqa-torque-sub').textContent = qa.torqueHint;
+
+        const leg = $('yqa-curve-legend');
+        if (leg) leg.textContent = `● ${qa.meanTmE.toFixed(2)} (${qa.tenacityCNTex.toFixed(1)} cN/tex) · opt ${qa.optTm.toFixed(2)}`;
+        drawYarnTwistCurve(phys, qa, false);
+        return qa;
       }
 
       function scheduleRender(immediate = false) {
@@ -16315,14 +17243,49 @@
         $('val-cvm').textContent = `${state.cvm.toFixed(1)}%`;
         $('ctrl-slub').checked = state.slub;
         $('slub-subpanel').classList.toggle('hidden', !state.slub);
-        $('slub-subpanel').classList.toggle('flex', state.slub);
+        $('slub-subpanel').classList.toggle('block', state.slub);
         $('ctrl-slub-dia').value = state.slubDia;
-        setNum('num-slub-dia', state.slubDia.toFixed(1));
+        setNum('num-slub-dia', Number(state.slubDia).toFixed(2).replace(/\.?0+$/, ''));
         $('val-slub-dia').textContent = '×';
         $('ctrl-slub-len').value = state.slubLen;
-        setNum('num-slub-len', state.slubLen.toFixed(1));
+        setNum('num-slub-len', Number(state.slubLen).toFixed(1));
         $('val-slub-len').textContent = 'mm';
+        $('ctrl-slub-pause').value = state.slubPause;
+        setNum('num-slub-pause', Number(state.slubPause).toFixed(1));
+        $('ctrl-slub-ramp').value = state.slubRamp;
+        setNum('num-slub-ramp', Number(state.slubRamp).toFixed(2));
+        $('ctrl-slub-jitter').value = state.slubJitter;
+        setNum('num-slub-jitter', Math.round(state.slubJitter));
+        $('ctrl-slub-neck').value = state.slubNeck;
+        setNum('num-slub-neck', Math.round(state.slubNeck));
         $('ctrl-slub-on-slub').checked = state.slubOnSlub;
+        if ($('sos-subpanel')) {
+          $('sos-subpanel').classList.toggle('hidden', !state.slubOnSlub);
+        }
+        $('ctrl-sos-mult').value = state.sosMult;
+        setNum('num-sos-mult', Number(state.sosMult).toFixed(2));
+        $('ctrl-sos-count').value = state.sosCount;
+        setNum('num-sos-count', Math.round(state.sosCount));
+        $('ctrl-sos-width').value = state.sosWidth;
+        setNum('num-sos-width', Math.round(state.sosWidth));
+        $('ctrl-sos-shift').value = state.sosShift;
+        setNum('num-sos-shift', Math.round(state.sosShift));
+        const slubBadge = $('slub-ReadoutBadge');
+        if (slubBadge) {
+          const pitchMm = Math.max(1.0, Number(state.slubLen) + Number(state.slubPause));
+          const perM = 1000 / pitchMm;
+          const massX = state.slubDia * state.slubDia;
+          if (state.slubOnSlub) {
+            const tier2Dia = state.slubDia * state.sosMult;
+            if (state.sosMult < 1.0) {
+              slubBadge.textContent = `${perM.toFixed(0)}/m · Pitch ${pitchMm.toFixed(1)}mm · 1st ${state.slubDia.toFixed(2)}× → 2nd ${tier2Dia.toFixed(2)}× (−${Math.round((1 - state.sosMult) * 100)}%)`;
+            } else {
+              slubBadge.textContent = `${perM.toFixed(0)}/m · Pitch ${pitchMm.toFixed(1)}mm · Peak Ø ${tier2Dia.toFixed(2)}× (Mass ${(tier2Dia * tier2Dia).toFixed(1)}×)`;
+            }
+          } else {
+            slubBadge.textContent = `${perM.toFixed(0)}/m · Pitch ${pitchMm.toFixed(1)}mm · Mass ${massX.toFixed(1)}×`;
+          }
+        }
 
         $('ctrl-zoom').value = state.zoom;
         setNum('num-zoom', Math.round(state.zoom));
@@ -16407,6 +17370,7 @@
           $('code-status').className = 'text-[10px] font-mono text-slate-400';
         }
 
+        updateYarnQAUI(phys);
         scheduleRender(immediate);
       }
 
@@ -16473,8 +17437,16 @@
         };
 
         bindNum('num-zoom', 'zoom', 60, 320, Math.round);
-        bindNum('num-slub-dia', 'slubDia', 1.2, 3.5, v => +v.toFixed(1));
-        bindNum('num-slub-len', 'slubLen', 0.4, 8.0, v => +v.toFixed(1));
+        bindNum('num-slub-dia', 'slubDia', 1.2, 4.0, v => +v.toFixed(2));
+        bindNum('num-slub-len', 'slubLen', 0.4, 40.0, v => +v.toFixed(1));
+        bindNum('num-slub-pause', 'slubPause', 0.6, 60.0, v => +v.toFixed(1));
+        bindNum('num-slub-ramp', 'slubRamp', 0.15, 1.00, v => +v.toFixed(2));
+        bindNum('num-slub-jitter', 'slubJitter', 0, 80, Math.round);
+        bindNum('num-slub-neck', 'slubNeck', 0, 25, Math.round);
+        bindNum('num-sos-mult', 'sosMult', 0.40, 2.20, v => +v.toFixed(2));
+        bindNum('num-sos-count', 'sosCount', 1, 4, Math.round);
+        bindNum('num-sos-width', 'sosWidth', 15, 75, Math.round);
+        bindNum('num-sos-shift', 'sosShift', -50, 50, Math.round);
         bindNum('num-phi', 'phi', 0.50, 0.85, v => +v.toFixed(2));
         bindNum('num-hair', 'hair', 0, 12, v => +v.toFixed(1));
         bindNum('num-blend', 'blendPct', 0, 100, Math.round);
@@ -16547,7 +17519,15 @@
         $('ctrl-slub').addEventListener('change', (e) => { state.slub = e.target.checked; syncUI(); });
         bindRange('ctrl-slub-dia', 'slubDia');
         bindRange('ctrl-slub-len', 'slubLen');
+        bindRange('ctrl-slub-pause', 'slubPause');
+        bindRange('ctrl-slub-ramp', 'slubRamp');
+        bindRange('ctrl-slub-jitter', 'slubJitter');
+        bindRange('ctrl-slub-neck', 'slubNeck');
         $('ctrl-slub-on-slub').addEventListener('change', (e) => { state.slubOnSlub = e.target.checked; syncUI(); });
+        bindRange('ctrl-sos-mult', 'sosMult');
+        bindRange('ctrl-sos-count', 'sosCount');
+        bindRange('ctrl-sos-width', 'sosWidth');
+        bindRange('ctrl-sos-shift', 'sosShift');
 
         bindRange('ctrl-zoom', 'zoom');
         $('ctrl-colormode').addEventListener('change', (e) => { state.colorMode = e.target.value; syncUI(); });
@@ -16744,6 +17724,59 @@
             if (window.TextileYarnStore) window.TextileYarnStore.signIn();
           });
         }
+
+        const copyQaBtn = $('btn-yarn-copy-qa');
+        if (copyQaBtn) {
+          copyQaBtn.addEventListener('click', async () => {
+            if (!lastYarnQaReportText) updateYarnQAUI(computePhysics(state));
+            try {
+              await navigator.clipboard.writeText(lastYarnQaReportText);
+              copyQaBtn.textContent = 'Copied!';
+            } catch (_) {
+              copyQaBtn.textContent = 'Copy Failed';
+            }
+            setTimeout(() => { copyQaBtn.textContent = 'Copy Report'; }, 1600);
+          });
+        }
+
+        const docxQaBtn = $('btn-yarn-download-docx');
+        if (docxQaBtn) {
+          docxQaBtn.addEventListener('click', () => {
+            const phys = computePhysics(state);
+            const qa = updateYarnQAUI(phys);
+            if (!window.TextileDocxExport || typeof window.TextileDocxExport.buildReportDocx !== 'function') {
+              docxQaBtn.textContent = 'Unavailable';
+              setTimeout(() => { docxQaBtn.textContent = 'Download Word'; }, 1600);
+              return;
+            }
+            try {
+              const spinName = (SPIN_SYSTEMS[state.spin] && SPIN_SYSTEMS[state.spin].name) || state.spin;
+              const bytes = window.TextileDocxExport.buildReportDocx(lastYarnQaReportText, {
+                subject: 'Yarn Engineering & QA Report',
+                itemHeading: 'Yarn Spec: ',
+                label: `${spinName} · ${phys.ply}-Ply · ${phys.tex.toFixed(1)} Tex (Ne ${phys.ne.toFixed(1)})`,
+                disclaimer: 'Exact geometric values: count conversions, packing density, Nf, Martindale CV_lim, and Huberty Index I. Predictive values (ISO 2062 single-end tenacity, CSP, elongation, Thin/Thick/Nep IPI, Zweigle S3, twist liveliness) are comparative engineering estimates, not certified laboratory test results. Verify with accredited Uster / tensile testing before commercial production.'
+              });
+              const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+              const d = new Date();
+              const pad = n => String(n).padStart(2, '0');
+              const texTag = String(Math.round(phys.tex * 10) / 10).replace('.', 'p');
+              const fname = `Yarn_QA_Report_${state.spin}_${texTag}Tex_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.docx`;
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = fname;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1500);
+              docxQaBtn.textContent = 'Downloaded!';
+            } catch (_) {
+              docxQaBtn.textContent = 'Export Failed';
+            }
+            setTimeout(() => { docxQaBtn.textContent = 'Download Word'; }, 1600);
+          });
+        }
         if (window.TextileYarnStore) {
           window.TextileYarnStore.subscribe(() => renderLibrary(true));
           window.TextileYarnStore.onAuthChange((auth) => {
@@ -16768,10 +17801,15 @@
           syncUI(false, false);
         },
         onResize: () => {
-          if (yarnActivated && isYarnViewActive()) scheduleRender(false);
+          if (yarnActivated && isYarnViewActive()) {
+            scheduleRender(false);
+            const phys = computePhysics(state);
+            drawYarnTwistCurve(phys, computeYarnQA(phys, state), true);
+          }
         },
         getState: () => ({ ...state, plySpecs: state.plySpecs.map(s => ({ ...s })) }),
         computePhysics: () => computePhysics(state),
+        computeYarnQA: () => computeYarnQA(computePhysics(state), state),
         buildYarnCode: () => buildYarnCode(state),
         parseYarnCode,
         getLibrary: loadLibrary,
@@ -16810,9 +17848,17 @@
             if ('singleTpm' in codeOrPatch) clean.singleTpm = Math.round(numClamp(codeOrPatch.singleTpm, 0, 4000, clean.singleTpm));
             if ('cvm' in codeOrPatch) clean.cvm = numClamp(codeOrPatch.cvm, 0, 35, clean.cvm);
             if ('slub' in codeOrPatch) clean.slub = Boolean(codeOrPatch.slub);
-            if ('slubDia' in codeOrPatch) clean.slubDia = numClamp(codeOrPatch.slubDia, 1.2, 3.5, clean.slubDia);
-            if ('slubLen' in codeOrPatch) clean.slubLen = numClamp(codeOrPatch.slubLen, 0.4, 8.0, clean.slubLen);
+            if ('slubDia' in codeOrPatch) clean.slubDia = numClamp(codeOrPatch.slubDia, 1.2, 4.0, clean.slubDia);
+            if ('slubLen' in codeOrPatch) clean.slubLen = numClamp(codeOrPatch.slubLen, 0.4, 40.0, clean.slubLen);
+            if ('slubPause' in codeOrPatch) clean.slubPause = numClamp(codeOrPatch.slubPause, 0.6, 60.0, clean.slubPause !== undefined ? clean.slubPause : 2.6);
+            if ('slubRamp' in codeOrPatch) clean.slubRamp = numClamp(codeOrPatch.slubRamp, 0.15, 1.00, clean.slubRamp !== undefined ? clean.slubRamp : 0.45);
+            if ('slubJitter' in codeOrPatch) clean.slubJitter = Math.round(numClamp(codeOrPatch.slubJitter, 0, 80, clean.slubJitter !== undefined ? clean.slubJitter : 35));
+            if ('slubNeck' in codeOrPatch) clean.slubNeck = Math.round(numClamp(codeOrPatch.slubNeck, 0, 25, clean.slubNeck !== undefined ? clean.slubNeck : 6));
             if ('slubOnSlub' in codeOrPatch) clean.slubOnSlub = Boolean(codeOrPatch.slubOnSlub);
+            if ('sosMult' in codeOrPatch) clean.sosMult = numClamp(codeOrPatch.sosMult, 1.10, 2.20, clean.sosMult !== undefined ? clean.sosMult : 1.35);
+            if ('sosCount' in codeOrPatch) clean.sosCount = Math.round(numClamp(codeOrPatch.sosCount, 1, 4, clean.sosCount !== undefined ? clean.sosCount : 1));
+            if ('sosWidth' in codeOrPatch) clean.sosWidth = Math.round(numClamp(codeOrPatch.sosWidth, 15, 75, clean.sosWidth !== undefined ? clean.sosWidth : 36));
+            if ('sosShift' in codeOrPatch) clean.sosShift = Math.round(numClamp(codeOrPatch.sosShift, -50, 50, clean.sosShift !== undefined ? clean.sosShift : 0));
             if ('melPct' in codeOrPatch) clean.melPct = numClamp(codeOrPatch.melPct, 0, 100, clean.melPct);
             state.plySpecs[idx] = clean;
           }
@@ -16831,7 +17877,11 @@
 
       initControls();
       window.addEventListener('themechange', () => {
-        if (yarnActivated && isYarnViewActive()) scheduleRender(false);
+        if (yarnActivated && isYarnViewActive()) {
+          scheduleRender(false);
+          const phys = computePhysics(state);
+          drawYarnTwistCurve(phys, computeYarnQA(phys, state), true);
+        }
       });
       // Sync control values without drawing canvases while hidden on Home view
       syncUI(false, false);
