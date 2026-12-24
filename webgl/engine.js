@@ -1071,9 +1071,10 @@
 
   void main() {
     float rawKind = vFiberParams.w;
-    bool isCloth = rawKind < -0.5;
-    float isHair = (!isCloth && fract(rawKind) > 0.25) ? 1.0 : 0.0;
-    float kindCode = isCloth ? 0.0 : floor(rawKind + 0.01);
+    bool isProp = rawKind < -1.5;
+    bool isCloth = !isProp && rawKind < -0.5;
+    float isHair = (!isCloth && !isProp && fract(rawKind) > 0.25) ? 1.0 : 0.0;
+    float kindCode = (isCloth || isProp) ? 0.0 : floor(rawKind + 0.01);
 
     // Smooth anti-aliased edge fade on tapered hairs & solid alpha on cloth/ribbons
     float edgeDist = abs(vUv.y);
@@ -1097,24 +1098,24 @@
     float isVisc = (isCloth && isSilk < 0.5 && vFiberParams.x > 0.22 && vFiberParams.y < 36.0) ? 1.0 : ((kindCode > 4.5 && kindCode < 5.5) ? 1.0 : 0.0);
     float isCotton = (isSilk < 0.5 && isWool < 0.5 && isPoly < 0.5 && isVisc < 0.5 && kindCode < 0.5) ? 1.0 : 0.0;
 
-    if (isCloth) {
-      // Screen-space fwidth() anti-aliased weave micro-relief (eliminates Moire round patches when zoomed out!)
+    if (isProp) {
+      fiberGroove = 1.0;
+    } else if (isCloth) {
+      // Smooth anti-aliased cloth micro-relief (fades completely at drape viewing distance to eliminate screen-door Moire!)
       vec3 B = normalize(cross(N, T) + vec3(1e-5));
       float freq = isSilk > 0.5 ? 28.0 : 18.0;
-      float amp = isSilk > 0.5 ? 0.022 : (isWool > 0.5 ? 0.13 : 0.085);
+      float amp = isSilk > 0.5 ? 0.016 : (isWool > 0.5 ? 0.08 : 0.045);
       float uvStep = max(fwidth(vUv.x), fwidth(vUv.y));
       float pxPerCycle = 6.2831853 / max(1e-5, freq * uvStep);
-      float aaFade = smoothstep(2.4, 7.0, pxPerCycle) * (uUsePatternTex > 0.5 ? 0.45 : 1.0);
+      float aaFade = (uUsePatternTex > 0.5) ? 0.0 : smoothstep(6.0, 15.0, pxPerCycle);
       if (aaFade > 0.005) {
         float wX = sin(vUv.x * freq);
         float wY = sin(vUv.y * freq);
         float cwX = cos(vUv.x * freq);
         float cwY = cos(vUv.y * freq);
         N = normalize(N + (T * (cwX * amp) + B * (cwY * amp)) * aaFade);
-        if (uUsePatternTex < 0.5) {
-          float gDepth = isSilk > 0.5 ? 0.03 : 0.14;
-          fiberGroove = mix(1.0, (1.0 - gDepth) + gDepth * max(abs(wX), abs(wY)), aaFade);
-        }
+        float gDepth = isSilk > 0.5 ? 0.025 : 0.08;
+        fiberGroove = mix(1.0, (1.0 - gDepth) + gDepth * max(abs(wX), abs(wY)), aaFade);
       }
     } else {
       // Subtle micro-striation normal bump along fiber ribbon cross-axis (silk smooth triangular gloss!)
@@ -1175,19 +1176,20 @@
     float trtWeight = isSilk > 0.5 ? 1.15 : (isVisc > 0.5 ? 0.78 : (isCotton > 0.5 ? 0.18 : 0.42));
     float lobeTRT = pow(sinTRT, max(4.0, specPow * 0.38)) * specGain * trtWeight;
 
-    // Grazing Fresnel sheen (liquid satin on silk, powdery velvet on wool/cotton)
+    // Grazing Fresnel sheen (liquid satin on silk, soft velvety glow on cotton/wool drapes)
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndotv, isSilk > 0.5 ? 2.1 : 2.5);
-    float backTrans = pow(clamp(dot(V, -L), 0.0, 1.0), 3.0) * (isCotton > 0.5 ? 0.10 : (isWool > 0.5 ? 0.20 : 0.22));
+    float fresnel = pow(1.0 - ndotv, isSilk > 0.5 ? 2.1 : (isCloth ? 2.8 : 2.5));
+    float backTrans = pow(clamp(dot(V, -L), 0.0, 1.0), 3.0) * (isCotton > 0.5 ? 0.14 : (isWool > 0.5 ? 0.22 : 0.26));
 
-    float ao = clamp(vAO, 0.25, 1.08) * fiberGroove;
+    float ao = clamp(vAO, 0.22, 1.08) * fiberGroove;
 
     // Silk stays deeper & richer in shadow troughs so bright pearlescent sheen pops immediately
     float shadow = sampleShadow12(vLightPos, ndotl);
-    float diffScale = isSilk > 0.5 ? 0.62 : (isWool > 0.5 ? 0.86 : 0.76);
+    float diffScale = isSilk > 0.5 ? 0.62 : (isWool > 0.5 ? 0.86 : 0.78);
     vec3 amb = mix(vec3(0.06, 0.072, 0.095), vec3(0.20, 0.22, 0.26), uIsLight);
     if (isSilk > 0.5) amb *= 0.65;
-    vec3 diffCol = albedo * (amb + uLightTint * (diffScale * wrapDiff * shadow) + vec3(0.16, 0.19, 0.24) * fillDiff * (isSilk > 0.5 ? 0.55 : 1.0));
+    if (isCloth) amb *= 0.88;
+    vec3 diffCol = albedo * (amb + uLightTint * (diffScale * wrapDiff * shadow) + vec3(0.16, 0.19, 0.24) * fillDiff * (isSilk > 0.5 ? 0.55 : 0.92));
     vec3 specRCol = mix(vec3(1.0), uLightTint, 0.50) * lobeR * (isSilk > 0.5 ? 1.35 : 0.85);
     vec3 trtTint = isSilk > 0.5 ? mix(albedo * 1.55 + vec3(0.28, 0.24, 0.22), vec3(1.0, 0.96, 0.92), 0.38) : mix(albedo * 1.35 + vec3(0.12), uLightTint, 0.25);
     vec3 specTRTCol = trtTint * lobeTRT * (isSilk > 0.5 ? 1.25 : 0.80);
@@ -2270,7 +2272,9 @@
     if (isHair) {
       return { rgb, rough: Math.min(0.65, p.rough * 0.78), spec: Math.max(0.25, p.spec), sheen: Math.min(1.0, p.sheen + 0.25), aniso: Math.max(0.45, p.aniso), coat: p.coat };
     }
-    if (isCloth) {
+    if (isProp) {
+      fiberGroove = 1.0;
+    } else if (isCloth) {
       return { rgb, rough: p.rough, spec: p.spec, sheen: p.sheen, aniso: fiberKey === 'silk' ? 0.78 : p.aniso * 0.75, coat: p.coat };
     }
     return { rgb, ...p };

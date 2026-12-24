@@ -1868,6 +1868,9 @@
     const fSeq = !isKnit ? sanitizeColorSeq(p.weftThreadColors) : null;
     const kGrid = isKnit ? sanitizeColorGrid(p.colorGrid) : null;
     const kCourseSeq = kGrid ? kGrid.map(row => row[0]) : null;
+    const colorDiff = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+    const hasWovenPattern = !isKnit && ((wSeq && wSeq.length > 1) || (fSeq && fSeq.length > 1) || (weftSpec && colorDiff(baseRgb, weftBaseRgb) > 0.08));
+    const hasKnitPattern = isKnit && (kCourseSeq && kCourseSeq.length > 1);
 
     const p1Mm = 10 / clamp(fin(p.warpEpc, 30), 4, 90);
     const p2Mm = 10 / clamp(fin(p.weftPpc, 24), 4, 90);
@@ -1885,6 +1888,8 @@
     }
 
     function buildClothPatternTexture() {
+      // Single solid-color drapes look dramatically cleaner without a synthetic sub-pixel checkerboard
+      if (!hasWovenPattern && !hasKnitPattern) return null;
       if (isKnit) {
         const gRy = kGrid ? kGrid.length : 2;
         const gRx = kGrid ? kGrid[0].length : 2;
@@ -1897,11 +1902,11 @@
         for (let y = 0; y < height; y++) {
           const r = Math.floor(y / pxPerCell);
           const fv = (y % pxPerCell + 0.5) / pxPerCell;
-          const courseShade = 0.94 + 0.08 * Math.sin(Math.PI * fv);
+          const courseShade = 0.97 + 0.04 * Math.sin(Math.PI * fv);
           for (let x = 0; x < width; x++) {
             const c = Math.floor(x / pxPerCell);
             const fu = (x % pxPerCell + 0.5) / pxPerCell;
-            const waleShade = 0.95 + 0.07 * Math.sin(Math.PI * fu);
+            const waleShade = 0.97 + 0.03 * Math.sin(Math.PI * fu);
             const rgb = kGrid ? kGrid[wrapMod(r, gRy)][wrapMod(c, gRx)] : baseRgb;
             const s = courseShade * waleShade;
             const o = (y * width + x) * 4;
@@ -1926,24 +1931,23 @@
       const width = repCols * pxPerCell;
       const height = repRows * pxPerCell;
       const data = new Uint8Array(width * height * 4);
-      const crownAmp = isFil ? 0.045 : 0.09;
+      const crownAmp = isFil ? 0.02 : 0.04;
       for (let y = 0; y < height; y++) {
         const r = Math.floor(y / pxPerCell);
         const fv = (y % pxPerCell + 0.5) / pxPerCell;
         const cF = fSeq ? fSeq[wrapMod(r, fLen)] : weftBaseRgb;
-        const crownF = 0.93 + crownAmp * Math.sin(Math.PI * fv);
+        const crownF = 0.96 + crownAmp * Math.sin(Math.PI * fv);
         for (let x = 0; x < width; x++) {
           const c = Math.floor(x / pxPerCell);
           const fu = (x % pxPerCell + 0.5) / pxPerCell;
           const cW = wSeq ? wSeq[wrapMod(c, wLen)] : baseRgb;
-          const crownW = 0.93 + crownAmp * Math.sin(Math.PI * fu);
+          const crownW = 0.96 + crownAmp * Math.sin(Math.PI * fu);
           const warpOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 1) : (((c + r) & 1) === 0);
-          // Smooth edge crossfade at yarn boundaries avoids sharp pixel stairstepping
           const edgeW = Math.min(fu, 1 - fu);
           const edgeF = Math.min(fv, 1 - fv);
           const mixTop = warpOver
-            ? clamp((edgeW - 0.02) / 0.14, 0, 1) * (0.94 + 0.06 * Math.sin(Math.PI * fv))
-            : 1 - clamp((edgeF - 0.02) / 0.14, 0, 1) * (0.94 + 0.06 * Math.sin(Math.PI * fu));
+            ? clamp((edgeW - 0.02) / 0.16, 0, 1) * (0.96 + 0.04 * Math.sin(Math.PI * fv))
+            : 1 - clamp((edgeF - 0.02) / 0.16, 0, 1) * (0.96 + 0.04 * Math.sin(Math.PI * fu));
           const rVal = (cW[0] * crownW) * mixTop + (cF[0] * crownF) * (1 - mixTop);
           const gVal = (cW[1] * crownW) * mixTop + (cF[1] * crownF) * (1 - mixTop);
           const bVal = (cW[2] * crownW) * mixTop + (cF[2] * crownF) * (1 - mixTop);
@@ -2018,7 +2022,7 @@
     }
 
     if (drapeType === 'cusick') {
-      // Exact ISO 9073-9 geometry: 30cm specimen (R=150mm) on 18cm pedestal (R=90mm)
+      // Exact ISO 9073-9 geometry: 30cm specimen (R=150mm) draped over 18cm pedestal (R=90mm)
       const nAng = 192;
       const nRad = 56;
       const R_DISC = 90.0;
@@ -2027,42 +2031,55 @@
       const gridU = new Float32Array((nAng + 1) * (nRad + 1));
       const gridV = new Float32Array((nAng + 1) * (nRad + 1));
       const gridAO = new Float32Array((nAng + 1) * (nRad + 1));
-      const foldDepth = (1 - stiffness * 0.72);
-      const dropMax = 56.0 * (0.58 + 0.42 * foldDepth);
+      const drapeSoft = 1 - stiffness * 0.78;
+      const dropMax = 58.0 * (0.48 + 0.56 * drapeSoft);
+      const nPrimary = clamp(Math.round(8.8 - 4.2 * stiffness), 4, 8);
 
       for (let j = 0; j <= nRad; j++) {
         const vr = j / nRad;
         const rFlat = vr * R_SPEC;
         const over = Math.max(0, (rFlat - R_DISC) / (R_SPEC - R_DISC));
-        const overCurve = over * over * (1.25 - 0.25 * over);
+        // Smooth quintic bend-over profile hugs the pedestal lip naturally without a sharp crease kink
+        const lipT = clamp(over / 0.28, 0, 1);
+        const lipSmooth = lipT * lipT * lipT * (lipT * (lipT * 6 - 15) + 10);
+        const overBend = over * lipSmooth;
+        const dropCurve = Math.pow(over, 1.48) * (0.55 + 0.45 * lipSmooth);
         for (let i = 0; i <= nAng; i++) {
           const theta = (i / nAng) * Math.PI * 2;
-          const lobe = Math.sin(theta * folds + 0.4 * Math.sin(theta * 2))
-            + 0.28 * Math.cos(theta * (folds + 1) - 0.8);
-          const waveNorm = clamp(0.5 + 0.36 * lobe, 0, 1);
-          const radialPull = overCurve * (R_SPEC - R_DISC) * (0.34 + 0.36 * foldDepth * (1 - waveNorm));
-          const rCur = rFlat - radialPull;
-          const yDrop = -dropMax * overCurve * (0.62 + 0.38 * (1 - waveNorm));
+          // Organic asymmetric multi-harmonic pleats (real fabrics never form identical robot petals)
+          const p1 = Math.sin(theta * nPrimary + 0.38 * Math.sin(theta * 2.0 + 0.5) + 0.16 * over);
+          const p2 = 0.32 * Math.cos(theta * (nPrimary + 1) - 0.9 + 0.14 * Math.sin(theta * 3.0));
+          const p3 = 0.16 * Math.sin(theta * (nPrimary * 2 - 1) + 0.45);
+          const lobe = (p1 + p2 + p3) / 1.38;
+          const waveNorm = clamp(0.5 + 0.46 * lobe, 0, 1);
+          const gravVar = 0.90 + 0.10 * Math.sin(theta * 3.0 + 1.1);
+          const radialIn = overBend * (R_SPEC - R_DISC) * (0.28 + 0.46 * drapeSoft * (1 - waveNorm)) * gravVar;
+          const rCur = rFlat - radialIn;
+          const yDrop = -dropMax * dropCurve * (0.56 + 0.44 * (1 - waveNorm)) * gravVar;
+          // Very subtle center tension ripple across the top clamping disc
+          const topRip = over <= 0 ? (0.35 * drapeSoft * Math.sin(rFlat * 0.09) * Math.sin(theta * nPrimary) * Math.pow(rFlat / R_DISC, 2)) : 0;
           const k = j * (nAng + 1) + i;
           const k3 = k * 3;
           gridPos[k3] = rCur * Math.cos(theta);
-          gridPos[k3 + 1] = yDrop + 24.0;
+          gridPos[k3 + 1] = yDrop + topRip + 28.0;
           gridPos[k3 + 2] = rCur * Math.sin(theta);
           gridU[k] = rFlat * Math.cos(theta) + R_SPEC;
           gridV[k] = rFlat * Math.sin(theta) + R_SPEC;
-          gridAO[k] = over > 0 ? clamp(0.58 + 0.42 * waveNorm + 0.14 * (1 - over), 0.42, 1.0) : 0.96;
+          const valleyAO = clamp(0.32 + 0.68 * waveNorm, 0.28, 1.0);
+          gridAO[k] = over > 0 ? clamp(0.40 + 0.60 * valleyAO + 0.18 * (1 - over), 0.30, 1.0) : clamp(0.94 + 0.06 * (1 - rFlat / R_DISC), 0.88, 1.0);
         }
       }
 
       const cellMm = (R_SPEC * 2) / nRad * 0.55;
-      const writer = createMeshWriter(nAng * nRad * 4 + nAng * 4);
+      const writer = createMeshWriter(nAng * nRad * 4 + nAng * 10);
       writeDoubleSidedGrid(writer, nAng + 1, nRad + 1, gridPos, gridU, gridV, gridAO, cellMm, cellMm);
 
-      // Add subtle cylindrical 18cm pedestal cap underneath specimen (cloth-sheet safe flag -1.0)
-      const pedCol = [0.22, 0.25, 0.31];
-      const pedFp = [0.06, 12, 0.04, -1.0];
-      const pedTop = 23.0;
-      const pedBot = -42.0;
+      // Machined anodized studio pedestal + top bevel ring underneath ISO 9073-9 specimen
+      const pedCol = [0.30, 0.34, 0.41];
+      const pedRimCol = [0.42, 0.46, 0.54];
+      const pedFp = [0.22, 32, 0.04, -2.0];
+      const pedTop = 26.8;
+      const pedBot = -46.0;
       for (let i = 0; i < nAng; i++) {
         const a0 = (i / nAng) * Math.PI * 2;
         const a1 = ((i + 1) / nAng) * Math.PI * 2;
@@ -2073,8 +2090,16 @@
         writer.pushQuad(
           [x0, pedTop, z0, nx0, 0, nz0, -nz0, 0, nx0, pedCol[0], pedCol[1], pedCol[2], pedFp, 0.72, a0, 0],
           [x1, pedTop, z1, nx1, 0, nz1, -nz1, 0, nx1, pedCol[0], pedCol[1], pedCol[2], pedFp, 0.72, a1, 0],
-          [x1, pedBot, z1, nx1, 0, nz1, -nz1, 0, nx1, pedCol[0] * 0.7, pedCol[1] * 0.7, pedCol[2] * 0.7, pedFp, 0.55, a1, 1],
-          [x0, pedBot, z0, nx0, 0, nz0, -nz0, 0, nx0, pedCol[0] * 0.7, pedCol[1] * 0.7, pedCol[2] * 0.7, pedFp, 0.55, a0, 1]
+          [x1, pedBot, z1, nx1, 0, nz1, -nz1, 0, nx1, pedCol[0] * 0.62, pedCol[1] * 0.62, pedCol[2] * 0.62, pedFp, 0.46, a1, 1],
+          [x0, pedBot, z0, nx0, 0, nz0, -nz0, 0, nx0, pedCol[0] * 0.62, pedCol[1] * 0.62, pedCol[2] * 0.62, pedFp, 0.46, a0, 1]
+        );
+        // Subtle bevel ring at pedestal lip
+        const rOut = R_DISC + 1.2, rIn = R_DISC - 1.5;
+        writer.pushQuad(
+          [rOut * nx0, pedTop, rOut * nz0, nx0 * 0.6, 0.8, nz0 * 0.6, -nz0, 0, nx0, pedRimCol[0], pedRimCol[1], pedRimCol[2], pedFp, 0.86, a0, 0],
+          [rOut * nx1, pedTop, rOut * nz1, nx1 * 0.6, 0.8, nz1 * 0.6, -nz1, 0, nx1, pedRimCol[0], pedRimCol[1], pedRimCol[2], pedFp, 0.86, a1, 0],
+          [rIn * nx1, pedTop + 0.9, rIn * nz1, nx1 * 0.3, 0.95, nz1 * 0.3, -nz1, 0, nx1, pedRimCol[0], pedRimCol[1], pedRimCol[2], pedFp, 0.90, a1, 1],
+          [rIn * nx0, pedTop + 0.9, rIn * nz0, nx0 * 0.3, 0.95, nz0 * 0.3, -nz0, 0, nx0, pedRimCol[0], pedRimCol[1], pedRimCol[2], pedFp, 0.90, a0, 1]
         );
       }
       const meshOut = writer.finalize(1, 0);
@@ -2082,28 +2107,54 @@
       return meshOut;
     }
 
-    // Default: Hanging pleated studio drape (190 x 142 mm, pinned at top edge)
+    // Hanging pleated studio drape (190 x 146 mm) — gravity-catenary top edge, organic asymmetric folds & hem flare
     const nx = 160;
-    const ny = 116;
+    const ny = 120;
     const W = 190.0;
-    const H = 142.0;
+    const H = 146.0;
     const gridPos = new Float32Array(nx * ny * 3);
     const gridU = new Float32Array(nx * ny);
     const gridV = new Float32Array(nx * ny);
     const gridAO = new Float32Array(nx * ny);
-    const foldAmp = (1 - stiffness * 0.62) * 18.0 + 4.5;
+    const soft = 1 - stiffness * 0.68;
+    const foldAmp = soft * 24.0 + 6.0;
+    const nWave = clamp(Math.round(6.6 - 2.8 * stiffness), 3, 6);
 
     for (let j = 0; j < ny; j++) {
       const v = j / (ny - 1); // 0 = top pinned, 1 = bottom hem
-      const dropEnv = Math.pow(v, 0.88);
+      const dropEnv = Math.pow(v, 0.78);
+      const deepEnv = Math.pow(v, 1.18);
+      // Natural inward gravity pull from upper shoulders, relaxing smoothly into gentle flared hem
+      const gatherScale = 1 - (0.14 * dropEnv - 0.05 * deepEnv) * (0.45 + 0.65 * soft);
       for (let i = 0; i < nx; i++) {
         const u = i / (nx - 1);
-        const pleat = Math.sin(u * Math.PI * folds + 0.32 * v * Math.sin(u * 4.2))
-          + 0.25 * Math.cos(u * Math.PI * (folds * 2 - 1) - 0.5 * v);
-        const pinch = Math.sin(Math.PI * u) * 0.08 * dropEnv;
-        const x = (u - 0.5) * W * (1 - 0.14 * dropEnv * (1 - stiffness * 0.45)) + pinch * 8.0 * (u - 0.5);
-        const y = (0.5 - v) * H + (0.04 * H * (1 - Math.cos(Math.PI * (u - 0.5) * 2)) * dropEnv);
-        const z = pleat * foldAmp * (0.20 + 0.80 * dropEnv) + 4.5 * Math.sin(v * Math.PI) * (0.5 - Math.abs(u - 0.5));
+        const uc = u - 0.5;
+        // Asymmetric gravity pleats (primary wave + diagonal shear + subtle secondary ripple)
+        const skewPhase = 0.42 * v * Math.sin(u * 4.5 + 0.6) + 0.18 * v * v;
+        const mainP = Math.sin(u * Math.PI * (nWave * 2 - 1) + skewPhase - 0.35);
+        const subP = 0.28 * Math.cos(u * Math.PI * (nWave * 3.4 - 0.5) - 0.7 * v + 0.9);
+        const microR = 0.08 * Math.sin(u * Math.PI * (nWave * 6.2) + 1.1 * v) * deepEnv * soft;
+        const pleat = (mainP + subP + microR) / 1.28;
+
+        // Catenary sag between the two outer pinned corners — kills the stiff "wooden board" top bar
+        const catenary = Math.sin(u * Math.PI);
+        const topPinEase = 1 - Math.exp(-v * 6.0);
+        const topSag = -catenary * (11.5 * soft + 3.0) * (1 - 0.35 * v);
+        // Gentle hem wave follows fold depth (troughs hang slightly lower than front ridges)
+        const hemWave = (0.5 - 0.5 * pleat) * (11.0 * soft + 2.5) * deepEnv;
+        // Slight cloth edge curl inward on the two free vertical edges
+        const edgeDist = Math.min(u, 1 - u);
+        const edgeCurl = Math.exp(-edgeDist * 14.0) * (isKnit ? 10.5 : 4.2) * soft * dropEnv;
+
+        // Lateral pinch pulls cloth together inside fold troughs (arc-length conservation illusion!)
+        const xPinch = Math.cos(u * Math.PI * (nWave * 2 - 1) + skewPhase - 0.35) * (3.8 * soft) * dropEnv * (1 - Math.abs(uc) * 1.4);
+        const x = uc * W * gatherScale + xPinch;
+        const y = (0.5 - v) * H + topSag - hemWave + (0.015 * H * (1 - catenary) * dropEnv);
+        // Deep sculpted S-folds + subtle forward belly curve
+        const zEnv = 0.14 + 0.86 * (0.35 * dropEnv + 0.65 * topPinEase * Math.pow(v, 0.55));
+        const zBelly = Math.sin(v * Math.PI) * 5.2 * (0.4 + 0.6 * catenary);
+        const z = pleat * foldAmp * zEnv + zBelly + edgeCurl;
+
         const k = j * nx + i;
         const k3 = k * 3;
         gridPos[k3] = x;
@@ -2111,7 +2162,9 @@
         gridPos[k3 + 2] = z;
         gridU[k] = u * W;
         gridV[k] = v * H;
-        gridAO[k] = clamp(0.62 + 0.38 * (0.5 + 0.40 * pleat) + 0.10 * (1 - v), 0.40, 1.0);
+        // Rich deep ambient occlusion inside fold valleys, bright open studio light on ridges
+        const valley = clamp(0.5 + 0.52 * pleat, 0, 1);
+        gridAO[k] = clamp(0.32 + 0.68 * Math.pow(valley, 0.82) + 0.12 * (1 - v), 0.28, 1.0);
       }
     }
 
