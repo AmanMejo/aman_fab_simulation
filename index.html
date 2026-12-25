@@ -1851,6 +1851,226 @@
       background-color: #f8fafc !important;
       color: #0369a1 !important;
     }
+
+    /* ==================== Industrial Jacquard CAD Suite ==================== */
+    .jq-num-dim {
+      width: 4.35rem;
+      text-align: center;
+      padding: 0.2rem 0.3rem;
+      font-size: 0.72rem;
+    }
+    .jq-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      align-items: center;
+    }
+    .jq-preset-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.65rem;
+      padding: 0.14rem 0.36rem;
+      border-radius: 0.3rem;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.35);
+      color: inherit;
+      cursor: pointer;
+      transition: border-color .12s, background-color .12s;
+    }
+    .jq-preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(14, 165, 233, 0.14);
+    }
+    :root.light .jq-preset-btn {
+      background: #f1f5f9;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+    .jq-cad-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.45rem;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.32);
+    }
+    :root.light .jq-cad-wrap {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.14);
+    }
+    .jq-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      align-items: center;
+      font-size: 0.68rem;
+    }
+    .jq-tool-btn {
+      font-size: 0.66rem;
+      padding: 0.18rem 0.4rem;
+      border-radius: 0.3rem;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.6);
+      color: inherit;
+      cursor: pointer;
+      line-height: 1.15;
+    }
+    .jq-tool-btn.is-active {
+      border-color: #22d3ee;
+      background: rgba(6, 182, 212, 0.24);
+      color: #67e8f9;
+      font-weight: 600;
+    }
+    :root.light .jq-tool-btn {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+    :root.light .jq-tool-btn.is-active {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: #0891b2;
+      color: #0e7490;
+    }
+    .jq-canvas-host {
+      position: relative;
+      width: 100%;
+      height: 256px;
+      border-radius: 0.4rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: #0b1120;
+      user-select: none;
+      touch-action: none;
+    }
+    :root.light .jq-canvas-host {
+      background: #e2e8f0;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+    .jq-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      image-rendering: pixelated;
+    }
+    .jq-hud {
+      position: absolute;
+      left: 0.4rem;
+      bottom: 0.35rem;
+      padding: 0.14rem 0.42rem;
+      border-radius: 0.28rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.65rem;
+      background: rgba(2, 6, 23, 0.78);
+      color: #e2e8f0;
+      pointer-events: none;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .jq-harness-card {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.3rem 0.55rem;
+      padding: 0.45rem 0.55rem;
+      border-radius: 0.45rem;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      background: rgba(14, 165, 233, 0.08);
+      font-size: 0.69rem;
+    }
+    :root.light .jq-harness-card {
+      background: rgba(14, 165, 233, 0.06);
+      border-color: rgba(2, 132, 199, 0.24);
+    }
+    .jq-harness-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.3rem;
+    }
+    .jq-harness-k { opacity: 0.7; }
+    .jq-harness-v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+    .jq-qa-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.64rem;
+      font-weight: 600;
+      padding: 0.12rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .jq-qa-badge.is-warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+    :root.light .jq-qa-badge { color: #047857; }
+    :root.light .jq-qa-badge.is-warn { color: #b45309; }
+    .jq-zone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .jq-zone-row {
+      display: grid;
+      grid-template-columns: 2.3rem 1.85rem minmax(0, 1fr);
+      gap: 0.3rem;
+      align-items: center;
+      font-size: 0.68rem;
+    }
+    .jq-zone-row input[type="color"] {
+      width: 1.75rem;
+      height: 1.45rem;
+      padding: 0;
+      border-radius: 0.25rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      cursor: pointer;
+    }
+    .jq-export-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      align-items: center;
+    }
+    .jq-toast {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 9999;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.5rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.94);
+      color: #f8fafc;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      transition: opacity .2s, transform .2s;
+    }
+    .jq-toast.is-warn {
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fef3c7;
+    }
+    .jq-toast.hidden {
+      display: none;
+    }
+    .jq-skip-note {
+      font-size: 0.68rem;
+      padding: 0.35rem 0.45rem;
+      border-radius: 0.35rem;
+      opacity: 0.82;
+      font-style: italic;
+    }
+    .jq-stitch-dot {
+      display: inline-block;
+      width: 0.58rem;
+      height: 0.58rem;
+      border-radius: 2px;
+      margin-right: 0.2rem;
+      vertical-align: middle;
+    }
   </style>
 </head>
 <body class="ui-page antialiased studio-shell-body">
@@ -2463,13 +2683,35 @@
             <div class="ui-row-wrap pt-0.5">
               <div class="ui-flex-center text-xs">
                 <span class="ui-muted">Repeat:</span>
-                <select id="repeatCols" aria-label="Repeat Warp Ends" class="ui-input font-mono"></select>
+                <input id="repeatCols" type="number" min="1" max="1344" step="1" aria-label="Repeat Warp Ends" class="ui-input font-mono jq-num-dim" />
                 <span class="ui-muted">×</span>
-                <select id="repeatRows" aria-label="Repeat Weft Picks" class="ui-input font-mono"></select>
+                <input id="repeatRows" type="number" min="1" max="1344" step="1" aria-label="Repeat Weft Picks" class="ui-input font-mono jq-num-dim" />
               </div>
               <div class="ui-flex-center">
                 <button id="invertWeaveBtn" type="button" class="ui-btn">Invert</button>
                 <button id="shiftRightBtn" type="button" title="Shift Z" class="ui-btn">Shift →</button>
+                <button id="wovenCanvasCadBtn" type="button" class="jq-tool-btn" title="Toggle HTML5 Canvas Point-Paper CAD Editor">Canvas CAD</button>
+              </div>
+            </div>
+
+            <div class="jq-preset-row">
+              <span class="text-xs ui-muted" style="font-size:0.64rem;">Hooks:</span>
+              <button type="button" class="jq-preset-btn" data-w-rep="8x8">8×8</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="16x16">16×16</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="32x32">32×32</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="128x128">128×128</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="256x256">256×256</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="384x256">384×256</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="672x512">672×512</button>
+              <button type="button" class="jq-preset-btn" data-w-rep="1344x512">1344×512</button>
+            </div>
+
+            <div class="ui-row-wrap pt-0.5">
+              <span id="wovenFloatQaBadge" class="jq-qa-badge">Float QA: OK</span>
+              <div class="ui-flex-center">
+                <label class="text-xs ui-muted" style="font-size:0.64rem;" for="wovenMaxFloatInput">Max:</label>
+                <input id="wovenMaxFloatInput" type="number" min="4" max="15" step="1" value="8" class="ui-input font-mono" style="width:2.85rem;padding:0.12rem 0.2rem;font-size:0.68rem;text-align:center;" />
+                <button id="wovenAutoFixFloatBtn" type="button" class="ui-btn" style="padding:0.16rem 0.42rem;font-size:0.66rem;">Auto-Fix Long Floats</button>
               </div>
             </div>
 
@@ -2478,21 +2720,48 @@
               <span id="twillAngleVal" class="font-mono tabular-nums font-semibold ui-text"></span>
             </div>
 
-            <!-- Point-Paper Draft Grid -->
+            <!-- Point-Paper Draft Grid + HTML5 Canvas CAD Editor -->
             <div class="pt-0.5">
               <div class="ui-row-between text-xs ui-muted mb-1.5">
-                <span>Click cells to customize interlacing</span>
+                <span id="wovenDraftHint">Click cells to customize interlacing</span>
                 <span class="ui-flex-center">
                   <span class="inline-flex items-center gap-1"><span class="draft-legend-dot ui-draft-warp"></span>Warp↑</span>
                   <span class="inline-flex items-center gap-1"><span class="draft-legend-dot ui-draft-weft"></span>Weft↑</span>
                 </span>
               </div>
-              <div class="ui-scroll-x">
+              <div id="wovenCadPanel" class="jq-cad-wrap hidden">
+                <div class="jq-toolbar">
+                  <button type="button" class="jq-tool-btn is-active" data-w-tool="brush">Brush</button>
+                  <button type="button" class="jq-tool-btn" data-w-tool="line">Line</button>
+                  <button type="button" class="jq-tool-btn" data-w-tool="rect">Rect</button>
+                  <button type="button" class="jq-tool-btn" data-w-tool="win" title="Drag cyan 3D Micro-Window">3D Win</button>
+                  <select id="wovenCadBrushSize" aria-label="Brush Size" class="ui-input font-mono" style="padding:0.12rem 0.25rem;font-size:0.65rem;">
+                    <option value="1">1px</option><option value="2">2px</option><option value="4">4px</option><option value="8">8px</option>
+                  </select>
+                  <select id="wovenCadVal" aria-label="Draw State" class="ui-input" style="padding:0.12rem 0.25rem;font-size:0.65rem;">
+                    <option value="1">Warp↑ (1)</option><option value="0">Weft↑ (0)</option><option value="toggle">Toggle</option>
+                  </select>
+                  <button type="button" class="jq-tool-btn" data-w-sym="x">Mir X</button>
+                  <button type="button" class="jq-tool-btn" data-w-sym="4">4-Way</button>
+                  <span class="ui-muted" style="margin-left:auto;font-size:0.62rem;">Zoom:</span>
+                  <button type="button" class="jq-tool-btn is-active" data-w-zoom="0">Fit</button>
+                  <button type="button" class="jq-tool-btn" data-w-zoom="1">1×</button>
+                  <button type="button" class="jq-tool-btn" data-w-zoom="2">2×</button>
+                  <button type="button" class="jq-tool-btn" data-w-zoom="4">4×</button>
+                  <button type="button" class="jq-tool-btn" data-w-zoom="8">8×</button>
+                </div>
+                <div class="jq-canvas-host" id="wovenCadHost">
+                  <canvas id="wovenCadCanvas" class="jq-canvas" width="320" height="256"></canvas>
+                  <div id="wovenCadHud" class="jq-hud">End —, Pick — · —</div>
+                </div>
+                <div class="text-xs ui-muted" style="font-size:0.62rem;">Right-drag or Space+drag to pan · Drag cyan box for 3D micro-window (<span id="wovenWinLabel">0,0 · 24×24</span>)</div>
+              </div>
+              <div id="wovenDomGridWrap" class="ui-scroll-x">
                 <div id="draftGrid" class="ui-surface"></div>
               </div>
             </div>
 
-            <!-- Automatic Drafting Plan & Peg Plan -->
+            <!-- Automatic Drafting Plan, Peg Plan & Electronic Jacquard Harness Card -->
             <div class="ui-col-15 ui-divider-t pt-1">
               <div class="ui-row-between text-xs">
                 <span class="font-medium ui-text">Drafting &amp; Peg Plan</span>
@@ -2501,6 +2770,13 @@
                   <span id="minShaftsBadge" class="ui-badge">4 Shafts</span>
                 </div>
               </div>
+              <div id="jacquardHarnessCard" class="jq-harness-card">
+                <div class="jq-harness-item"><span class="jq-harness-k">Stäubli Module</span><span id="jqHarnessModule" class="jq-harness-v">384 hooks</span></div>
+                <div class="jq-harness-item"><span class="jq-harness-k">Castings</span><span id="jqHarnessCastings" class="jq-harness-v">1×</span></div>
+                <div class="jq-harness-item"><span class="jq-harness-k">Active Hooks</span><span id="jqHarnessActive" class="jq-harness-v">4</span></div>
+                <div class="jq-harness-item"><span class="jq-harness-k">Max Float</span><span id="jqHarnessFloat" class="jq-harness-v">1W / 1F</span></div>
+              </div>
+              <div id="draftPegSkipNote" class="jq-skip-note hidden">Peg-plan DOM grid paused for high-density Jacquard repeat (&gt;32 shafts or &gt;64 ends/picks). Electronic Harness Card &amp; 1:1 BMP/WIF exports remain active.</div>
               <div id="draftPegPlanWrap" class="ui-surface draft-peg-wrap">
                 <div class="draft-mini-block">
                   <div class="text-xs ui-muted">Threading Draft (Shafts × Ends)</div>
@@ -2510,6 +2786,62 @@
                   <div class="text-xs ui-muted">Peg / Lifting Plan</div>
                   <div class="ui-scroll-x"><div id="pegPlanGrid"></div></div>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Woven Image-to-Jacquard Converter, Built-In Motifs & Industrial Exports -->
+          <section id="wovenJacquardTools" class="ui-card ui-col-2">
+            <div class="ui-row-between ui-divider-b">
+              <button class="accordion-trigger text-sm" type="button" data-accordion-target="wovenJacquardBody" aria-controls="wovenJacquardBody" aria-expanded="false">
+                <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>
+                <span>Jacquard Motif Converter &amp; Exports</span>
+              </button>
+              <span id="wovenJqColorBadge" class="ui-badge">Weave Only</span>
+            </div>
+            <div id="wovenJacquardBody" class="accordion-panel ui-col-2" hidden>
+              <div class="ui-row-wrap text-xs">
+                <input id="jqWovenImgInput" type="file" accept="image/*" class="hidden" />
+                <button id="jqWovenLoadImgBtn" type="button" class="ui-btn">Load Image…</button>
+                <select id="jqWovenMotifSelect" aria-label="Built-in Jacquard Motif" class="ui-input flex-1 min-w-0">
+                  <option value="damask">Damask Floral Medallion</option>
+                  <option value="paisley">Paisley Brocade</option>
+                  <option value="arabesque">Geometric Arabesque</option>
+                  <option value="crest">Houndstooth / Crest</option>
+                </select>
+                <button id="jqWovenGenBtn" type="button" class="ui-btn">Generate</button>
+              </div>
+              <div class="grid-2-tight text-xs">
+                <div class="ui-flex-center">
+                  <span class="ui-muted">Target:</span>
+                  <input id="jqWovenTargetW" type="number" min="8" max="1344" value="256" class="ui-input font-mono jq-num-dim" aria-label="Target Ends" />
+                  <span class="ui-muted">×</span>
+                  <input id="jqWovenTargetH" type="number" min="8" max="1344" value="256" class="ui-input font-mono jq-num-dim" aria-label="Target Picks" />
+                </div>
+                <div class="ui-flex-center" style="justify-content:flex-end;">
+                  <label class="ui-muted" for="jqWovenZones">Zones:</label>
+                  <input id="jqWovenZones" type="number" min="2" max="6" value="4" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
+                  <label class="ui-muted" for="jqWovenMaxFloat">Bind:</label>
+                  <input id="jqWovenMaxFloat" type="number" min="4" max="15" value="8" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
+                </div>
+              </div>
+              <div class="ui-row-between text-xs">
+                <label class="inline-flex items-center gap-1.5 ui-muted cursor-pointer">
+                  <input id="jqWovenBrocadeChk" type="checkbox" />
+                  <span>Brocade Extra-Weft Color Map</span>
+                </label>
+                <select id="jqWovenQuantMode" aria-label="Quantization Mode" class="ui-input" style="font-size:0.66rem;padding:0.14rem 0.3rem;">
+                  <option value="kmeans">K-Means</option>
+                  <option value="luma">Luminance</option>
+                </select>
+              </div>
+              <div id="jqWovenZoneList" class="jq-zone-list"></div>
+              <div class="jq-export-row ui-divider-t pt-1">
+                <button id="jqWovenExportBmpBtn" type="button" class="ui-btn">Export 1:1 .BMP</button>
+                <button id="jqWovenExportPngBtn" type="button" class="ui-btn">Export 1:1 .PNG</button>
+                <button id="jqWovenExportWifBtn" type="button" class="ui-btn">Export .WIF</button>
+                <button id="jqWovenClearColBtn" type="button" class="ui-btn">Clear Colors</button>
               </div>
             </div>
           </section>
@@ -2694,20 +3026,42 @@
             <div class="ui-row-wrap pt-0.5">
               <div class="ui-flex-center text-xs">
                 <span class="ui-muted">Repeat W×C:</span>
-                <select id="knitRepeatCols" aria-label="Repeat Wales" class="ui-input font-mono"></select>
+                <input id="knitRepeatCols" type="number" min="1" max="1344" step="1" aria-label="Repeat Wales" class="ui-input font-mono jq-num-dim" />
                 <span class="ui-muted">×</span>
-                <select id="knitRepeatRows" aria-label="Repeat Courses" class="ui-input font-mono"></select>
+                <input id="knitRepeatRows" type="number" min="1" max="1344" step="1" aria-label="Repeat Courses" class="ui-input font-mono jq-num-dim" />
               </div>
               <div class="ui-flex-center">
                 <button id="knitInvertBtn" type="button" class="ui-btn" title="Swap Knit and Purl">K ↔ P</button>
                 <button id="knitShiftBtn" type="button" class="ui-btn">Shift →</button>
+                <button id="knitCanvasCadBtn" type="button" class="jq-tool-btn" title="Toggle HTML5 Canvas Knit CAD Editor">Canvas CAD</button>
               </div>
             </div>
 
-            <!-- Interactive Stitch Notation Matrix (Knit V, Purl ∩, Tuck •, Miss M, Inlay —) -->
+            <div class="jq-preset-row">
+              <span class="text-xs ui-muted" style="font-size:0.64rem;">Needles:</span>
+              <button type="button" class="jq-preset-btn" data-k-rep="8x8">8×8</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="16x16">16×16</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="32x32">32×32</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="128x128">128×128</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="256x256">256×256</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="384x256">384×256</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="672x512">672×512</button>
+              <button type="button" class="jq-preset-btn" data-k-rep="1344x512">1344×512</button>
+            </div>
+
+            <div class="ui-row-wrap pt-0.5">
+              <span id="knitFloatQaBadge" class="jq-qa-badge">Float QA: OK</span>
+              <div class="ui-flex-center">
+                <label class="text-xs ui-muted" style="font-size:0.64rem;" for="knitMaxFloatInput">Max:</label>
+                <input id="knitMaxFloatInput" type="number" min="3" max="12" step="1" value="5" class="ui-input font-mono" style="width:2.75rem;padding:0.12rem 0.2rem;font-size:0.68rem;text-align:center;" />
+                <button id="knitAutoFixFloatBtn" type="button" class="ui-btn" style="padding:0.16rem 0.42rem;font-size:0.66rem;">Auto-Fix Long Floats</button>
+              </div>
+            </div>
+
+            <!-- Interactive Stitch Notation Matrix + HTML5 Canvas CAD Editor -->
             <div class="pt-0.5">
               <div class="ui-row-wrap text-xs ui-muted mb-1.5">
-                <span>Click cells to cycle stitch</span>
+                <span id="knitDraftHint">Click cells to cycle stitch</span>
                 <span class="ui-flex-wrap">
                   <span class="inline-flex items-center gap-1"><span class="draft-legend-dot ui-draft-warp"></span>Knit V</span>
                   <span id="knitLegendPurl" class="inline-flex items-center gap-1"><span class="draft-legend-dot ui-draft-weft"></span>Purl ∩</span>
@@ -2716,8 +3070,88 @@
                   <span class="inline-flex items-center gap-1"><span class="draft-legend-dot ui-draft-inlay"></span>Inlay —</span>
                 </span>
               </div>
-              <div class="ui-scroll-x">
+              <div id="knitCadPanel" class="jq-cad-wrap hidden">
+                <div class="jq-toolbar">
+                  <button type="button" class="jq-tool-btn is-active" data-k-tool="brush">Brush</button>
+                  <button type="button" class="jq-tool-btn" data-k-tool="line">Line</button>
+                  <button type="button" class="jq-tool-btn" data-k-tool="rect">Rect</button>
+                  <button type="button" class="jq-tool-btn" data-k-tool="win" title="Drag cyan 3D Micro-Window">3D Win</button>
+                  <select id="knitCadBrushSize" aria-label="Knit Brush Size" class="ui-input font-mono" style="padding:0.12rem 0.25rem;font-size:0.65rem;">
+                    <option value="1">1px</option><option value="2">2px</option><option value="4">4px</option><option value="8">8px</option>
+                  </select>
+                  <select id="knitCadStitchVal" aria-label="Stitch Value" class="ui-input font-mono" style="padding:0.12rem 0.25rem;font-size:0.65rem;">
+                    <option value="K">K Knit</option><option value="P">P Purl</option><option value="T">T Tuck</option><option value="M">M Miss</option><option value="I">I Inlay</option>
+                  </select>
+                  <button type="button" class="jq-tool-btn" data-k-sym="x">Mir X</button>
+                  <button type="button" class="jq-tool-btn" data-k-sym="4">4-Way</button>
+                  <span class="ui-muted" style="margin-left:auto;font-size:0.62rem;">Zoom:</span>
+                  <button type="button" class="jq-tool-btn is-active" data-k-zoom="0">Fit</button>
+                  <button type="button" class="jq-tool-btn" data-k-zoom="1">1×</button>
+                  <button type="button" class="jq-tool-btn" data-k-zoom="2">2×</button>
+                  <button type="button" class="jq-tool-btn" data-k-zoom="4">4×</button>
+                  <button type="button" class="jq-tool-btn" data-k-zoom="8">8×</button>
+                </div>
+                <div class="jq-canvas-host" id="knitCadHost">
+                  <canvas id="knitCadCanvas" class="jq-canvas" width="320" height="256"></canvas>
+                  <div id="knitCadHud" class="jq-hud">Wale —, Course — · —</div>
+                </div>
+                <div class="text-xs ui-muted" style="font-size:0.62rem;">Right-drag or Space+drag to pan · Drag cyan box for 3D micro-window (<span id="knitWinLabel">0,0 · 12×12</span>)</div>
+              </div>
+              <div id="knitDomGridWrap" class="ui-scroll-x">
                 <div id="knitDraftGrid" class="ui-surface"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Knit Jacquard Converter, Built-In Motifs & Industrial Exports -->
+          <section id="knitJacquardTools" class="ui-card ui-col-2">
+            <div class="ui-row-between ui-divider-b">
+              <button class="accordion-trigger text-sm" type="button" data-accordion-target="knitJacquardBody" aria-controls="knitJacquardBody" aria-expanded="false">
+                <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                <svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>
+                <span>Knit Jacquard Converter &amp; Exports</span>
+              </button>
+              <span id="knitJqColorBadge" class="ui-badge">Stitch Only</span>
+            </div>
+            <div id="knitJacquardBody" class="accordion-panel ui-col-2" hidden>
+              <div class="ui-row-wrap text-xs">
+                <input id="jqKnitImgInput" type="file" accept="image/*" class="hidden" />
+                <button id="jqKnitLoadImgBtn" type="button" class="ui-btn">Load Image…</button>
+                <select id="jqKnitMotifSelect" aria-label="Built-in Knit Jacquard Motif" class="ui-input flex-1 min-w-0">
+                  <option value="damask">Damask Floral Medallion</option>
+                  <option value="paisley">Paisley Brocade</option>
+                  <option value="arabesque">Geometric Arabesque</option>
+                  <option value="crest">Houndstooth / Crest</option>
+                </select>
+                <button id="jqKnitGenBtn" type="button" class="ui-btn">Generate</button>
+              </div>
+              <div class="grid-2-tight text-xs">
+                <div class="ui-flex-center">
+                  <span class="ui-muted">Target:</span>
+                  <input id="jqKnitTargetW" type="number" min="8" max="1344" value="128" class="ui-input font-mono jq-num-dim" aria-label="Target Wales" />
+                  <span class="ui-muted">×</span>
+                  <input id="jqKnitTargetH" type="number" min="8" max="1344" value="128" class="ui-input font-mono jq-num-dim" aria-label="Target Courses" />
+                </div>
+                <div class="ui-flex-center" style="justify-content:flex-end;">
+                  <label class="ui-muted" for="jqKnitZones">Feeders:</label>
+                  <input id="jqKnitZones" type="number" min="2" max="6" value="3" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
+                  <label class="ui-muted" for="jqKnitTieEvery">Tie:</label>
+                  <input id="jqKnitTieEvery" type="number" min="3" max="6" value="4" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
+                </div>
+              </div>
+              <div class="ui-row-between text-xs">
+                <select id="jqKnitMode" aria-label="Knit Jacquard Mode" class="ui-input flex-1 min-w-0">
+                  <option value="jersey_float">Single-Jersey Float Jacquard (auto T tie-in)</option>
+                  <option value="birdseye">Double-Bed Birdseye</option>
+                  <option value="blister">Blister Relief (K/P/T)</option>
+                </select>
+              </div>
+              <div id="jqKnitZoneList" class="jq-zone-list"></div>
+              <div class="jq-export-row ui-divider-t pt-1">
+                <button id="jqKnitExportBmpBtn" type="button" class="ui-btn">Export 1:1 .BMP</button>
+                <button id="jqKnitExportPngBtn" type="button" class="ui-btn">Export 1:1 .PNG</button>
+                <button id="jqKnitExportCsvBtn" type="button" class="ui-btn">Export Knit .CSV</button>
+                <button id="jqKnitClearColBtn" type="button" class="ui-btn">Clear Colors</button>
               </div>
             </div>
           </section>
@@ -4519,17 +4953,25 @@
         const code = (yarnTa && yarnTa.value && yarnTa.value.trim().startsWith('YRN1|')) ? `&code=${encodeURIComponent(yarnTa.value.trim())}` : '';
         if (navWebgl3dLink) {
           if (activeView === 'fabric' && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
-            navWebgl3dLink.href = window.FabricStudio.build3dHref();
+            navWebgl3dLink.href = window.FabricStudio.build3dHref(false);
           } else {
             navWebgl3dLink.href = `./webgl/index.html?view=yarn&theme=${theme}${code}`;
           }
         }
         if (homeLaunch3dLink) {
           if (window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
-            homeLaunch3dLink.href = window.FabricStudio.build3dHref();
+            homeLaunch3dLink.href = window.FabricStudio.build3dHref(false);
           } else {
             homeLaunch3dLink.href = `./webgl/index.html?view=woven&theme=${theme}${code}`;
           }
+        }
+      };
+      const commitNav3dHref = (e) => {
+        const lnk = e && e.currentTarget;
+        if (!lnk) return;
+        const useFab = (lnk === homeLaunch3dLink) || (activeView === 'fabric');
+        if (useFab && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+          lnk.href = window.FabricStudio.build3dHref(true);
         }
       };
       window.syncNav3dHref = syncNav3dHref;
@@ -4539,7 +4981,7 @@
         lnk.addEventListener('pointerdown', syncNav3dHref);
         lnk.addEventListener('mouseenter', syncNav3dHref);
         lnk.addEventListener('focus', syncNav3dHref);
-        lnk.addEventListener('click', syncNav3dHref);
+        lnk.addEventListener('click', commitNav3dHref);
       });
       window.addEventListener('themechange', syncNav3dHref);
     }
@@ -5198,8 +5640,426 @@
     qaDefectP2: 0,
     qaDefectP3: 0,
     qaDefectP4: 0,
-    qaDefectLimit: 40
+    qaDefectLimit: 40,
+
+    // Industrial Jacquard CAD state & monotonic revision counters
+    matrixRev: 1,
+    knitMatrixRev: 1,
+    jacquardColorRev: 1,
+    jacquardName: '',
+    jacquardViewMode: 'surface', // 'surface' | 'micro'
+    jacquardWinX: 0,
+    jacquardWinY: 0,
+    jacquardWinW: 24,
+    jacquardWinH: 24,
+    knitWinX: 0,
+    knitWinY: 0,
+    knitWinW: 12,
+    knitWinH: 12,
+    wovenColorPal: [],
+    wovenColorMap: null,
+    knitColorPal: [],
+    knitColorMap: null,
+    wovenCanvasCad: false,
+    knitCanvasCad: false,
+    wovenMaxFloatThresh: 8,
+    knitMaxFloatThresh: 5
   };
+
+  // ==================== Jacquard Revision, Codec & Float Helpers ====================
+  const JQ_HANDOFF_KEY = 'textile_cad_3d_handoff_v1';
+  const JQ_MAX_DIM = 1344;
+  const JQ_RLE_B64_THRESHOLD = 300000;
+  const JQ_KNIT_MAP_ENC = { K: 0, P: 1, T: 2, M: 3, I: 4 };
+  const JQ_KNIT_MAP_DEC = ['K', 'P', 'T', 'M', 'I'];
+  const JQ_STAUBLI_MODULES = [384, 512, 672, 1344, 2688];
+
+  let _jqToastTimer = null;
+  function showJqToast(msg, isWarn = false) {
+    const el = document.getElementById('jqToast');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.classList.toggle('is-warn', !!isWarn);
+    el.classList.remove('hidden');
+    if (_jqToastTimer) clearTimeout(_jqToastTimer);
+    _jqToastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+  }
+
+  function bumpMatrixRev() {
+    state.matrixRev = (state.matrixRev | 0) + 1;
+  }
+  function bumpKnitMatrixRev() {
+    state.knitMatrixRev = (state.knitMatrixRev | 0) + 1;
+  }
+  function bumpColorRev() {
+    state.jacquardColorRev = (state.jacquardColorRev | 0) + 1;
+  }
+
+  function clampJacquardWindow(isKnit) {
+    if (isKnit) {
+      const Ry = (state.knitMatrix && state.knitMatrix.length) || 1;
+      const Rx = (state.knitMatrix && state.knitMatrix[0] && state.knitMatrix[0].length) || 1;
+      const desiredW = clamp(Math.round(Number(state.knitWinW) || 12), 1, 14);
+      const desiredH = clamp(Math.round(Number(state.knitWinH) || 12), 1, 14);
+      state.knitWinW = desiredW;
+      state.knitWinH = desiredH;
+      const effW = Math.min(desiredW, Rx);
+      const effH = Math.min(desiredH, Ry);
+      state.knitWinX = clamp(Math.round(Number(state.knitWinX) || 0), 0, Math.max(0, Rx - effW));
+      state.knitWinY = clamp(Math.round(Number(state.knitWinY) || 0), 0, Math.max(0, Ry - effH));
+    } else {
+      const Ry = (state.matrix && state.matrix.length) || 1;
+      const Rx = (state.matrix && state.matrix[0] && state.matrix[0].length) || 1;
+      const desiredW = clamp(Math.round(Number(state.jacquardWinW) || 24), 1, 24);
+      const desiredH = clamp(Math.round(Number(state.jacquardWinH) || 24), 1, 24);
+      state.jacquardWinW = desiredW;
+      state.jacquardWinH = desiredH;
+      const effW = Math.min(desiredW, Rx);
+      const effH = Math.min(desiredH, Ry);
+      state.jacquardWinX = clamp(Math.round(Number(state.jacquardWinX) || 0), 0, Math.max(0, Rx - effW));
+      state.jacquardWinY = clamp(Math.round(Number(state.jacquardWinY) || 0), 0, Math.max(0, Ry - effH));
+    }
+  }
+
+  function _jqBytesToB64(bytes) {
+    if (typeof btoa === 'function') {
+      const chunk = 0x8000;
+      const parts = [];
+      for (let i = 0; i < bytes.length; i += chunk) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+      }
+      return btoa(parts.join(''));
+    }
+    return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
+  }
+
+  function _jqB64ToBytes(b64) {
+    if (typeof atob === 'function') {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    const buf = Buffer.from(b64, 'base64');
+    return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+  }
+
+  function encodeJacquardRLE(input, rx, ry, mode = 'w') {
+    const W = Math.max(1, Math.min(2048, Math.round(Number(rx) || 1)));
+    const H = Math.max(1, Math.min(2048, Math.round(Number(ry) || 1)));
+    const total = W * H;
+    const is2D = Array.isArray(input) && input.length > 0 && Array.isArray(input[0]);
+    const getRaw = (i) => {
+      if (is2D) {
+        const y = (i / W) | 0;
+        const x = i - y * W;
+        return input[y] ? input[y][x] : undefined;
+      }
+      return input ? input[i] : undefined;
+    };
+    const normCell = (v) => {
+      if (mode === 'w') return (v === 1 || v === '1' || v === true) ? '1' : '0';
+      if (mode === 'k') {
+        const ch = typeof v === 'string' ? v.toUpperCase() : 'K';
+        return JQ_KNIT_MAP_ENC[ch] !== undefined ? ch : 'K';
+      }
+      if (v === undefined || v === null || v === -1 || v === 255 || v === '_') return '_';
+      if (typeof v === 'number') {
+        const n = v | 0;
+        return (n >= 0 && n <= 15) ? n.toString(16) : '_';
+      }
+      const s = String(v).toLowerCase();
+      const parsed = parseInt(s, 16);
+      return (Number.isFinite(parsed) && parsed >= 0 && parsed <= 15) ? parsed.toString(16) : '_';
+    };
+
+    const runs = [];
+    let prev = normCell(getRaw(0));
+    let count = 1;
+    let rleLen = 0;
+    for (let i = 1; i < total; i++) {
+      const ch = normCell(getRaw(i));
+      if (ch === prev) {
+        count++;
+      } else {
+        const tok = count > 1 ? (count + '*' + prev) : prev;
+        runs.push(tok);
+        rleLen += tok.length + 1;
+        prev = ch;
+        count = 1;
+        if (rleLen > JQ_RLE_B64_THRESHOLD) break;
+      }
+    }
+    if (rleLen <= JQ_RLE_B64_THRESHOLD) {
+      const tok = count > 1 ? (count + '*' + prev) : prev;
+      runs.push(tok);
+      const rleStr = `RLE1:${W}x${H}:${runs.join(',')}`;
+      if (rleStr.length <= JQ_RLE_B64_THRESHOLD) return rleStr;
+    }
+
+    // Binary Base64 fallback for noisy / ultra-large repeats
+    let bytes;
+    if (mode === 'w') {
+      bytes = new Uint8Array((total + 7) >> 3);
+      for (let i = 0; i < total; i++) {
+        const v = getRaw(i);
+        if (v === 1 || v === '1' || v === true) bytes[i >> 3] |= (0x80 >> (i & 7));
+      }
+    } else if (mode === 'k') {
+      bytes = new Uint8Array((total + 1) >> 1);
+      for (let i = 0; i < total; i++) {
+        const v = getRaw(i);
+        const ch = typeof v === 'string' ? v.toUpperCase() : 'K';
+        const code = JQ_KNIT_MAP_ENC[ch] !== undefined ? JQ_KNIT_MAP_ENC[ch] : 0;
+        if ((i & 1) === 0) bytes[i >> 1] |= (code << 4);
+        else bytes[i >> 1] |= (code & 0x0f);
+      }
+    } else {
+      bytes = new Uint8Array(total);
+      for (let i = 0; i < total; i++) {
+        const ch = normCell(getRaw(i));
+        bytes[i] = ch === '_' ? 0xFF : parseInt(ch, 16);
+      }
+    }
+    return `B64:${W}x${H}:${mode}:${_jqBytesToB64(bytes)}`;
+  }
+
+  function decodeJacquardRLE(str, modeHint) {
+    if (typeof str !== 'string' || !str.length) return null;
+    if (str.startsWith('RLE1:')) {
+      const m = /^RLE1:(\d+)x(\d+):([\s\S]*)$/.exec(str);
+      if (!m) return null;
+      const rx = parseInt(m[1], 10);
+      const ry = parseInt(m[2], 10);
+      if (!Number.isFinite(rx) || !Number.isFinite(ry) || rx < 1 || ry < 1 || rx > 2048 || ry > 2048) return null;
+      const total = rx * ry;
+      const body = m[3];
+      const mode = modeHint || 'w';
+      const data = new Array(total);
+      let idx = 0;
+      const parts = body.length ? body.split(',') : [];
+      for (let p = 0; p < parts.length && idx < total; p++) {
+        const tok = parts[p];
+        if (!tok) continue;
+        const star = tok.indexOf('*');
+        let cnt = 1;
+        let ch = tok;
+        if (star > 0) {
+          cnt = parseInt(tok.slice(0, star), 10);
+          ch = tok.slice(star + 1);
+          if (!Number.isFinite(cnt) || cnt < 1) return null;
+        }
+        let val;
+        if (mode === 'w') val = ch === '1' ? '1' : '0';
+        else if (mode === 'k') val = JQ_KNIT_MAP_ENC[ch.toUpperCase()] !== undefined ? ch.toUpperCase() : 'K';
+        else {
+          if (ch === '_') val = -1;
+          else {
+            const n = parseInt(ch, 16);
+            val = (Number.isFinite(n) && n >= 0 && n <= 15) ? n : -1;
+          }
+        }
+        const end = Math.min(total, idx + cnt);
+        while (idx < end) data[idx++] = val;
+      }
+      const fillVal = mode === 'w' ? '0' : (mode === 'k' ? 'K' : -1);
+      while (idx < total) data[idx++] = fillVal;
+      return { rx, ry, data };
+    }
+    if (str.startsWith('B64:')) {
+      const m = /^B64:(\d+)x(\d+):([wkc]):([A-Za-z0-9+/=]+)$/.exec(str);
+      if (!m) return null;
+      const rx = parseInt(m[1], 10);
+      const ry = parseInt(m[2], 10);
+      const mode = m[3];
+      if (!Number.isFinite(rx) || !Number.isFinite(ry) || rx < 1 || ry < 1 || rx > 2048 || ry > 2048) return null;
+      let bytes;
+      try { bytes = _jqB64ToBytes(m[4]); } catch (_) { return null; }
+      const total = rx * ry;
+      const data = new Array(total);
+      if (mode === 'w') {
+        for (let i = 0; i < total; i++) {
+          const b = bytes[i >> 3] || 0;
+          data[i] = (b & (0x80 >> (i & 7))) ? '1' : '0';
+        }
+      } else if (mode === 'k') {
+        for (let i = 0; i < total; i++) {
+          const b = bytes[i >> 1] || 0;
+          const nib = (i & 1) === 0 ? ((b >> 4) & 0x0f) : (b & 0x0f);
+          data[i] = JQ_KNIT_MAP_DEC[nib] || 'K';
+        }
+      } else {
+        for (let i = 0; i < total; i++) {
+          const b = i < bytes.length ? bytes[i] : 0xFF;
+          data[i] = (b === 0xFF || b > 15) ? -1 : b;
+        }
+      }
+      return { rx, ry, data };
+    }
+    return null;
+  }
+
+  window.encodeJacquardRLE = encodeJacquardRLE;
+  window.decodeJacquardRLE = decodeJacquardRLE;
+
+  function computeHarnessSpec(Rx, Ry, minShafts, maxWarpFloat, maxWeftFloat) {
+    let mod = JQ_STAUBLI_MODULES[JQ_STAUBLI_MODULES.length - 1];
+    for (let i = 0; i < JQ_STAUBLI_MODULES.length; i++) {
+      if (JQ_STAUBLI_MODULES[i] >= minShafts) { mod = JQ_STAUBLI_MODULES[i]; break; }
+    }
+    const castings = Math.max(1, Math.ceil(Rx / mod));
+    return { module: mod, castings, activeHooks: minShafts, maxWarpFloat, maxWeftFloat, rx: Rx, ry: Ry };
+  }
+
+  function applyMaxFloatAutoBinder(matrix, maxFloat) {
+    const mf = clamp(Math.round(Number(maxFloat) || 8), 4, 15);
+    const Ry = matrix.length;
+    const Rx = matrix[0].length;
+    let edits = 0;
+    if (Rx <= mf && Ry <= mf) return 0;
+
+    // Pass 1: break long weft/horizontal floats (runs of 0 or 1 along rows, including cyclic wrap)
+    const step = Math.max(2, Math.floor(mf / 2) + 1);
+    const breakRowRuns = (r) => {
+      const row = matrix[r];
+      if (Rx <= mf) return;
+      // Find a transition start so cyclic runs are measured accurately
+      let start = 0;
+      for (let c = 1; c < Rx; c++) {
+        if (row[c] !== row[c - 1]) { start = c; break; }
+      }
+      let runVal = row[start];
+      let runLen = 1;
+      for (let k = 1; k <= Rx; k++) {
+        const c = (start + k) % Rx;
+        const v = (k === Rx) ? (runVal ? 0 : 1) : row[c];
+        if (v === runVal) {
+          runLen++;
+        } else {
+          if (runLen > mf) {
+            const numTies = Math.floor((runLen - 1) / mf);
+            const seg = runLen / (numTies + 1);
+            for (let t = 1; t <= numTies; t++) {
+              const offset = ((Math.floor(t * seg) + (r * step) % Math.max(1, mf - 1)) % runLen);
+              const idx = (start + k - runLen + offset + Rx * 2) % Rx;
+              const desired = runVal ? 0 : 1;
+              if (row[idx] !== desired) {
+                row[idx] = desired;
+                edits++;
+              }
+            }
+          }
+          runVal = v;
+          runLen = 1;
+        }
+      }
+    };
+
+    const breakColRuns = (c) => {
+      if (Ry <= mf) return;
+      let start = 0;
+      for (let r = 1; r < Ry; r++) {
+        if (matrix[r][c] !== matrix[r - 1][c]) { start = r; break; }
+      }
+      let runVal = matrix[start][c];
+      let runLen = 1;
+      for (let k = 1; k <= Ry; k++) {
+        const r = (start + k) % Ry;
+        const v = (k === Ry) ? (runVal ? 0 : 1) : matrix[r][c];
+        if (v === runVal) {
+          runLen++;
+        } else {
+          if (runLen > mf) {
+            const numTies = Math.floor((runLen - 1) / mf);
+            const seg = runLen / (numTies + 1);
+            for (let t = 1; t <= numTies; t++) {
+              const offset = ((Math.floor(t * seg) + (c * step) % Math.max(1, mf - 1)) % runLen);
+              const idx = (start + k - runLen + offset + Ry * 2) % Ry;
+              const desired = runVal ? 0 : 1;
+              if (matrix[idx][c] !== desired) {
+                matrix[idx][c] = desired;
+                edits++;
+              }
+            }
+          }
+          runVal = v;
+          runLen = 1;
+        }
+      }
+    };
+
+    // Up to 8 alternating passes guarantee deterministic strict convergence <= mf
+    for (let pass = 0; pass < 8; pass++) {
+      const before = edits;
+      // Strict deterministic tie placement if pass > 0
+      if (pass === 0) {
+        for (let r = 0; r < Ry; r++) breakRowRuns(r);
+        for (let c = 0; c < Rx; c++) breakColRuns(c);
+      } else {
+        for (let r = 0; r < Ry; r++) {
+          const row = matrix[r];
+          if (Rx > mf) {
+            let run = 1;
+            for (let k = 1; k < Rx * 2; k++) {
+              const prev = row[(k - 1) % Rx];
+              const cur = row[k % Rx];
+              if (cur === prev) {
+                run++;
+                if (run > mf) {
+                  row[k % Rx] = prev ? 0 : 1;
+                  edits++;
+                  run = 1;
+                }
+              } else run = 1;
+            }
+          }
+        }
+        for (let c = 0; c < Rx; c++) {
+          if (Ry > mf) {
+            let run = 1;
+            for (let k = 1; k < Ry * 2; k++) {
+              const prev = matrix[(k - 1) % Ry][c];
+              const cur = matrix[k % Ry][c];
+              if (cur === prev) {
+                run++;
+                if (run > mf) {
+                  matrix[k % Ry][c] = prev ? 0 : 1;
+                  edits++;
+                  run = 1;
+                }
+              } else run = 1;
+            }
+          }
+        }
+      }
+      if (edits === before) break;
+    }
+    return edits;
+  }
+
+  function autoFixKnitLongFloats(kMat, maxFloat) {
+    const mf = clamp(Math.round(Number(maxFloat) || 5), 3, 12);
+    const Ry = kMat.length;
+    const Rx = kMat[0].length;
+    let edits = 0;
+    for (let r = 0; r < Ry; r++) {
+      const row = kMat[r];
+      let run = 0;
+      for (let c = 0; c < Rx; c++) {
+        if (row[c] === 'M') {
+          run++;
+          if (run > mf) {
+            row[c] = 'T';
+            edits++;
+            run = 0;
+          }
+        } else {
+          run = 0;
+        }
+      }
+    }
+    return edits;
+  }
 
   // =========================================================================
   // 3. Pure Textile Physics & Helper Math
@@ -5339,6 +6199,10 @@
     const clean = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     if (!clean) return [128, 128, 128];
     return [parseInt(clean[1], 16), parseInt(clean[2], 16), parseInt(clean[3], 16)];
+  }
+
+  function rgbArrToHex(rgb) {
+    return '#' + [0, 1, 2].map(i => clamp(Math.round(Number(rgb && rgb[i]) || 0), 0, 255).toString(16).padStart(2, '0')).join('');
   }
 
   function normalizeHex(val, fallback) {
@@ -6607,31 +7471,63 @@
   }
 
   // Automatic minimum-shaft straight/fancy drafting plan & peg plan from weave matrix
+  // Uses 32-bit FNV-1a column hashing + exact bucket equality + revision caching
+  let _draftPlanCache = { rev: -1, rx: 0, ry: 0, matRef: null, result: null };
   function computeDraftAndPegPlan(matrix) {
     const Ry = matrix.length;
     const Rx = matrix[0].length;
-    const keyToShaft = new Map();
+    if (matrix === state.matrix && _draftPlanCache.rev === state.matrixRev && _draftPlanCache.rx === Rx && _draftPlanCache.ry === Ry && _draftPlanCache.matRef === matrix) {
+      return _draftPlanCache.result;
+    }
+    const buckets = new Map(); // hash32 -> array of shaft indices
     const shaftOfCol = new Array(Rx);
     const colOfShaft = [];
     for (let c = 0; c < Rx; c++) {
-      let key = '';
-      for (let r = 0; r < Ry; r++) key += matrix[r][c] ? '1' : '0';
-      if (!keyToShaft.has(key)) {
-        keyToShaft.set(key, colOfShaft.length);
-        colOfShaft.push(c);
+      let h = 2166136261 >>> 0;
+      for (let r = 0; r < Ry; r++) {
+        h ^= (matrix[r][c] ? 49 : 48);
+        h = Math.imul(h, 16777619) >>> 0;
       }
-      shaftOfCol[c] = keyToShaft.get(key);
+      let bucket = buckets.get(h);
+      let found = -1;
+      if (bucket) {
+        for (let bi = 0; bi < bucket.length; bi++) {
+          const sIdx = bucket[bi];
+          const refC = colOfShaft[sIdx];
+          let same = true;
+          for (let r = 0; r < Ry; r++) {
+            if ((matrix[r][c] ? 1 : 0) !== (matrix[r][refC] ? 1 : 0)) { same = false; break; }
+          }
+          if (same) { found = sIdx; break; }
+        }
+      } else {
+        bucket = [];
+        buckets.set(h, bucket);
+      }
+      if (found < 0) {
+        found = colOfShaft.length;
+        colOfShaft.push(c);
+        bucket.push(found);
+      }
+      shaftOfCol[c] = found;
     }
     const minShafts = colOfShaft.length;
+    const pegSkipped = (minShafts > 32 || Rx > 64 || Ry > 64);
     const pegMatrix = [];
-    for (let r = 0; r < Ry; r++) {
-      const row = new Array(minShafts);
-      for (let s = 0; s < minShafts; s++) {
-        row[s] = matrix[r][colOfShaft[s]] ? 1 : 0;
+    if (!pegSkipped) {
+      for (let r = 0; r < Ry; r++) {
+        const row = new Array(minShafts);
+        for (let s = 0; s < minShafts; s++) {
+          row[s] = matrix[r][colOfShaft[s]] ? 1 : 0;
+        }
+        pegMatrix.push(row);
       }
-      pegMatrix.push(row);
     }
-    return { minShafts, shaftOfCol, pegMatrix, isStraightDraw: minShafts === Rx };
+    const result = { minShafts, shaftOfCol, pegMatrix, isStraightDraw: minShafts === Rx, pegSkipped };
+    if (matrix === state.matrix) {
+      _draftPlanCache = { rev: state.matrixRev, rx: Rx, ry: Ry, matRef: matrix, result };
+    }
+    return result;
   }
 
   function getSlotStripeHex(slot, idx) {
@@ -6901,6 +7797,7 @@
   function detectTwillWeave(weaveKey, matrix) {
     const NON_TWILL = new Set(['plain', 'satin_5', 'sateen_5', 'satin_8', 'basket_2_2', 'oxford_2_1', 'warp_rib']);
     if (weaveKey && NON_TWILL.has(weaveKey)) return null;
+    if (Array.isArray(matrix) && (matrix.length > 64 || (matrix[0] && matrix[0].length > 64))) return null;
     if (Array.isArray(matrix) && matrix.length >= 3 && Array.isArray(matrix[0]) && matrix[0].length >= 3) {
       const Ry = matrix.length;
       const Rx = matrix[0].length;
@@ -7206,35 +8103,87 @@
     const h1 = w1 < w1Free ? Math.min((d1 * d1) / w1, d1 * 1.8) : h1Free;
     const h2 = w2 < w2Free ? Math.min((d2 * d2) / w2, d2 * 1.8) : h2Free;
 
-    // Active weave matrix (apply face/back inversion if needed)
+    // Active weave matrix scan stats (cached by matrixRev + side + dims)
     let warpFaceCount = 0;
     let warpTransitions = 0;
     let weftTransitions = 0;
     let maxWarpFloat = 0;
     let maxWeftFloat = 0;
-
-    const activeMat = [];
-    for (let r = 0; r < Ry; r++) {
-      const row = [];
-      for (let c = 0; c < Rx; c++) {
-        row.push(state.side === 'face' ? mat[r][c] : (1 - mat[r][Rx - 1 - c]));
-      }
-      activeMat.push(row);
-      maxWeftFloat = Math.max(maxWeftFloat, maxCyclicRun(row, 0));
-    }
-
-    for (let c = 0; c < Rx; c++) {
-      const col = [];
+    const wScanKey = `${state.matrixRev}|${state.side}|${Rx}|${Ry}`;
+    if (computePhysics._scanKey === wScanKey && computePhysics._scanStats) {
+      const st = computePhysics._scanStats;
+      warpFaceCount = st.warpFaceCount;
+      warpTransitions = st.warpTransitions;
+      weftTransitions = st.weftTransitions;
+      maxWarpFloat = st.maxWarpFloat;
+      maxWeftFloat = st.maxWeftFloat;
+    } else {
+      const isBack = state.side !== 'face';
       for (let r = 0; r < Ry; r++) {
-        const val = activeMat[r][c];
-        const valNextR = activeMat[(r + 1) % Ry][c];
-        const valNextC = activeMat[r][(c + 1) % Rx];
-        col.push(val);
-        warpFaceCount += val;
-        if (val !== valNextR) warpTransitions++;
-        if (val !== valNextC) weftTransitions++;
+        const mRow = mat[r];
+        let runStart = 0;
+        let runVal = isBack ? (1 - mRow[Rx - 1]) : (mRow[0] ? 1 : 0);
+        let curRun = 1;
+        let rowMaxZero = 0;
+        let firstVal = runVal;
+        let firstRun = -1;
+        for (let c = 0; c < Rx; c++) {
+          const val = isBack ? (1 - mRow[Rx - 1 - c]) : (mRow[c] ? 1 : 0);
+          warpFaceCount += val;
+          const nextC = isBack ? (1 - mRow[Rx - 1 - ((c + 1) % Rx)]) : (mRow[(c + 1) % Rx] ? 1 : 0);
+          if (val !== nextC) weftTransitions++;
+          if (c > 0) {
+            if (val === runVal) {
+              curRun++;
+            } else {
+              if (firstRun < 0) firstRun = curRun;
+              if (runVal === 0 && curRun > rowMaxZero) rowMaxZero = curRun;
+              runVal = val;
+              curRun = 1;
+            }
+          }
+        }
+        if (firstRun < 0) {
+          if (firstVal === 0) rowMaxZero = Rx;
+        } else {
+          if (runVal === 0 && curRun > rowMaxZero) rowMaxZero = curRun;
+          if (runVal === 0 && firstVal === 0 && (curRun + firstRun) > rowMaxZero) rowMaxZero = curRun + firstRun;
+        }
+        if (rowMaxZero > maxWeftFloat) maxWeftFloat = rowMaxZero;
       }
-      maxWarpFloat = Math.max(maxWarpFloat, maxCyclicRun(col, 1));
+
+      for (let c = 0; c < Rx; c++) {
+        const srcC = isBack ? (Rx - 1 - c) : c;
+        let firstVal = isBack ? (1 - mat[0][srcC]) : (mat[0][srcC] ? 1 : 0);
+        let runVal = firstVal;
+        let curRun = 1;
+        let colMaxOne = 0;
+        let firstRun = -1;
+        for (let r = 0; r < Ry; r++) {
+          const val = isBack ? (1 - mat[r][srcC]) : (mat[r][srcC] ? 1 : 0);
+          const nextR = isBack ? (1 - mat[(r + 1) % Ry][srcC]) : (mat[(r + 1) % Ry][srcC] ? 1 : 0);
+          if (val !== nextR) warpTransitions++;
+          if (r > 0) {
+            if (val === runVal) {
+              curRun++;
+            } else {
+              if (firstRun < 0) firstRun = curRun;
+              if (runVal === 1 && curRun > colMaxOne) colMaxOne = curRun;
+              runVal = val;
+              curRun = 1;
+            }
+          }
+        }
+        if (firstRun < 0) {
+          if (firstVal === 1) colMaxOne = Ry;
+        } else {
+          if (runVal === 1 && curRun > colMaxOne) colMaxOne = curRun;
+          if (runVal === 1 && firstVal === 1 && (curRun + firstRun) > colMaxOne) colMaxOne = curRun + firstRun;
+        }
+        if (colMaxOne > maxWarpFloat) maxWarpFloat = colMaxOne;
+      }
+      computePhysics._scanKey = wScanKey;
+      computePhysics._scanStats = { warpFaceCount, warpTransitions, weftTransitions, maxWarpFloat, maxWeftFloat };
     }
 
     const totalCells = Rx * Ry;
@@ -7354,9 +8303,22 @@
     const lumF = relLuminance(hexToRgb(state.weftColor));
     const colorContrastPct = Math.round(Math.abs(lumW - lumF) * 100);
 
-    // Twill line angle readout
+    // Twill line angle readout (cached by matrixRev + side + weaveKey; short-circuits > 64)
     const effKey = (state.side === 'face' || (state.weaveKey && !state.weaveKey.startsWith('twill'))) ? state.weaveKey : null;
-    const twillDet = detectTwillWeave(effKey, activeMat);
+    let twillDet = null;
+    if (Rx <= 64 && Ry <= 64) {
+      const twillKey = `${state.matrixRev}|${state.side}|${effKey || ''}|${Rx}|${Ry}`;
+      if (computePhysics._twillKey === twillKey) {
+        twillDet = computePhysics._twillVal;
+      } else {
+        const twillMat = state.side === 'face'
+          ? mat
+          : mat.map(row => row.slice().reverse().map(v => v ? 0 : 1));
+        twillDet = detectTwillWeave(effKey, twillMat);
+        computePhysics._twillKey = twillKey;
+        computePhysics._twillVal = twillDet;
+      }
+    }
     const stepX = twillDet ? Math.max(1, Math.abs(twillDet.stepX)) : 1;
     const stepY = twillDet ? Math.max(1, Math.abs(twillDet.stepY)) : 1;
     const angleDeg = Math.atan((stepY * warpEpcEff) / (stepX * weftPpcEff)) * (180 / Math.PI);
@@ -7391,6 +8353,7 @@
       warpGsm, weftGsm, totalGsm, ozYd2,
       c1, c2, coverTotal, porosity, K1, K2, Kc, peirceJam,
       warpFacePct, weftFacePct, maxWarpFloat, maxWeftFloat, meanWarpFloat, meanWeftFloat,
+      harnessSpec: computeHarnessSpec(Rx, Ry, draftPlan.minShafts, maxWarpFloat, maxWeftFloat),
       warpTpm, weftTpm, warpTwistAngleDeg, weftTwistAngleDeg,
       warpTwistNorm, weftTwistNorm, colorContrastPct,
       drapeStiffness, drapeCoeff, foldCount, edgeCurl: 0,
@@ -7855,7 +8818,17 @@
       if (isWarp && state.side === 'back') {
         colorIdx = tileWrap ? (tileWrap.tilesX - 1 - hit.tIdx) : (-1 - hit.tIdx);
       }
-      const baseSrc = getThreadColor(colorIdx, rgb1, rgb2, pattern, customOrder, isWarp ? warpPaletteRgbs : weftPaletteRgbs);
+      let baseSrc = getThreadColor(colorIdx, rgb1, rgb2, pattern, customOrder, isWarp ? warpPaletteRgbs : weftPaletteRgbs);
+      // Optional per-cell Jacquard / Brocade color override (cPal + cMap)
+      if (!isWarp && state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === Rx * Ry) {
+        const cxRaw = wrapMod(Math.floor(xMm / p1), Rx);
+        const cx = state.side === 'back' ? (Rx - 1 - cxRaw) : cxRaw;
+        const cy = wrapMod(-Math.floor(yMm / p2), Ry);
+        const cIdx = state.wovenColorMap[cy * Rx + cx];
+        if (cIdx < state.wovenColorPal.length) {
+          baseSrc = hexToRgb(state.wovenColorPal[cIdx]);
+        }
+      }
       const melAlong = (!isWarp && state.side === 'back')
         ? (tileWrap ? tileWrap.tileMmW - alongMm : -alongMm)
         : alongMm;
@@ -8246,33 +9219,46 @@
           phiDeg: 0
         };
 
-    // Matrix analysis: K, P, T, M, I counts & K<->P rib transitions
+    // Matrix analysis: K, P, T, M, I counts & K<->P rib transitions (cached by knitMatrixRev + bedMode + gating)
     const mat = state.knitMatrix;
     const Ry = mat.length;
     const Rx = mat[0].length;
     const totalCells = Rx * Ry;
+    const kScanKey = `${state.knitMatrixRev}|${state.knitBedMode}|${state.knitGating}|${state.knitStructure === 'custom' ? 1 : 0}|${Rx}|${Ry}`;
     let cntK = 0, cntP = 0, cntT = 0, cntM = 0, cntI = 0;
     let kpTrans = 0;
     let inlayRows = 0;
-    const colPShare = new Array(Rx).fill(0);
-
-    for (let r = 0; r < Ry; r++) {
-      let rowHasI = false;
-      for (let c = 0; c < Rx; c++) {
-        const rawCh = mat[r][c];
-        // On a Single Bed machine, purl stitches ('P') are coerced safely to knit ('K'), except in explicit custom matrices
-        const allowPurl = isDoubleBed || state.knitStructure === 'custom';
-        const ch = isInterlockGating ? 'K' : ((!allowPurl && rawCh === 'P') ? 'K' : rawCh);
-        const rawNext = mat[r][(c + 1) % Rx];
-        const nextC = isInterlockGating ? 'K' : ((!allowPurl && rawNext === 'P') ? 'K' : rawNext);
-        if (ch === 'K') cntK++;
-        else if (ch === 'P') { cntP++; colPShare[c]++; }
-        else if (ch === 'T') cntT++;
-        else if (ch === 'M') cntM++;
-        else if (ch === 'I') { cntI++; rowHasI = true; }
-        if ((ch === 'K' && nextC === 'P') || (ch === 'P' && nextC === 'K')) kpTrans++;
+    let maxKnitFloat = 0;
+    let colPShare;
+    if (computeKnitPhysics._scanKey === kScanKey && computeKnitPhysics._scanStats) {
+      const ks = computeKnitPhysics._scanStats;
+      cntK = ks.cntK; cntP = ks.cntP; cntT = ks.cntT; cntM = ks.cntM; cntI = ks.cntI;
+      kpTrans = ks.kpTrans; inlayRows = ks.inlayRows; maxKnitFloat = ks.maxKnitFloat;
+      colPShare = ks.colPShare;
+    } else {
+      colPShare = new Array(Rx).fill(0);
+      const allowPurl = isDoubleBed || state.knitStructure === 'custom';
+      for (let r = 0; r < Ry; r++) {
+        let rowHasI = false;
+        let missRun = 0;
+        const mRow = mat[r];
+        for (let c = 0; c < Rx; c++) {
+          const rawCh = mRow[c];
+          const ch = isInterlockGating ? 'K' : ((!allowPurl && rawCh === 'P') ? 'K' : rawCh);
+          const rawNext = mRow[(c + 1) % Rx];
+          const nextC = isInterlockGating ? 'K' : ((!allowPurl && rawNext === 'P') ? 'K' : rawNext);
+          if (ch === 'K') { cntK++; missRun = 0; }
+          else if (ch === 'P') { cntP++; colPShare[c]++; missRun = 0; }
+          else if (ch === 'T') { cntT++; missRun = 0; }
+          else if (ch === 'M') { cntM++; missRun++; if (missRun > maxKnitFloat) maxKnitFloat = missRun; }
+          else if (ch === 'I') { cntI++; rowHasI = true; missRun = 0; }
+          else missRun = 0;
+          if ((ch === 'K' && nextC === 'P') || (ch === 'P' && nextC === 'K')) kpTrans++;
+        }
+        if (rowHasI) inlayRows++;
       }
-      if (rowHasI) inlayRows++;
+      computeKnitPhysics._scanKey = kScanKey;
+      computeKnitPhysics._scanStats = { cntK, cntP, cntT, cntM, cntI, kpTrans, inlayRows, maxKnitFloat, colPShare };
     }
 
     const inlayCourseFrac = inlayRows / Ry;
@@ -8392,7 +9378,7 @@
       stitchLenMm, effectiveCellLenMm, tightnessK, gaugeE,
       gsmMain, gsmInlay, gsmElastane, totalGsm, ozYd2,
       coverTotal, porosity, ribContractionPct, clothThickness,
-      activeFaceKnitPct, cntK, cntP, cntT, cntM, cntI, inlayCourseFrac,
+      activeFaceKnitPct, cntK, cntP, cntT, cntM, cntI, inlayCourseFrac, maxKnitFloat,
       knitTpm, knitTwistAngleDeg, knitTwistNorm, spiralityDeg,
       drapeStiffness, drapeCoeff, foldCount, edgeCurl,
       loopCrowdingRatio, colPShare, solverInfo, Rx, Ry
@@ -9145,18 +10131,24 @@
     const segIFace = toSegs(KNIT_SPLINE_RAW.I_FACE, 1, 0);
     const segBackBed = toSegs(shapedK, 0.72, -0.78);
 
+    const hasUniformCols = phys.ribContractionPct <= 12;
     function findBaseCol(xMm) {
       const repW = colLayout.repeatWidthMm;
       const tileCycle = Math.floor(xMm / repW);
       const localX = xMm - tileCycle * repW;
-      let colInRep = 0;
-      for (let i = 0; i < Rx; i++) {
-        if (localX >= colLayout.xStarts[i] && localX < colLayout.xStarts[i + 1]) {
-          colInRep = i;
-          break;
-        }
+      if (hasUniformCols) {
+        const c = Math.floor(localX / Math.max(1e-6, phys.pitchW));
+        return tileCycle * Rx + (c < 0 ? 0 : (c >= Rx ? Rx - 1 : c));
       }
-      return tileCycle * Rx + colInRep;
+      // O(log Rx) binary search on non-uniform rib-contracted column layout
+      const xs = colLayout.xStarts;
+      let lo = 0, hi = Rx - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (xs[mid] <= localX) lo = mid;
+        else hi = mid - 1;
+      }
+      return tileCycle * Rx + lo;
     }
 
     function cellXOrigin(absC) {
@@ -9381,7 +10373,16 @@
       const fibN = smoothNoise1D(nyPly * 7.0 + hit.sCourseMm * 1.2 + wrapC * 5.3 + wrapR * 2.9, 1301) - 0.5;
       const fibShade = 1 + fibN * (props.isFil ? 0.08 : (0.10 + 0.35 * stapleLegacy));
 
-      const baseSrc = getKnitColor(patWrapC, wrapR, hit.isInlay, mainRgb1, mainRgb2, phys, knitPaletteRgbs);
+      let baseSrc = getKnitColor(patWrapC, wrapR, hit.isInlay, mainRgb1, mainRgb2, phys, knitPaletteRgbs);
+      // Optional per-cell Knit Jacquard feeder color override (cPal + cMap)
+      if (!hit.isInlay && state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === Rx * Ry) {
+        const mc = wrapMod(hit.absC, Rx);
+        const mr = wrapMod(hit.absR, Ry);
+        const cIdx = state.knitColorMap[mr * Rx + mc];
+        if (cIdx < state.knitColorPal.length) {
+          baseSrc = hexToRgb(state.knitColorPal[cIdx]);
+        }
+      }
       const mxQ = tileWrap ? Math.floor(wrapMod(xMm / tileWrap.tileMmW, 1) * Math.max(1, Math.round(tileWrap.tileMmW * 20))) : Math.round(xMm * 20);
       const myQ = tileWrap ? Math.floor(wrapMod(yMm / tileWrap.tileMmH, 1) * Math.max(1, Math.round(tileWrap.tileMmH * 20))) : Math.round(yMm * 20);
       const melShade = (hit.isInlay && state.side === 'back') ? (0.94 + 0.08 * hash2D(mxQ, myQ)) : 1.0;
@@ -9403,7 +10404,15 @@
       );
     }
 
-    const rowHasIArr = state.knitMatrix.map(row => row.includes('I'));
+    const rowHasIKey = `${state.knitMatrixRev}|${Rx}|${Ry}`;
+    let rowHasIArr;
+    if (renderKnitSampleGrid._rowHasIKey === rowHasIKey && renderKnitSampleGrid._rowHasIArr) {
+      rowHasIArr = renderKnitSampleGrid._rowHasIArr;
+    } else {
+      rowHasIArr = state.knitMatrix.map(row => row.includes('I'));
+      renderKnitSampleGrid._rowHasIKey = rowHasIKey;
+      renderKnitSampleGrid._rowHasIArr = rowHasIArr;
+    }
     const hasTuck = phys.cntT > 0;
     const minDr = Math.min(hasTuck ? -2 : -1, -drExt);
 
@@ -9923,6 +10932,179 @@
     return clamp(rawPer > 0 ? rawPer : structPer, 1, MAX_STRIPE_REPEAT);
   }
 
+  // Fast analytical macro-Jacquard pixel kernel for large repeats (Rx > 48 || Ry > 48) when pxPerPitch < 4.2
+  function renderMacroJacquardWoven(buf, width, height, tileMmW, tileMmH, tilesX, tilesY, phys) {
+    const { Rx, Ry } = phys;
+    const mat = state.matrix;
+    const isBack = state.side !== 'face';
+    const wRgb1 = hexToRgb(state.warpColor);
+    const fRgb1 = hexToRgb(state.weftColor);
+    const wRgb2 = hexToRgb(state.warpColor2);
+    const fRgb2 = hexToRgb(state.weftColor2);
+    const wPat = state.warpPattern, fPat = state.weftPattern;
+    const wCust = state.warpCustomOrder, fCust = state.weftCustomOrder;
+    const wPal = wPat === 'custom_order' ? buildSlotPaletteRgbs('warp') : null;
+    const fPal = fPat === 'custom_order' ? buildSlotPaletteRgbs('weft') : null;
+    const hasCMap = state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === Rx * Ry;
+    const cPalRgb = hasCMap ? state.wovenColorPal.map(h => hexToRgb(h)) : null;
+    const cMap = hasCMap ? state.wovenColorMap : null;
+
+    // Precompute warp/weft thread base colors along repeat
+    const warpColCache = new Array(tilesX);
+    for (let x = 0; x < tilesX; x++) {
+      const ci = isBack ? (tilesX - 1 - x) : x;
+      warpColCache[x] = (wPat === 'solid' || wPat === 'melange') ? wRgb1 : getThreadColor(ci, wRgb1, wRgb2, wPat, wCust, wPal);
+    }
+    const weftColCache = new Array(tilesY);
+    for (let y = 0; y < tilesY; y++) {
+      weftColCache[y] = (fPat === 'solid' || fPat === 'melange') ? fRgb1 : getThreadColor(y, fRgb1, fRgb2, fPat, fCust, fPal);
+    }
+
+    // Light direction factor for crisp warp-vs-weft anisotropic sheen contrast
+    const azRad = (state.lightAzimuth * Math.PI) / 180;
+    const elRad = (state.lightElev * Math.PI) / 180;
+    const Lx = Math.cos(elRad) * Math.cos(azRad);
+    const Ly = Math.cos(elRad) * Math.sin(azRad);
+    const Lz = Math.sin(elRad);
+    const warpSheen = 0.88 + 0.18 * (Math.abs(Ly) * 0.4 + Math.abs(Lx) * 0.6 + Lz * 0.2);
+    const weftSheen = 0.88 + 0.18 * (Math.abs(Lx) * 0.4 + Math.abs(Ly) * 0.6 + Lz * 0.2);
+    const invW = tilesX / width;
+    const invH = tilesY / height;
+    const pxPerEnd = width / tilesX;
+    const pxPerPick = height / tilesY;
+    const cellRelief = pxPerEnd >= 1.5 && pxPerPick >= 1.5;
+
+    let ptr = 0;
+    for (let py = 0; py < height; py++) {
+      const fy = (py + 0.5) * invH;
+      const iy = fy | 0;
+      const fracY = fy - iy;
+      const mr = (Ry - 1 - (iy % Ry) + Ry) % Ry;
+      const mRow = mat[mr];
+      const fBase = weftColCache[iy % tilesY];
+      const cRowOff = mr * Rx;
+      for (let px = 0; px < width; px++) {
+        const fx = (px + 0.5) * invW;
+        const ix = fx | 0;
+        const fracX = fx - ix;
+        const mc = ix % Rx;
+        const val = isBack ? (1 - mRow[Rx - 1 - mc]) : (mRow[mc] ? 1 : 0);
+        let r, g, b;
+        if (val) {
+          const wBase = warpColCache[ix % tilesX];
+          let sh = warpSheen;
+          if (cellRelief) {
+            const u = (fracX - 0.5) * 2;
+            const cyl = 0.78 + 0.28 * Math.sqrt(Math.max(0.05, 1 - u * u));
+            const edge = (mRow[(mc + 1) % Rx] !== mRow[mc] && fracX > 0.82) ? 0.90 : 1.0;
+            sh *= cyl * edge;
+          } else {
+            // Subtle interlacing contrast even at sub-pixel scale
+            sh *= ((ix + iy) & 1) ? 0.96 : 1.04;
+          }
+          r = wBase[0] * sh; g = wBase[1] * sh; b = wBase[2] * sh;
+        } else {
+          let base = fBase;
+          if (hasCMap) {
+            const cIdx = cMap[cRowOff + (isBack ? (Rx - 1 - mc) : mc)];
+            if (cIdx < cPalRgb.length) base = cPalRgb[cIdx];
+          }
+          let sh = weftSheen * 0.95;
+          if (cellRelief) {
+            const v = (fracY - 0.5) * 2;
+            const cyl = 0.78 + 0.28 * Math.sqrt(Math.max(0.05, 1 - v * v));
+            sh *= cyl;
+          } else {
+            sh *= ((ix + iy) & 1) ? 1.03 : 0.95;
+          }
+          r = base[0] * sh; g = base[1] * sh; b = base[2] * sh;
+        }
+        buf[ptr++] = r > 255 ? 255 : (r < 0 ? 0 : r);
+        buf[ptr++] = g > 255 ? 255 : (g < 0 ? 0 : g);
+        buf[ptr++] = b > 255 ? 255 : (b < 0 ? 0 : b);
+        buf[ptr++] = 255;
+      }
+    }
+  }
+
+  function renderMacroJacquardKnit(buf, width, height, tileMmW, tileMmH, tilesX, tilesY, phys) {
+    const { Rx, Ry } = phys;
+    const mat = state.knitMatrix;
+    const isBack = state.side !== 'face';
+    const allowPurl = phys.isDoubleBed || state.knitStructure === 'custom';
+    const mainRgb1 = hexToRgb(state.knitColor);
+    const mainRgb2 = hexToRgb(state.knitColor2);
+    const hasCMap = state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === Rx * Ry;
+    const cPalRgb = hasCMap ? state.knitColorPal.map(h => hexToRgb(h)) : null;
+    const cMap = hasCMap ? state.knitColorMap : null;
+    const invW = tilesX / width;
+    const invH = tilesY / height;
+    const cellRelief = (width / tilesX) >= 1.5 && (height / tilesY) >= 1.5;
+
+    let ptr = 0;
+    for (let py = 0; py < height; py++) {
+      const fy = (py + 0.5) * invH;
+      const iy = fy | 0;
+      const fracY = fy - iy;
+      const mr = (Ry - 1 - (iy % Ry) + Ry) % Ry;
+      const mRow = mat[mr];
+      const cRowOff = mr * Rx;
+      for (let px = 0; px < width; px++) {
+        const fx = (px + 0.5) * invW;
+        const ix = fx | 0;
+        const fracX = fx - ix;
+        const mc = ix % Rx;
+        const srcC = isBack ? (Rx - 1 - mc) : mc;
+        let ch = mRow[srcC] || 'K';
+        if (phys.isInterlockGating) ch = 'K';
+        else if (!allowPurl && ch === 'P') ch = 'K';
+        if (isBack) {
+          if (ch === 'K') ch = 'P';
+          else if (ch === 'P') ch = 'K';
+        }
+        let base = mainRgb1;
+        if (ch === 'I') base = mainRgb2;
+        else if (hasCMap) {
+          const cIdx = cMap[cRowOff + srcC];
+          if (cIdx < cPalRgb.length) base = cPalRgb[cIdx];
+        } else if (state.knitPattern === 'stripe2' && (iy & 2)) base = mainRgb2;
+        else if (state.knitPattern === 'stripe4' && (iy & 4)) base = mainRgb2;
+
+        let sh = 1.0;
+        if (ch === 'K') {
+          if (cellRelief) {
+            // Subtle V-wale shading
+            const vx = Math.abs(fracX - 0.5) * 2;
+            const vWave = Math.abs(vx - (0.35 + 0.3 * (1 - fracY)));
+            sh = 0.78 + 0.32 * (1 - Math.min(1, vWave * 2.2));
+          } else {
+            sh = 1.03;
+          }
+        } else if (ch === 'P') {
+          if (cellRelief) {
+            const pWave = Math.sin(fracY * Math.PI);
+            sh = 0.70 + 0.28 * pWave;
+          } else {
+            sh = 0.84;
+          }
+        } else if (ch === 'T') {
+          sh = 0.88;
+        } else if (ch === 'M') {
+          sh = 0.74;
+        } else if (ch === 'I') {
+          sh = 0.96;
+        }
+        if ((iy & 1) === 1 && !cellRelief) sh *= 0.95;
+
+        const r = base[0] * sh, g = base[1] * sh, b = base[2] * sh;
+        buf[ptr++] = r > 255 ? 255 : (r < 0 ? 0 : r);
+        buf[ptr++] = g > 255 ? 255 : (g < 0 ? 0 : g);
+        buf[ptr++] = b > 255 ? 255 : (b < 0 ? 0 : b);
+        buf[ptr++] = 255;
+      }
+    }
+  }
+
   function buildMipmappedTile(phys, isFast = false) {
     const rawEpd = (phys.warpEpcEff || state.warpEpc) / Math.max(0.5, phys.reedDpcEff || state.reedDpc);
     const epd = clamp((Number.isFinite(rawEpd) && rawEpd > 0) ? rawEpd : 1, 0.25, 32);
@@ -9933,20 +11115,21 @@
     const reedRepeatEnds = epd <= 1.02 ? 1 : clamp(Math.max(1, Math.round(epd * reedScale)), 1, 64);
     const rxInt = Math.max(1, Math.round(Number(phys.Rx) || 1));
     const ryInt = Math.max(1, Math.round(Number(phys.Ry) || 1));
+    const isLargeRepeat = (rxInt > 48 || ryInt > 48);
     const patX = Math.max(1, Math.round(Number(getPatternPeriod(state.warpPattern, state.warpCustomOrder)) || 1));
     const patY = Math.max(1, Math.round(Number(getPatternPeriod(state.weftPattern, state.weftCustomOrder)) || 1));
-    const rawPerX = lcm(lcm(rxInt, patX), reedRepeatEnds);
-    const rawPerY = lcm(ryInt, patY);
+    const rawPerX = isLargeRepeat ? rxInt : lcm(lcm(rxInt, patX), reedRepeatEnds);
+    const rawPerY = isLargeRepeat ? ryInt : lcm(ryInt, patY);
     const perX = resolveSafeTilePeriod(rawPerX, patX, rxInt);
     const perY = resolveSafeTilePeriod(rawPerY, patY, ryInt);
     const maxMultX = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perX));
     const maxMultY = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perY));
-    let multX = Math.min(maxMultX, Math.max(1, Math.ceil(16 / perX)));
-    let multY = Math.min(maxMultY, Math.max(1, Math.ceil(16 / perY)));
-    if (state.weftPattern === 'melange') {
+    let multX = isLargeRepeat ? 1 : Math.min(maxMultX, Math.max(1, Math.ceil(16 / perX)));
+    let multY = isLargeRepeat ? 1 : Math.min(maxMultY, Math.max(1, Math.ceil(16 / perY)));
+    if (!isLargeRepeat && state.weftPattern === 'melange') {
       multX = Math.min(maxMultX, Math.max(multX, Math.min(Math.ceil(48 / perX), Math.ceil(12 / Math.max(0.15, perX * phys.p1)))));
     }
-    if (state.warpPattern === 'melange') {
+    if (!isLargeRepeat && state.warpPattern === 'melange') {
       multY = Math.min(maxMultY, Math.max(multY, Math.min(Math.ceil(48 / perY), Math.ceil(12 / Math.max(0.15, perY * phys.p2)))));
     }
     const tilesX = perX * multX;
@@ -9956,8 +11139,8 @@
     const tileMmH = Math.max(1e-3, tilesY * phys.p2);
 
     const desiredPxPerMm = (isFast ? 10 : 16) / Math.max(1e-3, Math.min(phys.p1, phys.p2));
-    const maxDimPx = isFast ? 960 : 2560;
-    const maxAreaPx = isFast ? 36000 : 230400;
+    const maxDimPx = isFast ? 960 : 1920;
+    const maxAreaPx = isFast ? 480000 : 1843200;
     const minShortPx = isFast ? 40 : 80;
     const hardCapScale = Math.min(
       maxDimPx / Math.max(tileMmW, tileMmH),
@@ -9974,12 +11157,17 @@
     const tCtx = tileCanvas.getContext('2d', { willReadFrequently: true });
     const img = tCtx.createImageData(targetPxW, targetPxH);
 
-    const mmPerPxX = tileMmW / targetPxW;
-    const mmPerPxY = tileMmH / targetPxH;
-    const tileSub = isFast ? 1 : ((targetPxW * targetPxH <= 80000) ? 2 : 1);
-    renderSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, tileSub, {
-      tilesX, tilesY, tileMmW, tileMmH
-    });
+    const pxPerPitch = Math.min(targetPxW / Math.max(1, tilesX), targetPxH / Math.max(1, tilesY));
+    if (isLargeRepeat && pxPerPitch < 4.2) {
+      renderMacroJacquardWoven(img.data, targetPxW, targetPxH, tileMmW, tileMmH, tilesX, tilesY, phys);
+    } else {
+      const mmPerPxX = tileMmW / targetPxW;
+      const mmPerPxY = tileMmH / targetPxH;
+      const tileSub = isFast ? 1 : ((targetPxW * targetPxH <= 80000) ? 2 : 1);
+      renderSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, tileSub, {
+        tilesX, tilesY, tileMmW, tileMmH
+      });
+    }
     tCtx.putImageData(img, 0, 0);
 
     return {
@@ -10003,21 +11191,22 @@
     const pPer = getKnitPatternPeriod();
     const rxInt = Math.max(1, Math.round(Number(phys.Rx) || 1));
     const ryInt = Math.max(1, Math.round(Number(phys.Ry) || 1));
+    const isLargeRepeat = (rxInt > 48 || ryInt > 48);
     const pxInt = Math.max(1, Math.round(Number(pPer.x) || 1));
     const pyInt = Math.max(1, Math.round(Number(pPer.y) || 1));
-    const rawPerX = lcm(rxInt, pxInt);
-    const rawPerY = lcm(ryInt, pyInt);
+    const rawPerX = isLargeRepeat ? rxInt : lcm(rxInt, pxInt);
+    const rawPerY = isLargeRepeat ? ryInt : lcm(ryInt, pyInt);
     const perX = resolveSafeTilePeriod(rawPerX, pxInt, rxInt);
     const perY = resolveSafeTilePeriod(rawPerY, pyInt, ryInt);
     const colLayout = buildKnitColumnLayout(phys);
     const maxMultX = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perX));
     const maxMultYCap = Math.max(1, Math.floor(MAX_STRIPE_REPEAT / perY));
-    const multX = Math.min(maxMultX, Math.max(1, Math.ceil(8 / perX)));
-    let multY = Math.min(maxMultYCap, Math.max(1, Math.ceil(8 / perY)));
-    if (state.knitPattern === 'melange') {
+    const multX = isLargeRepeat ? 1 : Math.min(maxMultX, Math.max(1, Math.ceil(8 / perX)));
+    let multY = isLargeRepeat ? 1 : Math.min(maxMultYCap, Math.max(1, Math.ceil(8 / perY)));
+    if (!isLargeRepeat && state.knitPattern === 'melange') {
       multY = Math.min(maxMultYCap, Math.max(multY, Math.min(Math.ceil(28 / perY), Math.ceil(12 / Math.max(0.15, perY * phys.pitchC)))));
     }
-    if (Math.abs(phys.spiralityDeg || 0) >= 1.5 && perY <= 96) {
+    if (!isLargeRepeat && Math.abs(phys.spiralityDeg || 0) >= 1.5 && perY <= 96) {
       const absTan = Math.abs(Math.tan(((phys.spiralityDeg || 0) * Math.PI) / 180));
       const maxMultY = Math.max(multY, Math.min(48, Math.floor(Math.min(MAX_STRIPE_REPEAT, 96) / perY)));
       let bestMultY = multY;
@@ -10041,8 +11230,8 @@
     const tileMmH = Math.max(1e-3, tilesY * phys.pitchC);
 
     const desiredPxPerMm = (isFast ? 14 : 24) / Math.max(1e-3, Math.min(phys.pitchW, phys.pitchC));
-    const maxDimPx = isFast ? 960 : 2560;
-    const maxAreaPx = isFast ? 36000 : 230400;
+    const maxDimPx = isFast ? 960 : 1920;
+    const maxAreaPx = isFast ? 480000 : 1843200;
     const minShortPx = isFast ? 40 : 80;
     const hardCapScale = Math.min(
       maxDimPx / Math.max(tileMmW, tileMmH),
@@ -10059,12 +11248,17 @@
     const tCtx = tileCanvas.getContext('2d', { willReadFrequently: true });
     const img = tCtx.createImageData(targetPxW, targetPxH);
 
-    const mmPerPxX = tileMmW / targetPxW;
-    const mmPerPxY = tileMmH / targetPxH;
-    const tileSub = isFast ? 1 : ((targetPxW * targetPxH <= 50000) ? 2 : 1);
-    renderKnitSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, tileSub, {
-      tilesX, tilesY, tileMmW, tileMmH
-    });
+    const pxPerPitch = Math.min(targetPxW / Math.max(1, tilesX), targetPxH / Math.max(1, tilesY));
+    if (isLargeRepeat && pxPerPitch < 4.2) {
+      renderMacroJacquardKnit(img.data, targetPxW, targetPxH, tileMmW, tileMmH, tilesX, tilesY, phys);
+    } else {
+      const mmPerPxX = tileMmW / targetPxW;
+      const mmPerPxY = tileMmH / targetPxH;
+      const tileSub = isFast ? 1 : ((targetPxW * targetPxH <= 50000) ? 2 : 1);
+      renderKnitSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, tileSub, {
+        tilesX, tilesY, tileMmW, tileMmH
+      });
+    }
     tCtx.putImageData(img, 0, 0);
 
     return {
@@ -10085,7 +11279,8 @@
       ? JSON.stringify([
           'k', state.side, qAz, qEl, bg,
           state.lightSource,
-          state.knitStructure, state.knitBedMode, state.knitGating, state.knitMatrix,
+          state.knitStructure, state.knitBedMode, state.knitGating,
+          state.knitMatrixRev, phys.Rx, phys.Ry, state.jacquardColorRev,
           phys.tex, phys.inlayTex, phys.elastanePct,
           state.knitFiber, state.knitPattern, state.knitCustomOrder, state.knitColor, state.knitColor2, state.knitExtraColors, state.knitMelangePct, state.knitPly,
           phys.wpc, phys.cpc, phys.stitchLenMm, phys.spiralityDeg || 0,
@@ -10094,7 +11289,8 @@
       : JSON.stringify([
           'w', state.side, qAz, qEl, bg,
           state.lightSource,
-          state.matrix, state.warpTex, state.warpEpc, state.reedDpc, state.healdDpc, state.endsPerDent,
+          state.matrixRev, phys.Rx, phys.Ry, state.jacquardColorRev,
+          state.warpTex, state.warpEpc, state.reedDpc, state.healdDpc, state.endsPerDent,
           state.warpFiber, state.warpPattern, state.warpCustomOrder, state.warpMelangePct, state.warpPly,
           state.warpColor, state.warpColor2, state.warpExtraColors, state.weftTex, state.weftPpc, state.weftFiber,
           state.weftPattern, state.weftCustomOrder, state.weftMelangePct, state.weftPly,
@@ -12012,19 +13208,7 @@
       knitStructSel.add(new Option(ks.name, key));
     }
 
-    const colsSel = document.getElementById('repeatCols');
-    const rowsSel = document.getElementById('repeatRows');
-    for (let n = 2; n <= 12; n++) {
-      colsSel.add(new Option(String(n), String(n)));
-      rowsSel.add(new Option(String(n), String(n)));
-    }
-
-    const kColsSel = document.getElementById('knitRepeatCols');
-    const kRowsSel = document.getElementById('knitRepeatRows');
-    for (let n = 2; n <= 8; n++) {
-      kColsSel.add(new Option(String(n), String(n)));
-      kRowsSel.add(new Option(String(n), String(n)));
-    }
+    // #repeatCols, #repeatRows, #knitRepeatCols, #knitRepeatRows are now <input type="number" min="1" max="1344">
 
     // Preset chips (8 Woven + 6 Knitted, in a single left-aligned scroll row)
     const presetStrip = document.getElementById('presetStrip');
@@ -12087,10 +13271,40 @@
     buildSwatches('knitSwatches', hex => pickSwatchColor('knit', hex));
   }
 
-  function renderDraftGrid() {
-    const grid = document.getElementById('draftGrid');
+  function isWovenCanvasCadActive() {
     const Ry = state.matrix.length;
     const Rx = state.matrix[0].length;
+    return state.wovenCanvasCad || Rx > 32 || Ry > 32;
+  }
+
+  function isKnitCanvasCadActive() {
+    const Ry = state.knitMatrix.length;
+    const Rx = state.knitMatrix[0].length;
+    return state.knitCanvasCad || Rx > 32 || Ry > 32;
+  }
+
+  function renderDraftGrid() {
+    const Ry = state.matrix.length;
+    const Rx = state.matrix[0].length;
+    const badge = document.getElementById('weaveRepeatBadge');
+    if (badge) badge.textContent = `${Rx} × ${Ry}`;
+    const useCanvas = isWovenCanvasCadActive();
+    const cadPanel = document.getElementById('wovenCadPanel');
+    const domWrap = document.getElementById('wovenDomGridWrap');
+    const cadBtn = document.getElementById('wovenCanvasCadBtn');
+    const hint = document.getElementById('wovenDraftHint');
+    if (cadPanel) cadPanel.classList.toggle('hidden', !useCanvas);
+    if (domWrap) domWrap.classList.toggle('hidden', useCanvas);
+    if (cadBtn) cadBtn.classList.toggle('is-active', useCanvas);
+    if (hint) hint.textContent = useCanvas ? 'Canvas CAD active — paint or drag cyan 3D window' : 'Click cells to customize interlacing';
+    clampJacquardWindow(false);
+
+    if (useCanvas) {
+      if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+      return;
+    }
+
+    const grid = document.getElementById('draftGrid');
     grid.style.gridTemplateColumns = `repeat(${Rx}, minmax(20px, 24px))`;
     grid.innerHTML = '';
 
@@ -12106,6 +13320,7 @@
         cell.addEventListener('click', () => {
           const nextVal = state.matrix[r][c] ? 0 : 1;
           state.matrix[r][c] = nextVal;
+          bumpMatrixRev();
           cell.setAttribute('aria-label', `Warp ${c + 1}, Weft ${r + 1}: ${nextVal ? 'Warp Over' : 'Weft Over'}`);
           cell.className = nextVal ? 'draft-cell ui-draft-warp' : 'draft-cell ui-draft-weft';
           state.weaveKey = 'custom';
@@ -12116,7 +13331,6 @@
         grid.appendChild(cell);
       }
     }
-    document.getElementById('weaveRepeatBadge').textContent = `${Rx} × ${Ry}`;
   }
 
   function renderDraftAndPegPlan(phys) {
@@ -12125,8 +13339,37 @@
     const Rx = state.matrix[0].length;
     const Ry = state.matrix.length;
     const S = dp.minShafts;
-    document.getElementById('minShaftsBadge').textContent = `${S} Shaft${S > 1 ? 's' : ''}`;
+    const maxW = (phys && phys.maxWarpFloat) || 0;
+    const maxF = (phys && phys.maxWeftFloat) || 0;
+    const hs = (phys && phys.harnessSpec) || computeHarnessSpec(Rx, Ry, S, maxW, maxF);
+
+    const modEl = document.getElementById('jqHarnessModule');
+    const castEl = document.getElementById('jqHarnessCastings');
+    const actEl = document.getElementById('jqHarnessActive');
+    const fltEl = document.getElementById('jqHarnessFloat');
+    if (modEl) modEl.textContent = `${hs.module} hooks`;
+    if (castEl) castEl.textContent = `${hs.castings}×`;
+    if (actEl) actEl.textContent = String(hs.activeHooks);
+    if (fltEl) fltEl.textContent = `${maxW}W / ${maxF}F`;
+
+    const fBadge = document.getElementById('wovenFloatQaBadge');
+    if (fBadge) {
+      const thresh = clamp(Number(state.wovenMaxFloatThresh) || 8, 4, 15);
+      const worst = Math.max(maxW, maxF);
+      const warn = worst > thresh;
+      fBadge.textContent = warn ? `Float QA: ${maxW}W/${maxF}F (> ${thresh})` : `Float QA: OK (${maxW}W/${maxF}F)`;
+      fBadge.classList.toggle('is-warn', warn);
+    }
+
+    document.getElementById('minShaftsBadge').textContent = S > 32 ? `${S} Hooks` : `${S} Shaft${S > 1 ? 's' : ''}`;
     document.getElementById('draftPegSummary').textContent = dp.isStraightDraw ? 'Straight draw' : 'Grouped draw';
+
+    const skip = !!(dp.pegSkipped || S > 32 || Rx > 64 || Ry > 64);
+    const skipNote = document.getElementById('draftPegSkipNote');
+    const wrap = document.getElementById('draftPegPlanWrap');
+    if (skipNote) skipNote.classList.toggle('hidden', !skip);
+    if (wrap) wrap.classList.toggle('hidden', skip);
+    if (skip) return;
 
     const tGrid = document.getElementById('threadingDraftGrid');
     tGrid.style.gridTemplateColumns = `repeat(${Rx}, auto)`;
@@ -12167,9 +13410,27 @@
   const KNIT_NAME = { K: 'Knit', P: 'Purl', T: 'Tuck', M: 'Miss / Float', I: 'Inlay' };
 
   function renderKnitDraftGrid() {
-    const grid = document.getElementById('knitDraftGrid');
     const Ry = state.knitMatrix.length;
     const Rx = state.knitMatrix[0].length;
+    const badge = document.getElementById('knitRepeatBadge');
+    if (badge) badge.textContent = `${Rx} × ${Ry}`;
+    const useCanvas = isKnitCanvasCadActive();
+    const cadPanel = document.getElementById('knitCadPanel');
+    const domWrap = document.getElementById('knitDomGridWrap');
+    const cadBtn = document.getElementById('knitCanvasCadBtn');
+    const hint = document.getElementById('knitDraftHint');
+    if (cadPanel) cadPanel.classList.toggle('hidden', !useCanvas);
+    if (domWrap) domWrap.classList.toggle('hidden', useCanvas);
+    if (cadBtn) cadBtn.classList.toggle('is-active', useCanvas);
+    if (hint) hint.textContent = useCanvas ? 'Canvas CAD active — paint or drag cyan 3D window' : 'Click cells to cycle stitch';
+    clampJacquardWindow(true);
+
+    if (useCanvas) {
+      if (typeof window.__jqDrawKnitCad === 'function') window.__jqDrawKnitCad();
+      return;
+    }
+
+    const grid = document.getElementById('knitDraftGrid');
     const cycle = state.knitBedMode === 'double' ? KNIT_CYCLE_DOUBLE : KNIT_CYCLE_SINGLE;
     grid.style.gridTemplateColumns = `repeat(${Rx}, minmax(22px, 26px))`;
     grid.innerHTML = '';
@@ -12187,6 +13448,7 @@
           const idx = cycle.indexOf(curCh);
           const nextCh = cycle[(idx + 1) % cycle.length];
           state.knitMatrix[r][c] = nextCh;
+          bumpKnitMatrixRev();
           cell.textContent = KNIT_SYMBOL[nextCh] || 'V';
           cell.setAttribute('aria-label', `Wale ${c + 1}, Course ${r + 1}: ${KNIT_NAME[nextCh] || nextCh}`);
           cell.className = KNIT_CLASS[nextCh] || KNIT_CLASS.K;
@@ -12198,7 +13460,6 @@
         grid.appendChild(cell);
       }
     }
-    document.getElementById('knitRepeatBadge').textContent = `${Rx} × ${Ry}`;
   }
 
   function applyPreset(p) {
@@ -12214,6 +13475,11 @@
       state.knitBedMode = p.knitBedMode || (ksSpec && ksSpec.bedMode) || 'single';
       state.knitGating = p.knitGating || (ksSpec && ksSpec.gating) || 'rib';
       state.knitMatrix = ksSpec.build();
+      state.knitColorMap = null;
+      state.knitColorPal = [];
+      bumpKnitMatrixRev();
+      bumpColorRev();
+      clampJacquardWindow(true);
       state.knitTex = p.knitTex;
       state.knitFiber = p.knitFiber;
       state.knitWpc = p.knitWpc;
@@ -12266,6 +13532,11 @@
 
       state.weaveKey = p.weave;
       state.matrix = WEAVES[p.weave].build();
+      state.wovenColorMap = null;
+      state.wovenColorPal = [];
+      bumpMatrixRev();
+      bumpColorRev();
+      clampJacquardWindow(false);
       state.endsPerDent = 1;
       state.reedDpc = p.warpEpc / state.endsPerDent;
       const dpInit = typeof computeDraftAndPegPlan === 'function' ? computeDraftAndPegPlan(state.matrix) : null;
@@ -12908,6 +14179,14 @@
       const sk = phys.spiralityDeg || 0;
       const skStr = `${sk >= 0 ? '+' : ''}${sk.toFixed(1)}°`;
       document.getElementById('knitSpiralityBadge').textContent = `Skew ${skStr}`;
+      const kfb = document.getElementById('knitFloatQaBadge');
+      if (kfb) {
+        const kmf = phys.maxKnitFloat || 0;
+        const kth = clamp(Number(state.knitMaxFloatThresh) || 5, 3, 12);
+        const kwarn = kmf > kth;
+        kfb.textContent = kwarn ? `Float QA: ${kmf}M (> ${kth})` : `Float QA: OK (${kmf}M)`;
+        kfb.classList.toggle('is-warn', kwarn);
+      }
 
       document.getElementById('metric2Label').textContent = 'Loop Geometry & Gauge';
       document.getElementById('metricDia').textContent = `l ${phys.stitchLenMm.toFixed(2)} mm · E${phys.gaugeE}`;
@@ -13886,30 +15165,52 @@
     // Woven draft controls
     document.getElementById('weaveType').addEventListener('change', e => {
       state.weaveKey = e.target.value;
-      if (WEAVES[state.weaveKey] && WEAVES[state.weaveKey].build) state.matrix = WEAVES[state.weaveKey].build();
+      if (WEAVES[state.weaveKey] && WEAVES[state.weaveKey].build) {
+        state.matrix = WEAVES[state.weaveKey].build();
+        state.wovenColorMap = null; state.wovenColorPal = [];
+        bumpMatrixRev(); bumpColorRev(); clampJacquardWindow(false);
+      }
       state.activePreset = null; syncUI(); renderDraftGrid(); scheduleRender(null, true);
     });
     function resizeMatrix(newCols, newRows) {
-      const cols = clamp(Math.round(Number(newCols) || 1), 1, 32);
-      const rows = clamp(Math.round(Number(newRows) || 1), 1, 32);
-      const oldRows = state.matrix.length, oldCols = state.matrix[0].length, next = [];
+      const cols = clamp(Math.round(Number(newCols) || 1), 1, JQ_MAX_DIM);
+      const rows = clamp(Math.round(Number(newRows) || 1), 1, JQ_MAX_DIM);
+      const oldRows = state.matrix.length, oldCols = state.matrix[0].length;
+      if (cols === oldCols && rows === oldRows) return;
+      const next = new Array(rows);
       for (let r = 0; r < rows; r++) {
-        const row = [];
-        for (let c = 0; c < cols; c++) row.push(state.matrix[r % oldRows][c % oldCols]);
-        next.push(row);
+        const srcRow = state.matrix[r % oldRows];
+        const row = new Array(cols);
+        for (let c = 0; c < cols; c++) row[c] = srcRow[c % oldCols];
+        next[r] = row;
+      }
+      if (state.wovenColorMap && state.wovenColorMap.length === oldRows * oldCols) {
+        const nextCm = new Uint8Array(rows * cols);
+        for (let r = 0; r < rows; r++) {
+          const sr = (r % oldRows) * oldCols;
+          const dr = r * cols;
+          for (let c = 0; c < cols; c++) nextCm[dr + c] = state.wovenColorMap[sr + (c % oldCols)];
+        }
+        state.wovenColorMap = nextCm;
+      } else {
+        state.wovenColorMap = null;
       }
       state.matrix = next; state.weaveKey = 'custom'; state.activePreset = null;
+      bumpMatrixRev(); bumpColorRev(); clampJacquardWindow(false);
       syncUI(); renderDraftGrid(); scheduleRender(null, true);
     }
+    window.__jqResizeWoven = resizeMatrix;
     document.getElementById('repeatCols').addEventListener('change', e => resizeMatrix(Number(e.target.value), state.matrix.length));
     document.getElementById('repeatRows').addEventListener('change', e => resizeMatrix(state.matrix[0].length, Number(e.target.value)));
     document.getElementById('invertWeaveBtn').addEventListener('click', () => {
       state.matrix = state.matrix.map(row => row.map(v => v ? 0 : 1));
-      state.weaveKey = 'custom'; state.activePreset = null; syncUI(); renderDraftGrid(); scheduleRender(null, true);
+      state.weaveKey = 'custom'; state.activePreset = null;
+      bumpMatrixRev(); syncUI(); renderDraftGrid(); scheduleRender(null, true);
     });
     document.getElementById('shiftRightBtn').addEventListener('click', () => {
       state.matrix = state.matrix.map(row => [row[row.length - 1], ...row.slice(0, -1)]);
-      state.weaveKey = 'custom'; state.activePreset = null; syncUI(); renderDraftGrid(); scheduleRender(null, true);
+      state.weaveKey = 'custom'; state.activePreset = null;
+      bumpMatrixRev(); syncUI(); renderDraftGrid(); scheduleRender(null, true);
     });
 
     // Woven mechanics & fabric state
@@ -13972,7 +15273,7 @@
       state.knitBedMode = 'single';
       state.knitMatrix = state.knitMatrix.map(row => row.map(ch => ch === 'P' ? 'K' : ch));
       state.knitStructure = 'custom';
-      state.activePreset = null; syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
+      state.activePreset = null; bumpKnitMatrixRev(); syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
     });
     document.getElementById('knitBedDoubleBtn').addEventListener('click', () => {
       state.knitBedMode = 'double';
@@ -13995,33 +15296,51 @@
       state.knitGaugeE = clamp(Math.round(state.knitWpc * 2.54 * knitGaugeWpcFactor(state.knitStructure)), 4, 44);
       if (ksSpec && ksSpec.build) {
         state.knitMatrix = ksSpec.build();
+        state.knitColorMap = null; state.knitColorPal = [];
+        bumpKnitMatrixRev(); bumpColorRev(); clampJacquardWindow(true);
       }
       if (ksSpec && ksSpec.bedMode) state.knitBedMode = ksSpec.bedMode;
       if (ksSpec && ksSpec.gating) state.knitGating = ksSpec.gating;
       state.activePreset = null; syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
     });
     function resizeKnitMatrix(newCols, newRows) {
-      const cols = clamp(Math.round(Number(newCols) || 1), 1, 32);
-      const rows = clamp(Math.round(Number(newRows) || 1), 1, 32);
-      const oldRows = state.knitMatrix.length, oldCols = state.knitMatrix[0].length, next = [];
+      const cols = clamp(Math.round(Number(newCols) || 1), 1, JQ_MAX_DIM);
+      const rows = clamp(Math.round(Number(newRows) || 1), 1, JQ_MAX_DIM);
+      const oldRows = state.knitMatrix.length, oldCols = state.knitMatrix[0].length;
+      if (cols === oldCols && rows === oldRows) return;
+      const next = new Array(rows);
       for (let r = 0; r < rows; r++) {
-        const row = [];
-        for (let c = 0; c < cols; c++) row.push(state.knitMatrix[r % oldRows][c % oldCols]);
-        next.push(row);
+        const srcRow = state.knitMatrix[r % oldRows];
+        const row = new Array(cols);
+        for (let c = 0; c < cols; c++) row[c] = srcRow[c % oldCols];
+        next[r] = row;
+      }
+      if (state.knitColorMap && state.knitColorMap.length === oldRows * oldCols) {
+        const nextCm = new Uint8Array(rows * cols);
+        for (let r = 0; r < rows; r++) {
+          const sr = (r % oldRows) * oldCols;
+          const dr = r * cols;
+          for (let c = 0; c < cols; c++) nextCm[dr + c] = state.knitColorMap[sr + (c % oldCols)];
+        }
+        state.knitColorMap = nextCm;
+      } else {
+        state.knitColorMap = null;
       }
       state.knitMatrix = next; state.knitStructure = 'custom'; state.activePreset = null;
+      bumpKnitMatrixRev(); bumpColorRev(); clampJacquardWindow(true);
       syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
     }
+    window.__jqResizeKnit = resizeKnitMatrix;
     document.getElementById('knitRepeatCols').addEventListener('change', e => resizeKnitMatrix(Number(e.target.value), state.knitMatrix.length));
     document.getElementById('knitRepeatRows').addEventListener('change', e => resizeKnitMatrix(state.knitMatrix[0].length, Number(e.target.value)));
     document.getElementById('knitInvertBtn').addEventListener('click', () => {
       if (state.knitBedMode !== 'double') return;
       state.knitMatrix = state.knitMatrix.map(row => row.map(ch => ch === 'K' ? 'P' : (ch === 'P' ? 'K' : ch)));
-      state.knitStructure = 'custom'; state.activePreset = null; syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
+      state.knitStructure = 'custom'; state.activePreset = null; bumpKnitMatrixRev(); syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
     });
     document.getElementById('knitShiftBtn').addEventListener('click', () => {
       state.knitMatrix = state.knitMatrix.map(row => [row[row.length - 1], ...row.slice(0, -1)]);
-      state.knitStructure = 'custom'; state.activePreset = null; syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
+      state.knitStructure = 'custom'; state.activePreset = null; bumpKnitMatrixRev(); syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
     });
 
     bindRangeNumber('knitTex', 'knitTexRange', 4, 400, () => 4, () => 220, () => state.knitTex, v => { state.knitTex = v; syncSlotSimFromState('knit', 'tex'); });
@@ -15134,8 +16453,6 @@
     window.applyYarnCodeToSlot = applyYarnCodeToSlot;
     window.refreshYarnStudioLibraries = refreshYarnStudioLibraries;
 
-    const rgbArrToHex = (rgb) => '#' + [0, 1, 2].map(i => clamp(Math.round(Number(rgb && rgb[i]) || 0), 0, 255).toString(16).padStart(2, '0')).join('');
-
     const buildSlotYrn1Code = (slot) => {
       const sim = state[`${slot}YarnSim`];
       const props = resolveSlotYarnProps(slot);
@@ -15210,14 +16527,15 @@
       ].join('|');
     };
 
-    const buildFabric3dObj = (nameOverride, includeExtras = false) => {
+    const buildFabric3dObj = (nameOverride, includeExtras = false, includeHandoffRLE = false) => {
       const phys = computeActivePhysics();
       const isKnit = state.construction === 'knit';
+      const wantRLE = !!(includeExtras || includeHandoffRLE);
       const fab = {
         v: 1,
         k: isKnit ? 'knit' : 'woven',
         view: state.viewMode === 'drape' ? 'drape' : (isKnit ? 'knit' : 'woven'),
-        lbl: (nameOverride || state.activePreset || (isKnit
+        lbl: (nameOverride || state.jacquardName || state.activePreset || (isKnit
           ? ((KNIT_STRUCTURES[state.knitStructure] && KNIT_STRUCTURES[state.knitStructure].name) || 'Custom Knit')
           : ((WEAVES[state.weaveKey] && WEAVES[state.weaveKey].name) || 'Custom Weave'))).slice(0, 64),
         side: state.side === 'back' ? 'back' : 'face',
@@ -15227,24 +16545,50 @@
       };
 
       if (!isKnit) {
-        const Rx = clamp(Math.round(Number(state.matrix[0] && state.matrix[0].length) || 2), 1, 32);
-        const Ry = clamp(Math.round(Number(state.matrix.length) || 2), 1, 32);
+        const RxFull = Math.max(1, Math.min(JQ_MAX_DIM, (state.matrix[0] && state.matrix[0].length) || 2));
+        const RyFull = Math.max(1, Math.min(JQ_MAX_DIM, state.matrix.length || 2));
+        clampJacquardWindow(false);
+        const winX = state.jacquardWinX, winY = state.jacquardWinY;
+        const winW = Math.min(24, RxFull, state.jacquardWinW || 24);
+        const winH = Math.min(24, RyFull, state.jacquardWinH || 24);
+        // Keep cropped <=24x24 mat in URL for backward compatibility
         const mat = [];
-        for (let r = 0; r < Ry; r++) {
+        for (let r = 0; r < winH; r++) {
           const row = [];
-          for (let c = 0; c < Rx; c++) row.push(getMatrixCell(c, r, Rx, Ry) ? 1 : 0);
+          const srcR = (winY + r) % RyFull;
+          for (let c = 0; c < winW; c++) {
+            const srcC = (winX + c) % RxFull;
+            row.push(getMatrixCell(srcC, srcR, RxFull, RyFull) ? 1 : 0);
+          }
           mat.push(row);
         }
         fab.wk = state.weaveKey;
         fab.wn = ((WEAVES[state.weaveKey] && WEAVES[state.weaveKey].name) || 'Custom Draft') + (state.side === 'back' ? ' (Back)' : '');
         fab.mat = mat;
+        fab.rxFull = RxFull;
+        fab.ryFull = RyFull;
+        fab.winX = winX;
+        fab.winY = winY;
+        fab.winW = winW;
+        fab.winH = winH;
+        const hs = phys.harnessSpec || computeHarnessSpec(RxFull, RyFull, (phys.draftPlan && phys.draftPlan.minShafts) || RxFull, phys.maxWarpFloat || 0, phys.maxWeftFloat || 0);
+        fab.jacquardName = String(state.jacquardName || fab.lbl || '').slice(0, 64);
+        fab.jacquardHooks = hs.module;
+        fab.jacquardViewMode = (RxFull > 32 || RyFull > 32) ? (state.jacquardViewMode || 'surface') : 'micro';
+        if (wantRLE) {
+          fab.matRLE = encodeJacquardRLE(state.matrix, RxFull, RyFull, 'w');
+          if (state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === RxFull * RyFull) {
+            fab.cPal = state.wovenColorPal.slice(0, 16).map(h => normalizeHex(h, '#cbd5e1'));
+            fab.cMapRLE = encodeJacquardRLE(state.wovenColorMap, RxFull, RyFull, 'c');
+          }
+        }
         fab.epc = +Number(phys.warpEpcEff || state.warpEpc).toFixed(2);
         fab.ppc = +Number(phys.weftPpcEff || state.weftPpc).toFixed(2);
         fab.fl1 = +Number(state.warpFlatten).toFixed(2);
         fab.fl2 = +Number(state.weftFlatten).toFixed(2);
         fab.cb = +Number(phys.crimpBal !== undefined ? phys.crimpBal : 0.5).toFixed(3);
         fab.epd = +((phys.warpEpcEff || state.warpEpc) / Math.max(0.5, phys.reedDpcEff || state.reedDpc)).toFixed(2);
-        if (includeExtras) fab.warp = buildSlotYrn1Code('warp');
+        if (includeExtras || includeHandoffRLE) fab.warp = buildSlotYrn1Code('warp');
         fab.weft = buildSlotYrn1Code('weft');
         fab.wPat = state.warpPattern;
         fab.fPat = state.weftPattern;
@@ -15271,17 +16615,42 @@
           fab.fSeq = Array.from({ length: perF }, (_, i) => rgbArrToHex(getThreadColor(i, fRgb1, fRgb2, state.weftPattern, state.weftCustomOrder, fPal)));
         }
       } else {
-        const Rx = clamp(Math.round(Number(phys.Rx) || 4), 1, 32);
-        const Ry = clamp(Math.round(Number(phys.Ry) || 4), 1, 32);
+        const RxFull = Math.max(1, Math.min(JQ_MAX_DIM, Math.round(Number(phys.Rx) || 4)));
+        const RyFull = Math.max(1, Math.min(JQ_MAX_DIM, Math.round(Number(phys.Ry) || 4)));
+        clampJacquardWindow(true);
+        const winX = state.knitWinX, winY = state.knitWinY;
+        const winW = Math.min(14, RxFull, state.knitWinW || 12);
+        const winH = Math.min(14, RyFull, state.knitWinH || 12);
+        // Keep cropped <=14x14 kMat in URL for backward compatibility
         const kMat = [];
-        for (let r = 0; r < Ry; r++) {
+        for (let r = 0; r < winH; r++) {
           const row = [];
-          for (let c = 0; c < Rx; c++) row.push(getActiveKnitCell(c, r, phys));
+          const srcR = (winY + r) % RyFull;
+          for (let c = 0; c < winW; c++) {
+            const srcC = (winX + c) % RxFull;
+            row.push(getActiveKnitCell(srcC, srcR, phys));
+          }
           kMat.push(row);
         }
         fab.ks = state.knitStructure;
         fab.kn = ((KNIT_STRUCTURES[state.knitStructure] && KNIT_STRUCTURES[state.knitStructure].name) || 'Custom Knit') + (state.side === 'back' ? ' (Back)' : '');
         fab.kMat = kMat;
+        fab.rxFull = RxFull;
+        fab.ryFull = RyFull;
+        fab.winX = winX;
+        fab.winY = winY;
+        fab.winW = winW;
+        fab.winH = winH;
+        fab.jacquardName = String(state.jacquardName || fab.lbl || '').slice(0, 64);
+        fab.jacquardHooks = RxFull;
+        fab.jacquardViewMode = (RxFull > 32 || RyFull > 32) ? (state.jacquardViewMode || 'surface') : 'micro';
+        if (wantRLE) {
+          fab.kMatRLE = encodeJacquardRLE(state.knitMatrix, RxFull, RyFull, 'k');
+          if (state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === RxFull * RyFull) {
+            fab.cPal = state.knitColorPal.slice(0, 16).map(h => normalizeHex(h, '#cbd5e1'));
+            fab.cMapRLE = encodeJacquardRLE(state.knitColorMap, RxFull, RyFull, 'c');
+          }
+        }
         fab.db = phys.isDoubleBed ? 1 : 0;
         fab.ig = phys.isInterlockGating ? 1 : 0;
         fab.rc = +clamp((phys.ribContractionPct || 0) / 100, 0, 0.52).toFixed(3);
@@ -15290,7 +16659,7 @@
         fab.sl = +Number(phys.stitchLenMm).toFixed(2);
         fab.fl = +Number(state.knitFlatten).toFixed(2);
         fab.skew = +Number(phys.spiralityDeg || 0).toFixed(2);
-        if (includeExtras) fab.knit = buildSlotYrn1Code('knit');
+        if (includeExtras || includeHandoffRLE) fab.knit = buildSlotYrn1Code('knit');
         fab.inTex = +Number(phys.inlayTex || state.knitInlayTex || 35).toFixed(1);
         fab.inCol = normalizeHex(state.knitColor2, '#cbd5e1');
         fab.kPat = state.knitPattern;
@@ -15314,13 +16683,28 @@
       return fab;
     };
 
-    const buildFabric3dHref = () => {
+    const writeHandoffPayload = (fullFab) => {
+      try {
+        localStorage.setItem(JQ_HANDOFF_KEY, JSON.stringify(fullFab));
+        return true;
+      } catch (_) {
+        showJqToast('Handoff storage full — sending cropped 3D window only', true);
+        return false;
+      }
+    };
+
+    const buildFabric3dHref = (commitHandoff = false) => {
       const isKnit = state.construction === 'knit';
       const view = isKnit ? 'knit' : 'woven';
       const theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
       const primaryCode = buildSlotYrn1Code(isKnit ? 'knit' : 'warp');
-      const fab = buildFabric3dObj(null, false);
-      return `./webgl/index.html?code=${encodeURIComponent(primaryCode)}&view=${view}&theme=${theme}&fab=${encodeURIComponent(JSON.stringify(fab))}`;
+      const compactFab = buildFabric3dObj(null, false, false);
+      let hasHandoff = false;
+      if (commitHandoff) {
+        const fullFab = buildFabric3dObj(null, true, true);
+        hasHandoff = writeHandoffPayload(fullFab);
+      }
+      return `./webgl/index.html?code=${encodeURIComponent(primaryCode)}&view=${view}&theme=${theme}&fab=${encodeURIComponent(JSON.stringify(compactFab))}${hasHandoff ? '&handoff=1' : ''}`;
     };
 
     const applyFrom3dPayload = (p, labelOverride) => {
@@ -15346,20 +16730,57 @@
       state.drapeMode = p.dm === 'cusick' ? 'cusick' : 'hanging';
       if (p.view === 'drape') state.viewMode = 'drape';
       state.activePreset = (labelOverride || p.lbl || null);
+      if (typeof p.jacquardName === 'string') state.jacquardName = p.jacquardName.slice(0, 64);
+      if (p.jacquardViewMode === 'surface' || p.jacquardViewMode === 'micro') state.jacquardViewMode = p.jacquardViewMode;
 
       if (!isKnit) {
         let nextKey = (p.wk && WEAVES[p.wk]) ? p.wk : (W3D_TO_2D[p.wk] || 'plain');
-        if (Array.isArray(p.mat) && p.mat.length >= 1 && Array.isArray(p.mat[0]) && p.mat[0].length >= 1) {
-          const rows = clamp(p.mat.length, 1, 32);
-          const cols = clamp(p.mat[0].length, 1, 32);
+        let loadedFull = false;
+        if (typeof p.matRLE === 'string' && p.matRLE.length > 0) {
+          const dec = decodeJacquardRLE(p.matRLE, 'w');
+          if (dec && dec.rx >= 1 && dec.ry >= 1 && dec.rx <= JQ_MAX_DIM && dec.ry <= JQ_MAX_DIM) {
+            const mat = new Array(dec.ry);
+            for (let r = 0; r < dec.ry; r++) {
+              const row = new Array(dec.rx);
+              const off = r * dec.rx;
+              for (let c = 0; c < dec.rx; c++) row[c] = dec.data[off + c] === '1' ? 1 : 0;
+              mat[r] = row;
+            }
+            state.matrix = mat;
+            loadedFull = true;
+            if (!WEAVES[nextKey] || p.wk === 'custom' || p.wk === 'custom2d' || dec.rx > 32 || dec.ry > 32) nextKey = 'custom';
+          }
+        }
+        if (!loadedFull && Array.isArray(p.mat) && p.mat.length >= 1 && Array.isArray(p.mat[0]) && p.mat[0].length >= 1) {
+          const rows = clamp(p.mat.length, 1, JQ_MAX_DIM);
+          const cols = clamp(p.mat[0].length, 1, JQ_MAX_DIM);
           state.matrix = Array.from({ length: rows }, (_, r) =>
             Array.from({ length: cols }, (_, c) => (p.mat[r] && p.mat[r][c]) ? 1 : 0)
           );
           if (!WEAVES[nextKey] || p.wk === 'custom' || p.wk === 'custom2d') nextKey = 'custom';
-        } else if (WEAVES[nextKey]) {
+        } else if (!loadedFull && WEAVES[nextKey]) {
           state.matrix = WEAVES[nextKey].build();
         }
         state.weaveKey = nextKey;
+        if (Array.isArray(p.cPal) && p.cPal.length > 0 && typeof p.cMapRLE === 'string') {
+          const cdec = decodeJacquardRLE(p.cMapRLE, 'c');
+          const curRx = state.matrix[0].length, curRy = state.matrix.length;
+          if (cdec && cdec.rx === curRx && cdec.ry === curRy) {
+            state.wovenColorPal = p.cPal.slice(0, 16).map(h => normalizeHex(h, '#cbd5e1'));
+            const cm = new Uint8Array(curRx * curRy);
+            for (let i = 0; i < cm.length; i++) cm[i] = cdec.data[i] >= 0 ? cdec.data[i] : 0xFF;
+            state.wovenColorMap = cm;
+          } else {
+            state.wovenColorPal = []; state.wovenColorMap = null;
+          }
+        } else {
+          state.wovenColorPal = []; state.wovenColorMap = null;
+        }
+        if (Number.isFinite(Number(p.winW))) state.jacquardWinW = clamp(Number(p.winW), 1, 24);
+        if (Number.isFinite(Number(p.winH))) state.jacquardWinH = clamp(Number(p.winH), 1, 24);
+        if (Number.isFinite(Number(p.winX))) state.jacquardWinX = Math.max(0, Math.round(Number(p.winX)));
+        if (Number.isFinite(Number(p.winY))) state.jacquardWinY = Math.max(0, Math.round(Number(p.winY)));
+        bumpMatrixRev(); bumpColorRev(); clampJacquardWindow(false);
 
         if (Number.isFinite(Number(p.epc))) state.warpEpc = clamp(Number(p.epc), 1, 500);
         if (Number.isFinite(Number(p.ppc))) state.weftPpc = clamp(Number(p.ppc), 1, 500);
@@ -15405,9 +16826,25 @@
         renderDraftGrid();
       } else {
         let nextK = (p.ks && KNIT_STRUCTURES[p.ks]) ? p.ks : (K3D_TO_2D[p.ks] || 'jersey');
-        if (Array.isArray(p.kMat) && p.kMat.length >= 1 && Array.isArray(p.kMat[0]) && p.kMat[0].length >= 1) {
-          const rows = clamp(p.kMat.length, 1, 32);
-          const cols = clamp(p.kMat[0].length, 1, 32);
+        let loadedFullK = false;
+        if (typeof p.kMatRLE === 'string' && p.kMatRLE.length > 0) {
+          const dec = decodeJacquardRLE(p.kMatRLE, 'k');
+          if (dec && dec.rx >= 1 && dec.ry >= 1 && dec.rx <= JQ_MAX_DIM && dec.ry <= JQ_MAX_DIM) {
+            const kMat = new Array(dec.ry);
+            for (let r = 0; r < dec.ry; r++) {
+              const row = new Array(dec.rx);
+              const off = r * dec.rx;
+              for (let c = 0; c < dec.rx; c++) row[c] = dec.data[off + c] || 'K';
+              kMat[r] = row;
+            }
+            state.knitMatrix = kMat;
+            loadedFullK = true;
+            if (!KNIT_STRUCTURES[nextK] || p.ks === 'custom' || p.ks === 'custom2d' || dec.rx > 32 || dec.ry > 32) nextK = 'custom';
+          }
+        }
+        if (!loadedFullK && Array.isArray(p.kMat) && p.kMat.length >= 1 && Array.isArray(p.kMat[0]) && p.kMat[0].length >= 1) {
+          const rows = clamp(p.kMat.length, 1, JQ_MAX_DIM);
+          const cols = clamp(p.kMat[0].length, 1, JQ_MAX_DIM);
           state.knitMatrix = Array.from({ length: rows }, (_, r) =>
             Array.from({ length: cols }, (_, c) => {
               const ch = String((p.kMat[r] && p.kMat[r][c]) || 'K').toUpperCase();
@@ -15415,10 +16852,30 @@
             })
           );
           if (!KNIT_STRUCTURES[nextK] || p.ks === 'custom' || p.ks === 'custom2d') nextK = 'custom';
-        } else if (KNIT_STRUCTURES[nextK]) {
+        } else if (!loadedFullK && KNIT_STRUCTURES[nextK]) {
           state.knitMatrix = KNIT_STRUCTURES[nextK].build();
         }
         state.knitStructure = nextK;
+        if (Array.isArray(p.cPal) && p.cPal.length > 0 && typeof p.cMapRLE === 'string') {
+          const cdec = decodeJacquardRLE(p.cMapRLE, 'c');
+          const curRx = state.knitMatrix[0].length, curRy = state.knitMatrix.length;
+          if (cdec && cdec.rx === curRx && cdec.ry === curRy) {
+            state.knitColorPal = p.cPal.slice(0, 16).map(h => normalizeHex(h, '#cbd5e1'));
+            const cm = new Uint8Array(curRx * curRy);
+            for (let i = 0; i < cm.length; i++) cm[i] = cdec.data[i] >= 0 ? cdec.data[i] : 0xFF;
+            state.knitColorMap = cm;
+          } else {
+            state.knitColorPal = []; state.knitColorMap = null;
+          }
+        } else {
+          state.knitColorPal = []; state.knitColorMap = null;
+        }
+        if (Number.isFinite(Number(p.winW))) state.knitWinW = clamp(Number(p.winW), 1, 14);
+        if (Number.isFinite(Number(p.winH))) state.knitWinH = clamp(Number(p.winH), 1, 14);
+        if (Number.isFinite(Number(p.winX))) state.knitWinX = Math.max(0, Math.round(Number(p.winX)));
+        if (Number.isFinite(Number(p.winY))) state.knitWinY = Math.max(0, Math.round(Number(p.winY)));
+        bumpKnitMatrixRev(); bumpColorRev(); clampJacquardWindow(true);
+
         const ksSpec = KNIT_STRUCTURES[nextK];
         state.knitBedMode = p.db !== undefined ? (p.db ? 'double' : 'single') : ((ksSpec && ksSpec.bedMode) || 'single');
         state.knitGating = p.ig !== undefined ? (p.ig ? 'interlock' : 'rib') : ((ksSpec && ksSpec.gating) || 'rib');
@@ -15475,6 +16932,7 @@
         return true;
       } catch (_) {
         setFabLibStatus('Storage save failed (quota full?)', true);
+        showJqToast('Saved Fabrics storage quota full — delete older entries or export JSON', true);
         return false;
       }
     };
@@ -15626,16 +17084,18 @@
 
     const open3dFabBtn = document.getElementById('openWebgl3dFabricBtn');
     const syncFab3dHref = () => {
-      const href = buildFabric3dHref();
-      if (open3dFabBtn) open3dFabBtn.href = href;
+      if (open3dFabBtn) open3dFabBtn.href = buildFabric3dHref(false);
       if (typeof window.syncNav3dHref === 'function') window.syncNav3dHref();
+    };
+    const commitFab3dClick = () => {
+      if (open3dFabBtn) open3dFabBtn.href = buildFabric3dHref(true);
     };
     window.syncFabric3dLinks = syncFab3dHref;
     if (open3dFabBtn) {
       open3dFabBtn.addEventListener('pointerdown', syncFab3dHref);
       open3dFabBtn.addEventListener('mouseenter', syncFab3dHref);
       open3dFabBtn.addEventListener('focus', syncFab3dHref);
-      open3dFabBtn.addEventListener('click', syncFab3dHref);
+      open3dFabBtn.addEventListener('click', commitFab3dClick);
       window.addEventListener('themechange', syncFab3dHref);
     }
     window.__buildFabric3dHref = buildFabric3dHref;
@@ -15643,7 +17103,7 @@
   }
 
   window.FabricStudio = {
-    build3dHref: () => (typeof window.__buildFabric3dHref === 'function' ? window.__buildFabric3dHref() : './webgl/index.html?view=woven'),
+    build3dHref: (commitHandoff = false) => (typeof window.__buildFabric3dHref === 'function' ? window.__buildFabric3dHref(!!commitHandoff) : './webgl/index.html?view=woven'),
     applyFrom3dPayload: (p, lbl) => (typeof window.__applyFrom3dPayload === 'function' ? window.__applyFrom3dPayload(p, lbl) : false),
     onActivate: () => {
       if (!fabricActivated) {
@@ -16160,10 +17620,1111 @@
     }
   }
 
+  // ==================== Industrial Jacquard CAD Suite (Canvas Editor, Motifs, Image Converter, Exports) ====================
+  const JQ_BIND_WEAVES = {
+    satin_8:    { name: '8-end Satin',   rx: 8, ry: 8, fn: (c, r) => ((r * 3) % 8 === c % 8) ? 0 : 1 },
+    sateen_8:   { name: '8-end Sateen',  rx: 8, ry: 8, fn: (c, r) => ((r * 3) % 8 === c % 8) ? 1 : 0 },
+    satin_5:    { name: '5-end Satin',   rx: 5, ry: 5, fn: (c, r) => ((r * 2) % 5 === c % 5) ? 0 : 1 },
+    sateen_5:   { name: '5-end Sateen',  rx: 5, ry: 5, fn: (c, r) => ((r * 2) % 5 === c % 5) ? 1 : 0 },
+    twill_3_1:  { name: '3/1 Z Twill',   rx: 4, ry: 4, fn: (c, r) => ((c - r + 4000) % 4) !== 0 ? 1 : 0 },
+    twill_1_3:  { name: '1/3 S Twill',   rx: 4, ry: 4, fn: (c, r) => ((c + r) % 4) === 0 ? 1 : 0 },
+    twill_2_2:  { name: '2/2 Twill',     rx: 4, ry: 4, fn: (c, r) => ((c - r + 4000) % 4) < 2 ? 1 : 0 },
+    plain:      { name: 'Plain',         rx: 2, ry: 2, fn: (c, r) => ((c + r) & 1) === 0 ? 1 : 0 },
+    hopsack:    { name: 'Hopsack 2/2',   rx: 4, ry: 4, fn: (c, r) => (((c >> 1) + (r >> 1)) & 1) === 0 ? 1 : 0 }
+  };
+  const JQ_DEFAULT_WOVEN_ZONES = [
+    { weave: 'sateen_8',  color: '#1e293b' },
+    { weave: 'twill_2_2', color: '#475569' },
+    { weave: 'twill_3_1', color: '#b45309' },
+    { weave: 'satin_8',   color: '#eab308' },
+    { weave: 'plain',     color: '#f8fafc' },
+    { weave: 'hopsack',   color: '#991b1b' }
+  ];
+  const JQ_DEFAULT_KNIT_ZONES = [
+    { color: '#1e3a5f' },
+    { color: '#e2e8f0' },
+    { color: '#d97706' },
+    { color: '#be123c' },
+    { color: '#0f766e' },
+    { color: '#7c3aed' }
+  ];
+  const JQ_STITCH_RGB = {
+    K: [56, 189, 248],
+    P: [244, 114, 182],
+    T: [251, 191, 36],
+    M: [100, 116, 139],
+    I: [52, 211, 153]
+  };
+
+  function generateMotifLuma(motifKey, w, h) {
+    const out = new Float32Array(w * h);
+    const twoPi = Math.PI * 2;
+    for (let y = 0; y < h; y++) {
+      const v = (y + 0.5) / h;
+      const dy = (v - 0.5) * 2;
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w;
+        const dx = (u - 0.5) * 2;
+        const r = Math.hypot(dx, dy);
+        const ang = Math.atan2(dy, dx);
+        let val = 0;
+        if (motifKey === 'damask') {
+          const petals = 0.5 + 0.5 * Math.cos(ang * 8);
+          const med = Math.exp(-Math.pow((r - (0.34 + 0.16 * petals)) * 5.0, 2));
+          const core = Math.exp(-r * r * 14.0) * (0.6 + 0.4 * Math.cos(ang * 6));
+          const ogee = Math.pow(Math.max(0, Math.cos(u * twoPi * 2) * Math.cos(v * twoPi * 2)), 2);
+          const corner = Math.exp(-Math.pow((Math.abs(dx) - 0.85) * 4, 2) - Math.pow((Math.abs(dy) - 0.85) * 4, 2));
+          const lattice = 0.5 + 0.5 * Math.sin(u * twoPi * 6 + Math.sin(v * twoPi * 6) * 0.7);
+          val = clamp(0.10 + 0.58 * med + 0.48 * core + 0.32 * ogee + 0.25 * corner + 0.08 * lattice, 0, 1);
+        } else if (motifKey === 'paisley') {
+          // Layered paisley teardrops repeated symmetrically
+          const sx = Math.abs(((u * 2) % 1) - 0.5) * 2;
+          const sy = (((v * 2) % 1) - 0.5) * 2;
+          const curl = Math.sin(sy * 3.1) * 0.34;
+          const pd = Math.hypot((sx - 0.28 - curl) * 1.15, sy * 0.88);
+          const body = Math.max(0, 1 - pd * 1.65);
+          const inner = Math.exp(-Math.pow((pd - 0.28) * 12, 2));
+          const dots = Math.max(0, Math.sin(sx * 18) * Math.sin(sy * 18)) * (body > 0.2 ? 0.35 : 0);
+          const vine = Math.exp(-Math.pow((Math.sin(u * twoPi * 2) * 0.35 - Math.cos(v * twoPi * 2) * 0.35), 2) * 28);
+          val = clamp(0.08 + 0.65 * body + 0.38 * inner + dots + 0.26 * vine, 0, 1);
+        } else if (motifKey === 'arabesque') {
+          const ax = Math.abs(Math.sin(u * twoPi * 2));
+          const ay = Math.abs(Math.sin(v * twoPi * 2));
+          const star = Math.abs(Math.cos(ang * 8) * 0.5 + Math.cos(r * 10) * 0.5);
+          const oct = Math.max(0, 1 - Math.abs((ax + ay) - 0.92) * 4.5);
+          const ring = Math.exp(-Math.pow((Math.hypot(ax - 0.5, ay - 0.5) - 0.36) * 8, 2));
+          const border = (Math.abs(dx) > 0.86 || Math.abs(dy) > 0.86) ? 0.65 : 0;
+          val = clamp(0.05 + 0.52 * oct + 0.45 * ring + 0.28 * star + 0.35 * border, 0, 1);
+        } else {
+          // Houndstooth / Heraldic Crest
+          const ht = ((Math.floor(u * 16) + Math.floor(v * 16)) & 1);
+          const tooth = (((u * 16) % 1) + ((v * 16) % 1) < 1.0) ? ht : 1 - ht;
+          const shield = Math.hypot(dx * 1.15, (dy + 0.08) * 0.95);
+          const inCrest = shield < (0.58 - 0.14 * Math.max(0, dy));
+          const crestRim = Math.abs(shield - (0.58 - 0.14 * Math.max(0, dy))) < 0.06;
+          const fleur = inCrest ? (Math.exp(-Math.pow(dx * 5.2, 2)) * 0.6 + Math.exp(-Math.pow((r - 0.24) * 9, 2)) * 0.5) : 0;
+          val = clamp(inCrest ? (0.18 + 0.72 * fleur) : (crestRim ? 0.96 : (0.12 + 0.52 * tooth)), 0, 1);
+        }
+        out[y * w + x] = val;
+      }
+    }
+    return out;
+  }
+
+  function quantizeZones(rgbData, count, nZones, mode) {
+    const Z = clamp(Math.round(nZones) || 4, 2, 6);
+    const zoneIds = new Uint8Array(count);
+    const palette = new Array(Z);
+    if (mode === 'luma') {
+      for (let z = 0; z < Z; z++) palette[z] = [0, 0, 0];
+      const cnts = new Int32Array(Z);
+      for (let i = 0; i < count; i++) {
+        const r = rgbData[i * 3], g = rgbData[i * 3 + 1], b = rgbData[i * 3 + 2];
+        const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const z = Math.min(Z - 1, Math.floor(luma * Z));
+        zoneIds[i] = z;
+        palette[z][0] += r; palette[z][1] += g; palette[z][2] += b; cnts[z]++;
+      }
+      for (let z = 0; z < Z; z++) {
+        if (cnts[z] > 0) {
+          palette[z] = [Math.round(palette[z][0] / cnts[z]), Math.round(palette[z][1] / cnts[z]), Math.round(palette[z][2] / cnts[z])];
+        } else {
+          const g = Math.round((z / Math.max(1, Z - 1)) * 255);
+          palette[z] = [g, g, g];
+        }
+      }
+      return { zoneIds, palette };
+    }
+
+    // Fast sampled K-Means (caps training sample at 16,384 pixels for <15ms on 1344x512)
+    const stride = Math.max(1, Math.floor(count / 16384));
+    const centers = new Array(Z);
+    for (let z = 0; z < Z; z++) {
+      const si = Math.min(count - 1, Math.floor(((z + 0.5) / Z) * count)) * 3;
+      centers[z] = [rgbData[si], rgbData[si + 1], rgbData[si + 2]];
+    }
+    const sumR = new Float64Array(Z), sumG = new Float64Array(Z), sumB = new Float64Array(Z);
+    const cnt = new Int32Array(Z);
+    for (let iter = 0; iter < 6; iter++) {
+      sumR.fill(0); sumG.fill(0); sumB.fill(0); cnt.fill(0);
+      for (let i = 0; i < count; i += stride) {
+        const r = rgbData[i * 3], g = rgbData[i * 3 + 1], b = rgbData[i * 3 + 2];
+        let best = 0, bestD = 1e12;
+        for (let z = 0; z < Z; z++) {
+          const dr = r - centers[z][0], dg = g - centers[z][1], db = b - centers[z][2];
+          const d = dr * dr + dg * dg + db * db;
+          if (d < bestD) { bestD = d; best = z; }
+        }
+        sumR[best] += r; sumG[best] += g; sumB[best] += b; cnt[best]++;
+      }
+      for (let z = 0; z < Z; z++) {
+        if (cnt[z] > 0) {
+          centers[z][0] = sumR[z] / cnt[z];
+          centers[z][1] = sumG[z] / cnt[z];
+          centers[z][2] = sumB[z] / cnt[z];
+        }
+      }
+    }
+    // Sort zones by luminance so darkest maps to zone 0 -> lightest to Z-1
+    centers.sort((a, b) => (0.299 * a[0] + 0.587 * a[1] + 0.114 * a[2]) - (0.299 * b[0] + 0.587 * b[1] + 0.114 * b[2]));
+    for (let i = 0; i < count; i++) {
+      const r = rgbData[i * 3], g = rgbData[i * 3 + 1], b = rgbData[i * 3 + 2];
+      let best = 0, bestD = 1e12;
+      for (let z = 0; z < Z; z++) {
+        const dr = r - centers[z][0], dg = g - centers[z][1], db = b - centers[z][2];
+        const d = dr * dr + dg * dg + db * db;
+        if (d < bestD) { bestD = d; best = z; }
+      }
+      zoneIds[i] = best;
+    }
+    for (let z = 0; z < Z; z++) {
+      palette[z] = [Math.round(centers[z][0]), Math.round(centers[z][1]), Math.round(centers[z][2])];
+    }
+    return { zoneIds, palette };
+  }
+
+  function buildBMPBytes(isKnit) {
+    const mat = isKnit ? state.knitMatrix : state.matrix;
+    const H = mat.length;
+    const W = mat[0].length;
+    const rowStride = (W * 3 + 3) & ~3; // 4-byte padded rows
+    const pixelBytes = rowStride * H;
+    const buf = new ArrayBuffer(54 + pixelBytes);
+    const dv = new DataView(buf);
+    const out = new Uint8Array(buf);
+    // BITMAPFILEHEADER (14 bytes)
+    dv.setUint8(0, 0x42); dv.setUint8(1, 0x4D); // 'BM'
+    dv.setUint32(2, 54 + pixelBytes, true);
+    dv.setUint32(6, 0, true);
+    dv.setUint32(10, 54, true);
+    // BITMAPINFOHEADER (40 bytes)
+    dv.setUint32(14, 40, true);
+    dv.setInt32(18, W, true);
+    dv.setInt32(22, H, true); // positive = bottom-up (row 0 / pick 0 at bottom!)
+    dv.setUint16(26, 1, true);
+    dv.setUint16(28, 24, true);
+    dv.setUint32(30, 0, true);
+    dv.setUint32(34, pixelBytes, true);
+    dv.setInt32(38, 2835, true);
+    dv.setInt32(42, 2835, true);
+    dv.setUint32(46, 0, true);
+    dv.setUint32(50, 0, true);
+
+    const wRgb = hexToRgb(state.warpColor);
+    const fRgb = hexToRgb(state.weftColor);
+    const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
+    const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
+    const cPalRgb = (cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+    for (let y = 0; y < H; y++) {
+      // Bottom-up: row 0 (pick 0 / course 0) is written first at file offset 54
+      const mRow = mat[y];
+      const off = 54 + y * rowStride;
+      const cOff = y * W;
+      for (let x = 0; x < W; x++) {
+        let rgb;
+        if (cPalRgb && cMap && cMap[cOff + x] < cPalRgb.length) {
+          rgb = cPalRgb[cMap[cOff + x]];
+        } else if (isKnit) {
+          rgb = JQ_STITCH_RGB[mRow[x]] || JQ_STITCH_RGB.K;
+        } else {
+          rgb = mRow[x] ? wRgb : fRgb;
+        }
+        const p = off + x * 3;
+        out[p] = rgb[2] & 255;     // B
+        out[p + 1] = rgb[1] & 255; // G
+        out[p + 2] = rgb[0] & 255; // R
+      }
+    }
+    return out;
+  }
+
+  function buildWIFString() {
+    const Ry = state.matrix.length;
+    const Rx = state.matrix[0].length;
+    const dp = computeDraftAndPegPlan(state.matrix);
+    const wRgb = hexToRgb(state.warpColor);
+    const fRgb = hexToRgb(state.weftColor);
+    const lines = [
+      '[WIF]',
+      'Version=1.1',
+      'Date=2026-12-25',
+      'Developers=Textile CAD Studio',
+      'Source Program=Jacquard CAD Suite',
+      'Source Version=2.0',
+      '',
+      '[CONTENTS]',
+      'COLOR PALETTE=yes',
+      'WEAVING=yes',
+      'WARP=yes',
+      'WEFT=yes',
+      'COLOR TABLE=yes',
+      'THREADING=yes',
+      'LIFTPLAN=yes',
+      '',
+      '[COLOR PALETTE]',
+      'Entries=2',
+      'Range=0,255',
+      '',
+      '[COLOR TABLE]',
+      `1=${wRgb[0]},${wRgb[1]},${wRgb[2]}`,
+      `2=${fRgb[0]},${fRgb[1]},${fRgb[2]}`,
+      '',
+      '[WEAVING]',
+      `Shafts=${dp.minShafts}`,
+      `Treadles=${dp.minShafts}`,
+      'Rising Shed=yes',
+      '',
+      '[WARP]',
+      `Threads=${Rx}`,
+      'Color=1',
+      '',
+      '[WEFT]',
+      `Threads=${Ry}`,
+      'Color=2',
+      '',
+      '[THREADING]'
+    ];
+    for (let c = 0; c < Rx; c++) lines.push(`${c + 1}=${dp.shaftOfCol[c] + 1}`);
+    lines.push('', '[LIFTPLAN]');
+    const colOfShaft = new Array(dp.minShafts);
+    for (let c = 0; c < Rx; c++) {
+      if (colOfShaft[dp.shaftOfCol[c]] === undefined) colOfShaft[dp.shaftOfCol[c]] = c;
+    }
+    for (let r = 0; r < Ry; r++) {
+      const mRow = state.matrix[r];
+      const lifts = [];
+      for (let s = 0; s < dp.minShafts; s++) {
+        if (mRow[colOfShaft[s]]) lifts.push(s + 1);
+      }
+      lines.push(`${r + 1}=${lifts.join(',')}`);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  function buildKnitCSVString() {
+    const Ry = state.knitMatrix.length;
+    const Rx = state.knitMatrix[0].length;
+    const hasCMap = state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === Rx * Ry;
+    const lines = new Array(Ry);
+    for (let r = 0; r < Ry; r++) {
+      const mRow = state.knitMatrix[r];
+      const cells = new Array(Rx);
+      const off = r * Rx;
+      for (let c = 0; c < Rx; c++) {
+        const ch = mRow[c] || 'K';
+        if (hasCMap && state.knitColorMap[off + c] < state.knitColorPal.length) {
+          cells[c] = `${ch}:${state.knitColorMap[off + c]}`;
+        } else {
+          cells[c] = ch;
+        }
+      }
+      lines[r] = cells.join(',');
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  function _jqDownloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function exportJacquardBMP(isKnit) {
+    const bytes = buildBMPBytes(isKnit);
+    const Rx = isKnit ? state.knitMatrix[0].length : state.matrix[0].length;
+    const Ry = isKnit ? state.knitMatrix.length : state.matrix.length;
+    _jqDownloadBlob(new Blob([bytes], { type: 'image/bmp' }), `jacquard_${isKnit ? 'knit' : 'woven'}_${Rx}x${Ry}.bmp`);
+    showJqToast(`Exported 1:1 ${Rx}×${Ry} .BMP`);
+  }
+
+  function exportJacquardPNG(isKnit) {
+    const mat = isKnit ? state.knitMatrix : state.matrix;
+    const H = mat.length, W = mat[0].length;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+    const img = ctx.createImageData(W, H);
+    const d = img.data;
+    const wRgb = hexToRgb(state.warpColor), fRgb = hexToRgb(state.weftColor);
+    const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
+    const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
+    const cPalRgb = (cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+    for (let y = 0; y < H; y++) {
+      const mRow = mat[H - 1 - y];
+      const cOff = (H - 1 - y) * W;
+      for (let x = 0; x < W; x++) {
+        let rgb;
+        if (cPalRgb && cMap && cMap[cOff + x] < cPalRgb.length) rgb = cPalRgb[cMap[cOff + x]];
+        else if (isKnit) rgb = JQ_STITCH_RGB[mRow[x]] || JQ_STITCH_RGB.K;
+        else rgb = mRow[x] ? wRgb : fRgb;
+        const p = (y * W + x) * 4;
+        d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    cv.toBlob(blob => {
+      if (blob) {
+        _jqDownloadBlob(blob, `jacquard_${isKnit ? 'knit' : 'woven'}_${W}x${H}.png`);
+        showJqToast(`Exported 1:1 ${W}×${H} .PNG`);
+      }
+    }, 'image/png');
+  }
+
+  window.__jqTestAPI = {
+    buildBMPBytes, buildWIFString, buildKnitCSVString,
+    applyMaxFloatAutoBinder, autoFixKnitLongFloats,
+    encodeJacquardRLE, decodeJacquardRLE, generateMotifLuma
+  };
+
+  function setupJacquardCAD() {
+    // Wire repeat presets
+    document.querySelectorAll('[data-w-rep]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [w, h] = btn.dataset.wRep.split('x').map(Number);
+        if (typeof window.__jqResizeWoven === 'function') window.__jqResizeWoven(w, h);
+        showJqToast(`Woven repeat set to ${w}×${h}`);
+      });
+    });
+    document.querySelectorAll('[data-k-rep]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [w, h] = btn.dataset.kRep.split('x').map(Number);
+        if (typeof window.__jqResizeKnit === 'function') window.__jqResizeKnit(w, h);
+        showJqToast(`Knit repeat set to ${w}×${h}`);
+      });
+    });
+
+    // Canvas CAD toggle buttons
+    const wCadBtn = document.getElementById('wovenCanvasCadBtn');
+    if (wCadBtn) wCadBtn.addEventListener('click', () => {
+      state.wovenCanvasCad = !state.wovenCanvasCad;
+      renderDraftGrid();
+    });
+    const kCadBtn = document.getElementById('knitCanvasCadBtn');
+    if (kCadBtn) kCadBtn.addEventListener('click', () => {
+      state.knitCanvasCad = !state.knitCanvasCad;
+      renderKnitDraftGrid();
+    });
+
+    // Float QA thresholds & Auto-Fix buttons
+    const wMfInp = document.getElementById('wovenMaxFloatInput');
+    if (wMfInp) wMfInp.addEventListener('change', () => {
+      state.wovenMaxFloatThresh = clamp(Math.round(Number(wMfInp.value) || 8), 4, 15);
+      wMfInp.value = state.wovenMaxFloatThresh;
+      updateMetricsUI(computeActivePhysics());
+    });
+    const wFixBtn = document.getElementById('wovenAutoFixFloatBtn');
+    if (wFixBtn) wFixBtn.addEventListener('click', () => {
+      const mf = clamp(Number(state.wovenMaxFloatThresh) || 8, 4, 15);
+      const edits = applyMaxFloatAutoBinder(state.matrix, mf);
+      bumpMatrixRev();
+      state.weaveKey = 'custom'; state.activePreset = null;
+      syncUI(); renderDraftGrid(); scheduleRender(null, true);
+      showJqToast(edits > 0 ? `Auto-Binder fixed ${edits} float cell${edits > 1 ? 's' : ''} (≤${mf})` : `All floats already ≤${mf}`);
+    });
+    const kMfInp = document.getElementById('knitMaxFloatInput');
+    if (kMfInp) kMfInp.addEventListener('change', () => {
+      state.knitMaxFloatThresh = clamp(Math.round(Number(kMfInp.value) || 5), 3, 12);
+      kMfInp.value = state.knitMaxFloatThresh;
+      updateMetricsUI(computeActivePhysics());
+    });
+    const kFixBtn = document.getElementById('knitAutoFixFloatBtn');
+    if (kFixBtn) kFixBtn.addEventListener('click', () => {
+      const mf = clamp(Number(state.knitMaxFloatThresh) || 5, 3, 12);
+      const edits = autoFixKnitLongFloats(state.knitMatrix, mf);
+      bumpKnitMatrixRev();
+      state.knitStructure = 'custom'; state.activePreset = null;
+      syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
+      showJqToast(edits > 0 ? `Inserted ${edits} tuck tie-in${edits > 1 ? 's' : ''} (≤${mf})` : `All knit floats already ≤${mf}`);
+    });
+
+    // Helper: create high-speed HTML5 <canvas> Point-Paper CAD Controller
+    function createCadEditor(isKnit) {
+      const prefix = isKnit ? 'k' : 'w';
+      const canvas = document.getElementById(isKnit ? 'knitCadCanvas' : 'wovenCadCanvas');
+      const host = document.getElementById(isKnit ? 'knitCadHost' : 'wovenCadHost');
+      const hud = document.getElementById(isKnit ? 'knitCadHud' : 'wovenCadHud');
+      const winLbl = document.getElementById(isKnit ? 'knitWinLabel' : 'wovenWinLabel');
+      const brushSel = document.getElementById(isKnit ? 'knitCadBrushSize' : 'wovenCadBrushSize');
+      const valSel = document.getElementById(isKnit ? 'knitCadStitchVal' : 'wovenCadVal');
+      if (!canvas || !host) return null;
+      const ctx = canvas.getContext('2d');
+      const off = document.createElement('canvas');
+      const offCtx = off.getContext('2d');
+
+      const ed = {
+        tool: 'brush', sym: 'none', zoom: 0, panX: 0, panY: 0,
+        lastRev: -1, lastColorRev: -1, lastRx: 0, lastRy: 0,
+        dragMode: null, startC: 0, startR: 0, curC: 0, curR: 0,
+        lastScreenX: 0, lastScreenY: 0, toggleTarget: 1,
+        spaceHeld: false, winDragOffX: 0, winDragOffY: 0
+      };
+
+      const getMat = () => isKnit ? state.knitMatrix : state.matrix;
+      const getRev = () => isKnit ? state.knitMatrixRev : state.matrixRev;
+      const bump = () => { if (isKnit) bumpKnitMatrixRev(); else bumpMatrixRev(); };
+      const getWin = () => {
+        const mat = getMat();
+        const Ry = mat.length, Rx = mat[0].length;
+        return isKnit
+          ? { x: state.knitWinX, y: state.knitWinY, w: Math.min(14, Rx, state.knitWinW || 12), h: Math.min(14, Ry, state.knitWinH || 12) }
+          : { x: state.jacquardWinX, y: state.jacquardWinY, w: Math.min(24, Rx, state.jacquardWinW || 24), h: Math.min(24, Ry, state.jacquardWinH || 24) };
+      };
+
+      function syncOffscreen() {
+        const mat = getMat();
+        const Ry = mat.length, Rx = mat[0].length;
+        const rev = getRev(), cRev = state.jacquardColorRev;
+        if (ed.lastRev === rev && ed.lastColorRev === cRev && ed.lastRx === Rx && ed.lastRy === Ry) return;
+        ed.lastRev = rev; ed.lastColorRev = cRev; ed.lastRx = Rx; ed.lastRy = Ry;
+        if (off.width !== Rx || off.height !== Ry) { off.width = Rx; off.height = Ry; }
+        const img = offCtx.createImageData(Rx, Ry);
+        const d = img.data;
+        const wRgb = hexToRgb(state.warpColor), fRgb = hexToRgb(state.weftColor);
+        const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
+        const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
+        const cPalRgb = (cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+        for (let r = 0; r < Ry; r++) {
+          const mRow = mat[r];
+          const py = Ry - 1 - r;
+          const cOff = r * Rx;
+          for (let c = 0; c < Rx; c++) {
+            let rgb;
+            if (cPalRgb && cMap && cMap[cOff + c] < cPalRgb.length) rgb = cPalRgb[cMap[cOff + c]];
+            else if (isKnit) rgb = JQ_STITCH_RGB[mRow[c]] || JQ_STITCH_RGB.K;
+            else rgb = mRow[c] ? wRgb : fRgb;
+            const p = (py * Rx + c) * 4;
+            d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
+          }
+        }
+        offCtx.putImageData(img, 0, 0);
+      }
+
+      function getViewTransform() {
+        const mat = getMat();
+        const Ry = mat.length, Rx = mat[0].length;
+        const cw = host.clientWidth || 320;
+        const ch = host.clientHeight || 256;
+        if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+        const scale = ed.zoom === 0
+          ? Math.max(0.05, Math.min((cw - 12) / Rx, (ch - 12) / Ry))
+          : ed.zoom;
+        const drawW = Rx * scale;
+        const drawH = Ry * scale;
+        const ox = (cw - drawW) * 0.5 + ed.panX;
+        const oy = (ch - drawH) * 0.5 + ed.panY;
+        return { cw, ch, Rx, Ry, scale, drawW, drawH, ox, oy };
+      }
+
+      function screenToCell(sx, sy) {
+        const t = getViewTransform();
+        const c = Math.floor((sx - t.ox) / t.scale);
+        const rTop = Math.floor((sy - t.oy) / t.scale);
+        const r = t.Ry - 1 - rTop;
+        return { c, r, inBounds: c >= 0 && c < t.Rx && r >= 0 && r < t.Ry };
+      }
+
+      function stampCell(c, r, val, brush) {
+        const mat = getMat();
+        const Ry = mat.length, Rx = mat[0].length;
+        const half = Math.floor(brush / 2);
+        const put = (px, py) => {
+          if (px < 0 || px >= Rx || py < 0 || py >= Ry) return;
+          mat[py][px] = val;
+        };
+        for (let dy = -half; dy < brush - half; dy++) {
+          for (let dx = -half; dx < brush - half; dx++) {
+            const px = c + dx, py = r + dy;
+            put(px, py);
+            if (ed.sym === 'x' || ed.sym === '4') put(Rx - 1 - px, py);
+            if (ed.sym === '4') {
+              put(px, Ry - 1 - py);
+              put(Rx - 1 - px, Ry - 1 - py);
+            }
+          }
+        }
+      }
+
+      function bresenhamLine(x0, y0, x1, y1, val, brush) {
+        let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+        let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+        let err = dx + dy;
+        while (true) {
+          stampCell(x0, y0, val, brush);
+          if (x0 === x1 && y0 === y1) break;
+          const e2 = 2 * err;
+          if (e2 >= dy) { err += dy; x0 += sx; }
+          if (e2 <= dx) { err += dx; y0 += sy; }
+        }
+      }
+
+      function getDrawValue(c, r, startOverride) {
+        if (isKnit) {
+          const ch = (valSel && valSel.value) || 'K';
+          return (state.knitBedMode !== 'double' && ch === 'P') ? 'K' : ch;
+        }
+        const v = (valSel && valSel.value) || '1';
+        if (v === 'toggle') {
+          if (startOverride !== undefined) return startOverride;
+          const mat = getMat();
+          return (mat[r] && mat[r][c]) ? 0 : 1;
+        }
+        return v === '1' ? 1 : 0;
+      }
+
+      function draw() {
+        syncOffscreen();
+        const t = getViewTransform();
+        ctx.fillStyle = document.documentElement.classList.contains('light') ? '#cbd5e1' : '#090e1a';
+        ctx.fillRect(0, 0, t.cw, t.ch);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(off, t.ox, t.oy, t.drawW, t.drawH);
+
+        // Subtle pixel grid when zoomed in >= 6px/cell
+        if (t.scale >= 6 && t.Rx <= 256 && t.Ry <= 256) {
+          ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let c = 0; c <= t.Rx; c++) {
+            const x = Math.round(t.ox + c * t.scale) + 0.5;
+            ctx.moveTo(x, t.oy); ctx.lineTo(x, t.oy + t.drawH);
+          }
+          for (let r = 0; r <= t.Ry; r++) {
+            const y = Math.round(t.oy + r * t.scale) + 0.5;
+            ctx.moveTo(t.ox, y); ctx.lineTo(t.ox + t.drawW, y);
+          }
+          ctx.stroke();
+        }
+
+        // Preview overlay for line / rect drag
+        if (ed.dragMode === 'shape') {
+          const x0 = t.ox + Math.min(ed.startC, ed.curC) * t.scale;
+          const y0 = t.oy + (t.Ry - 1 - Math.max(ed.startR, ed.curR)) * t.scale;
+          const w = (Math.abs(ed.curC - ed.startC) + 1) * t.scale;
+          const h = (Math.abs(ed.curR - ed.startR) + 1) * t.scale;
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.5;
+          if (ed.tool === 'rect') ctx.strokeRect(x0, y0, w, h);
+          else {
+            ctx.beginPath();
+            ctx.moveTo(t.ox + (ed.startC + 0.5) * t.scale, t.oy + (t.Ry - 0.5 - ed.startR) * t.scale);
+            ctx.lineTo(t.ox + (ed.curC + 0.5) * t.scale, t.oy + (t.Ry - 0.5 - ed.curR) * t.scale);
+            ctx.stroke();
+          }
+        }
+
+        // Cyan draggable 3D Micro-Window selector rectangle
+        clampJacquardWindow(isKnit);
+        const win = getWin();
+        const wx = t.ox + win.x * t.scale;
+        const wy = t.oy + (t.Ry - win.y - win.h) * t.scale;
+        const ww = Math.max(6, win.w * t.scale);
+        const wh = Math.max(6, win.h * t.scale);
+        ctx.save();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.fillStyle = 'rgba(34,211,238,0.14)';
+        ctx.fillRect(wx, wy, ww, wh);
+        ctx.strokeRect(wx, wy, ww, wh);
+        ctx.restore();
+        if (winLbl) winLbl.textContent = `${win.x},${win.y} · ${win.w}×${win.h}`;
+      }
+
+      // Pointer & keyboard handlers
+      const hitWin = (sx, sy) => {
+        const t = getViewTransform();
+        const win = getWin();
+        const wx = t.ox + win.x * t.scale;
+        const wy = t.oy + (t.Ry - win.y - win.h) * t.scale;
+        const ww = Math.max(10, win.w * t.scale);
+        const wh = Math.max(10, win.h * t.scale);
+        return sx >= wx - 4 && sx <= wx + ww + 4 && sy >= wy - 4 && sy <= wy + wh + 4;
+      };
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('pointerdown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        ed.lastScreenX = sx; ed.lastScreenY = sy;
+        canvas.setPointerCapture(e.pointerId);
+        if (e.button === 2 || e.button === 1 || ed.spaceHeld) {
+          ed.dragMode = 'pan';
+          return;
+        }
+        const pt = screenToCell(sx, sy);
+        if (ed.tool === 'win' || hitWin(sx, sy)) {
+          const win = getWin();
+          ed.dragMode = 'win';
+          ed.winDragOffX = pt.c - win.x;
+          ed.winDragOffY = pt.r - win.y;
+          return;
+        }
+        if (!pt.inBounds) return;
+        ed.startC = pt.c; ed.startR = pt.r; ed.curC = pt.c; ed.curR = pt.r;
+        if (ed.tool === 'brush') {
+          ed.dragMode = 'brush';
+          ed.toggleTarget = getDrawValue(pt.c, pt.r);
+          stampCell(pt.c, pt.r, ed.toggleTarget, Number(brushSel ? brushSel.value : 1) || 1);
+          bump(); draw();
+        } else {
+          ed.dragMode = 'shape';
+          draw();
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        const pt = screenToCell(sx, sy);
+        if (hud) {
+          if (pt.inBounds) {
+            const mat = getMat();
+            const val = mat[pt.r] ? mat[pt.r][pt.c] : '';
+            hud.textContent = isKnit
+              ? `Wale ${pt.c + 1}, Course ${pt.r + 1} · ${KNIT_NAME[val] || val}`
+              : `End ${pt.c + 1}, Pick ${pt.r + 1} · ${val ? 'Warp↑ (1)' : 'Weft↑ (0)'}`;
+          } else {
+            hud.textContent = isKnit ? 'Wale —, Course — · —' : 'End —, Pick — · —';
+          }
+        }
+        if (!ed.dragMode) return;
+        if (ed.dragMode === 'pan') {
+          ed.panX += sx - ed.lastScreenX;
+          ed.panY += sy - ed.lastScreenY;
+          ed.lastScreenX = sx; ed.lastScreenY = sy;
+          draw();
+          return;
+        }
+        if (ed.dragMode === 'win') {
+          if (isKnit) {
+            state.knitWinX = pt.c - ed.winDragOffX;
+            state.knitWinY = pt.r - ed.winDragOffY;
+          } else {
+            state.jacquardWinX = pt.c - ed.winDragOffX;
+            state.jacquardWinY = pt.r - ed.winDragOffY;
+          }
+          clampJacquardWindow(isKnit);
+          draw();
+          if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+          return;
+        }
+        if (ed.dragMode === 'brush') {
+          const brush = Number(brushSel ? brushSel.value : 1) || 1;
+          bresenhamLine(ed.curC, ed.curR, pt.c, pt.r, ed.toggleTarget, brush);
+          ed.curC = pt.c; ed.curR = pt.r;
+          bump(); draw();
+          return;
+        }
+        if (ed.dragMode === 'shape') {
+          ed.curC = pt.c; ed.curR = pt.r;
+          draw();
+        }
+      });
+
+      const finishStroke = () => {
+        if (!ed.dragMode) return;
+        const mode = ed.dragMode;
+        ed.dragMode = null;
+        if (mode === 'shape') {
+          const val = getDrawValue(ed.startC, ed.startR);
+          const brush = Number(brushSel ? brushSel.value : 1) || 1;
+          if (ed.tool === 'line') {
+            bresenhamLine(ed.startC, ed.startR, ed.curC, ed.curR, val, brush);
+          } else if (ed.tool === 'rect') {
+            const c0 = Math.min(ed.startC, ed.curC), c1 = Math.max(ed.startC, ed.curC);
+            const r0 = Math.min(ed.startR, ed.curR), r1 = Math.max(ed.startR, ed.curR);
+            for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) stampCell(c, r, val, 1);
+          }
+          bump();
+        }
+        if (mode === 'brush' || mode === 'shape') {
+          if (isKnit) state.knitStructure = 'custom';
+          else state.weaveKey = 'custom';
+          state.activePreset = null;
+          draw();
+          syncUI();
+          scheduleRender(null, true);
+        }
+      };
+      canvas.addEventListener('pointerup', finishStroke);
+      canvas.addEventListener('pointercancel', finishStroke);
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const opts = [0, 1, 2, 4, 8];
+        const idx = opts.indexOf(ed.zoom);
+        const nextIdx = clamp((idx < 0 ? 0 : idx) + (e.deltaY < 0 ? 1 : -1), 0, opts.length - 1);
+        ed.zoom = opts[nextIdx];
+        if (ed.zoom === 0) { ed.panX = 0; ed.panY = 0; }
+        document.querySelectorAll(`[data-${prefix}-zoom]`).forEach(b => b.classList.toggle('is-active', Number(b.dataset[`${prefix}Zoom`]) === ed.zoom));
+        draw();
+      }, { passive: false });
+
+      window.addEventListener('keydown', e => { if (e.code === 'Space') ed.spaceHeld = true; });
+      window.addEventListener('keyup', e => { if (e.code === 'Space') ed.spaceHeld = false; });
+
+      // Toolbar wiring
+      document.querySelectorAll(`[data-${prefix}-tool]`).forEach(b => {
+        b.addEventListener('click', () => {
+          ed.tool = b.dataset[`${prefix}Tool`];
+          document.querySelectorAll(`[data-${prefix}-tool]`).forEach(x => x.classList.toggle('is-active', x === b));
+        });
+      });
+      document.querySelectorAll(`[data-${prefix}-sym]`).forEach(b => {
+        b.addEventListener('click', () => {
+          const s = b.dataset[`${prefix}Sym`];
+          ed.sym = (ed.sym === s) ? 'none' : s;
+          document.querySelectorAll(`[data-${prefix}-sym]`).forEach(x => x.classList.toggle('is-active', x.dataset[`${prefix}Sym`] === ed.sym));
+        });
+      });
+      document.querySelectorAll(`[data-${prefix}-zoom]`).forEach(b => {
+        b.addEventListener('click', () => {
+          ed.zoom = Number(b.dataset[`${prefix}Zoom`]) || 0;
+          if (ed.zoom === 0) { ed.panX = 0; ed.panY = 0; }
+          document.querySelectorAll(`[data-${prefix}-zoom]`).forEach(x => x.classList.toggle('is-active', x === b));
+          draw();
+        });
+      });
+
+      return { draw };
+    }
+
+    const wovenCad = createCadEditor(false);
+    const knitCad = createCadEditor(true);
+    window.__jqDrawWovenCad = () => { if (wovenCad) wovenCad.draw(); };
+    window.__jqDrawKnitCad = () => { if (knitCad) knitCad.draw(); };
+
+    // ========== Woven Image-to-Jacquard Converter & Zone Controls ==========
+    let wovenZoneCfg = JQ_DEFAULT_WOVEN_ZONES.map(z => ({ ...z }));
+    let lastWovenRgbBuf = null, lastWovenBufW = 0, lastWovenBufH = 0;
+    const renderWovenZoneUI = () => {
+      const box = document.getElementById('jqWovenZoneList');
+      const n = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 4), 2, 6);
+      if (!box) return;
+      box.replaceChildren();
+      for (let z = 0; z < n; z++) {
+        const cfg = wovenZoneCfg[z] || (wovenZoneCfg[z] = { ...JQ_DEFAULT_WOVEN_ZONES[z % JQ_DEFAULT_WOVEN_ZONES.length] });
+        const row = document.createElement('div');
+        row.className = 'jq-zone-row';
+        const lbl = document.createElement('span');
+        lbl.className = 'font-mono ui-muted';
+        lbl.textContent = `Z${z + 1}`;
+        const col = document.createElement('input');
+        col.type = 'color';
+        col.value = normalizeHex(cfg.color, '#cbd5e1');
+        col.addEventListener('input', () => { cfg.color = normalizeHex(col.value, cfg.color); });
+        const sel = document.createElement('select');
+        sel.className = 'ui-input';
+        sel.style.cssText = 'font-size:0.65rem;padding:0.14rem 0.25rem;';
+        Object.entries(JQ_BIND_WEAVES).forEach(([k, w]) => {
+          const opt = document.createElement('option');
+          opt.value = k; opt.textContent = w.name;
+          if (k === cfg.weave) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => { cfg.weave = sel.value; });
+        row.appendChild(lbl); row.appendChild(col); row.appendChild(sel);
+        box.appendChild(row);
+      }
+    };
+    const wZonesInp = document.getElementById('jqWovenZones');
+    if (wZonesInp) wZonesInp.addEventListener('change', renderWovenZoneUI);
+    renderWovenZoneUI();
+
+    const applyWovenConverter = (rgbBuf, w, h, labelName) => {
+      const nZones = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 4), 2, 6);
+      const maxFloat = clamp(Math.round(Number(document.getElementById('jqWovenMaxFloat').value) || 8), 4, 15);
+      const quantMode = document.getElementById('jqWovenQuantMode').value === 'luma' ? 'luma' : 'kmeans';
+      const brocade = !!document.getElementById('jqWovenBrocadeChk').checked;
+      const { zoneIds, palette } = quantizeZones(rgbBuf, w * h, nZones, quantMode);
+      const mat = new Array(h);
+      const cMap = brocade ? new Uint8Array(w * h) : null;
+      const cPal = brocade ? [] : [];
+      if (brocade) {
+        for (let z = 0; z < nZones; z++) {
+          const cfg = wovenZoneCfg[z] || JQ_DEFAULT_WOVEN_ZONES[z];
+          cPal.push(normalizeHex(cfg.color, rgbArrToHex(palette[z])));
+        }
+      }
+      for (let r = 0; r < h; r++) {
+        const row = new Array(w);
+        const off = r * w;
+        for (let c = 0; c < w; c++) {
+          const z = zoneIds[off + c];
+          const cfg = wovenZoneCfg[z] || JQ_DEFAULT_WOVEN_ZONES[z];
+          const bw = JQ_BIND_WEAVES[cfg.weave] || JQ_BIND_WEAVES.plain;
+          row[c] = bw.fn(c, r);
+          if (cMap) cMap[off + c] = z;
+        }
+        mat[r] = row;
+      }
+      const fixes = applyMaxFloatAutoBinder(mat, maxFloat);
+      state.matrix = mat;
+      state.weaveKey = 'custom';
+      state.activePreset = null;
+      state.jacquardName = String(labelName || 'Jacquard Motif').slice(0, 64);
+      state.wovenMaxFloatThresh = maxFloat;
+      const mfInp = document.getElementById('wovenMaxFloatInput');
+      if (mfInp) mfInp.value = maxFloat;
+      if (brocade) { state.wovenColorPal = cPal; state.wovenColorMap = cMap; }
+      else { state.wovenColorPal = []; state.wovenColorMap = null; }
+      const cb = document.getElementById('wovenJqColorBadge');
+      if (cb) cb.textContent = brocade ? `${cPal.length} Brocade Colors` : 'Weave Only';
+      bumpMatrixRev(); bumpColorRev(); clampJacquardWindow(false);
+      syncUI(); renderDraftGrid(); scheduleRender(null, true);
+      showJqToast(`Generated ${w}×${h} Jacquard (${fixes} float ties ≤${maxFloat})`);
+    };
+
+    const wGenBtn = document.getElementById('jqWovenGenBtn');
+    if (wGenBtn) wGenBtn.addEventListener('click', () => {
+      const w = clamp(Math.round(Number(document.getElementById('jqWovenTargetW').value) || 256), 8, JQ_MAX_DIM);
+      const h = clamp(Math.round(Number(document.getElementById('jqWovenTargetH').value) || 256), 8, JQ_MAX_DIM);
+      const motifSel = document.getElementById('jqWovenMotifSelect');
+      const motifKey = motifSel.value;
+      const motifName = motifSel.options[motifSel.selectedIndex].text;
+      const luma = generateMotifLuma(motifKey, w, h);
+      const rgb = new Uint8Array(w * h * 3);
+      for (let i = 0; i < w * h; i++) {
+        const g = Math.round(luma[i] * 255);
+        rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
+      }
+      lastWovenRgbBuf = rgb; lastWovenBufW = w; lastWovenBufH = h;
+      applyWovenConverter(rgb, w, h, motifName);
+    });
+
+    const wLoadBtn = document.getElementById('jqWovenLoadImgBtn');
+    const wImgInp = document.getElementById('jqWovenImgInput');
+    if (wLoadBtn && wImgInp) {
+      wLoadBtn.addEventListener('click', () => wImgInp.click());
+      wImgInp.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const w = clamp(Math.round(Number(document.getElementById('jqWovenTargetW').value) || 256), 8, JQ_MAX_DIM);
+        const h = clamp(Math.round(Number(document.getElementById('jqWovenTargetH').value) || 256), 8, JQ_MAX_DIM);
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const c2 = cv.getContext('2d');
+          c2.drawImage(img, 0, 0, w, h);
+          const id = c2.getImageData(0, 0, w, h).data;
+          const rgb = new Uint8Array(w * h * 3);
+          for (let i = 0; i < w * h; i++) {
+            rgb[i * 3] = id[i * 4]; rgb[i * 3 + 1] = id[i * 4 + 1]; rgb[i * 3 + 2] = id[i * 4 + 2];
+          }
+          URL.revokeObjectURL(url);
+          lastWovenRgbBuf = rgb; lastWovenBufW = w; lastWovenBufH = h;
+          applyWovenConverter(rgb, w, h, file.name.replace(/\.[^.]+$/, ''));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); showJqToast('Failed to load image file', true); };
+        img.src = url;
+        e.target.value = '';
+      });
+    }
+
+    const wClrCol = document.getElementById('jqWovenClearColBtn');
+    if (wClrCol) wClrCol.addEventListener('click', () => {
+      state.wovenColorPal = []; state.wovenColorMap = null; bumpColorRev();
+      const cb = document.getElementById('wovenJqColorBadge');
+      if (cb) cb.textContent = 'Weave Only';
+      renderDraftGrid(); scheduleRender(null, true);
+      showJqToast('Cleared woven color map');
+    });
+    const wExpBmp = document.getElementById('jqWovenExportBmpBtn');
+    if (wExpBmp) wExpBmp.addEventListener('click', () => exportJacquardBMP(false));
+    const wExpPng = document.getElementById('jqWovenExportPngBtn');
+    if (wExpPng) wExpPng.addEventListener('click', () => exportJacquardPNG(false));
+    const wExpWif = document.getElementById('jqWovenExportWifBtn');
+    if (wExpWif) wExpWif.addEventListener('click', () => {
+      const txt = buildWIFString();
+      const Rx = state.matrix[0].length, Ry = state.matrix.length;
+      _jqDownloadBlob(new Blob([txt], { type: 'text/plain' }), `jacquard_woven_${Rx}x${Ry}.wif`);
+      showJqToast(`Exported WIF 1.1 (${Rx}×${Ry})`);
+    });
+
+    // ========== Knit Image-to-Jacquard Converter & Zone Controls ==========
+    let knitZoneCfg = JQ_DEFAULT_KNIT_ZONES.map(z => ({ ...z }));
+    const renderKnitZoneUI = () => {
+      const box = document.getElementById('jqKnitZoneList');
+      const n = clamp(Math.round(Number(document.getElementById('jqKnitZones').value) || 3), 2, 6);
+      if (!box) return;
+      box.replaceChildren();
+      for (let z = 0; z < n; z++) {
+        const cfg = knitZoneCfg[z] || (knitZoneCfg[z] = { ...JQ_DEFAULT_KNIT_ZONES[z % JQ_DEFAULT_KNIT_ZONES.length] });
+        const row = document.createElement('div');
+        row.className = 'jq-zone-row';
+        const lbl = document.createElement('span');
+        lbl.className = 'font-mono ui-muted';
+        lbl.textContent = `F${z + 1}`;
+        const col = document.createElement('input');
+        col.type = 'color';
+        col.value = normalizeHex(cfg.color, '#cbd5e1');
+        col.addEventListener('input', () => { cfg.color = normalizeHex(col.value, cfg.color); });
+        const desc = document.createElement('span');
+        desc.className = 'ui-muted';
+        desc.textContent = z === 0 ? 'Ground Feeder' : `Jacquard Feeder ${z + 1}`;
+        row.appendChild(lbl); row.appendChild(col); row.appendChild(desc);
+        box.appendChild(row);
+      }
+    };
+    const kZonesInp = document.getElementById('jqKnitZones');
+    if (kZonesInp) kZonesInp.addEventListener('change', renderKnitZoneUI);
+    renderKnitZoneUI();
+
+    const applyKnitConverter = (rgbBuf, w, h, labelName) => {
+      const nZones = clamp(Math.round(Number(document.getElementById('jqKnitZones').value) || 3), 2, 6);
+      const tieEvery = clamp(Math.round(Number(document.getElementById('jqKnitTieEvery').value) || 4), 3, 6);
+      const mode = document.getElementById('jqKnitMode').value;
+      const { zoneIds, palette } = quantizeZones(rgbBuf, w * h, nZones, 'kmeans');
+      const cPal = [];
+      for (let z = 0; z < nZones; z++) {
+        const cfg = knitZoneCfg[z] || JQ_DEFAULT_KNIT_ZONES[z];
+        cPal.push(normalizeHex(cfg.color, rgbArrToHex(palette[z])));
+      }
+      const kMat = new Array(h);
+      const cMap = new Uint8Array(w * h);
+      for (let r = 0; r < h; r++) {
+        const row = new Array(w);
+        const off = r * w;
+        let nonGroundRun = 0;
+        for (let c = 0; c < w; c++) {
+          const z = zoneIds[off + c];
+          cMap[off + c] = z;
+          if (mode === 'birdseye') {
+            row[c] = ((r + c) & 1) === 0 ? (z === 0 ? 'K' : 'P') : 'K';
+          } else if (mode === 'blister') {
+            if (z === 0) row[c] = 'K';
+            else if (z === 1) row[c] = 'P';
+            else row[c] = ((c + r) % 3 === 0) ? 'T' : 'K';
+          } else {
+            // Single-Jersey Float Jacquard with auto 'T' tie-in every tieEvery wales
+            if (z === 0) {
+              row[c] = 'K';
+              nonGroundRun = 0;
+            } else {
+              nonGroundRun++;
+              if (nonGroundRun > tieEvery) {
+                row[c] = 'T';
+                nonGroundRun = 0;
+              } else {
+                row[c] = 'K';
+              }
+            }
+          }
+        }
+        kMat[r] = row;
+      }
+      if (mode === 'birdseye' || mode === 'blister') state.knitBedMode = 'double';
+      else state.knitBedMode = 'single';
+      state.knitMatrix = kMat;
+      state.knitStructure = 'custom';
+      state.activePreset = null;
+      state.jacquardName = String(labelName || 'Knit Jacquard').slice(0, 64);
+      state.knitColorPal = cPal;
+      state.knitColorMap = cMap;
+      state.knitMaxFloatThresh = tieEvery;
+      const kmf = document.getElementById('knitMaxFloatInput');
+      if (kmf) kmf.value = tieEvery;
+      const cb = document.getElementById('knitJqColorBadge');
+      if (cb) cb.textContent = `${cPal.length} Feeders`;
+      bumpKnitMatrixRev(); bumpColorRev(); clampJacquardWindow(true);
+      syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
+      showJqToast(`Generated ${w}×${h} Knit Jacquard (${mode})`);
+    };
+
+    const kGenBtn = document.getElementById('jqKnitGenBtn');
+    if (kGenBtn) kGenBtn.addEventListener('click', () => {
+      const w = clamp(Math.round(Number(document.getElementById('jqKnitTargetW').value) || 128), 8, JQ_MAX_DIM);
+      const h = clamp(Math.round(Number(document.getElementById('jqKnitTargetH').value) || 128), 8, JQ_MAX_DIM);
+      const motifSel = document.getElementById('jqKnitMotifSelect');
+      const luma = generateMotifLuma(motifSel.value, w, h);
+      const rgb = new Uint8Array(w * h * 3);
+      for (let i = 0; i < w * h; i++) {
+        const g = Math.round(luma[i] * 255);
+        rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
+      }
+      applyKnitConverter(rgb, w, h, motifSel.options[motifSel.selectedIndex].text);
+    });
+
+    const kLoadBtn = document.getElementById('jqKnitLoadImgBtn');
+    const kImgInp = document.getElementById('jqKnitImgInput');
+    if (kLoadBtn && kImgInp) {
+      kLoadBtn.addEventListener('click', () => kImgInp.click());
+      kImgInp.addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const w = clamp(Math.round(Number(document.getElementById('jqKnitTargetW').value) || 128), 8, JQ_MAX_DIM);
+        const h = clamp(Math.round(Number(document.getElementById('jqKnitTargetH').value) || 128), 8, JQ_MAX_DIM);
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const c2 = cv.getContext('2d');
+          c2.drawImage(img, 0, 0, w, h);
+          const id = c2.getImageData(0, 0, w, h).data;
+          const rgb = new Uint8Array(w * h * 3);
+          for (let i = 0; i < w * h; i++) {
+            rgb[i * 3] = id[i * 4]; rgb[i * 3 + 1] = id[i * 4 + 1]; rgb[i * 3 + 2] = id[i * 4 + 2];
+          }
+          URL.revokeObjectURL(url);
+          applyKnitConverter(rgb, w, h, file.name.replace(/\.[^.]+$/, ''));
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); showJqToast('Failed to load image file', true); };
+        img.src = url;
+        e.target.value = '';
+      });
+    }
+
+    const kClrCol = document.getElementById('jqKnitClearColBtn');
+    if (kClrCol) kClrCol.addEventListener('click', () => {
+      state.knitColorPal = []; state.knitColorMap = null; bumpColorRev();
+      const cb = document.getElementById('knitJqColorBadge');
+      if (cb) cb.textContent = 'Stitch Only';
+      renderKnitDraftGrid(); scheduleRender(null, true);
+      showJqToast('Cleared knit feeder color map');
+    });
+    const kExpBmp = document.getElementById('jqKnitExportBmpBtn');
+    if (kExpBmp) kExpBmp.addEventListener('click', () => exportJacquardBMP(true));
+    const kExpPng = document.getElementById('jqKnitExportPngBtn');
+    if (kExpPng) kExpPng.addEventListener('click', () => exportJacquardPNG(true));
+    const kExpCsv = document.getElementById('jqKnitExportCsvBtn');
+    if (kExpCsv) kExpCsv.addEventListener('click', () => {
+      const csv = buildKnitCSVString();
+      const Rx = state.knitMatrix[0].length, Ry = state.knitMatrix.length;
+      _jqDownloadBlob(new Blob([csv], { type: 'text/csv' }), `jacquard_knit_${Rx}x${Ry}.csv`);
+      showJqToast(`Exported Knit .CSV (${Rx}×${Ry})`);
+    });
+  }
+
+  // Read round-trip handoff payload BEFORE syncUI() touches any links
+  let _initFabPayload = null;
+  let _initHadHandoffParam = false;
+  try {
+    const _sp = new URLSearchParams(window.location.search);
+    if (_sp.get('handoff') === '1') {
+      _initHadHandoffParam = true;
+      try {
+        const _rawH = localStorage.getItem(JQ_HANDOFF_KEY);
+        if (_rawH) _initFabPayload = JSON.parse(_rawH);
+      } catch (_) {}
+    }
+    if (!_initFabPayload && _sp.get('mode') === 'fabric' && _sp.get('fab3d')) {
+      _initHadHandoffParam = true;
+      _initFabPayload = JSON.parse(_sp.get('fab3d'));
+    }
+  } catch (_) {}
+
   // Initialize controls without rendering canvases while hidden on Home view
   setupAccordions();
   populateSelects();
   wireEvents();
+  setupJacquardCAD();
   setupYarnStudioImports();
   syncUI();
   updateExportQAUI(computeActivePhysics());
@@ -16171,17 +18732,15 @@
   installTechnicalTermHelp();
   setupTechnicalTermTooltip();
 
-  // Handle round-trip return from 3D WebGL2 Studio (?mode=fabric&fab3d=...)
+  // Apply round-trip return from 3D WebGL2 Studio (?mode=fabric&handoff=1 or ?fab3d=...)
   try {
-    const _sp = new URLSearchParams(window.location.search);
-    if (_sp.get('mode') === 'fabric' && _sp.get('fab3d')) {
-      const _fabPayload = JSON.parse(_sp.get('fab3d'));
-      if (_fabPayload && window.FabricStudio && window.FabricStudio.applyFrom3dPayload(_fabPayload)) {
-        if (window.TextileStudioApp && typeof window.TextileStudioApp.setActiveView === 'function') {
-          window.TextileStudioApp.setActiveView('fabric');
-        }
+    if (_initFabPayload && window.FabricStudio && window.FabricStudio.applyFrom3dPayload(_initFabPayload)) {
+      if (window.TextileStudioApp && typeof window.TextileStudioApp.setActiveView === 'function') {
+        window.TextileStudioApp.setActiveView('fabric');
       }
-      window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+      if (_initHadHandoffParam) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+      }
     }
   } catch (_) {}
 })();
@@ -19317,5 +21876,6 @@
       } catch (_) {}
     })();
 </script>
+<div id="jqToast" class="jq-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

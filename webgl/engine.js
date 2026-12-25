@@ -1130,6 +1130,7 @@
   uniform float uUsePatternTex;
   uniform sampler2D uNormalTex;
   uniform float uUseNormalTex;
+  uniform float uUseAnisoMap;
   uniform vec2 uPatternRepeatMm;
 
   out vec4 fragColor;
@@ -1207,20 +1208,37 @@
       fiberGroove = 1.0;
     } else if (isCloth) {
       if (uUseNormalTex > 0.5) {
-        // Soft photographic tangent-space normal map with tight footprint fade (zero flat-disc aliasing / Moire)
-        float normalFade = 1.0 - smoothstep(0.035, 0.16, patFootprint);
-        float normalStrength = (isSilk > 0.5 ? 0.32 : (isWool > 0.5 ? 0.62 : 0.50)) * normalFade;
+        vec4 ns = texture(uNormalTex, patUv);
+        vec3 geomN = N;
+        vec3 tRaw = T - geomN * dot(T, geomN);
+        float tLen = length(tRaw);
+        vec3 tNorm = tLen > 1e-4
+          ? (tRaw / tLen)
+          : normalize(cross(abs(geomN.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), geomN));
+        vec3 bCross = cross(geomN, tNorm);
+        float bLen = length(bCross);
+        vec3 bNorm = bLen > 1e-4
+          ? (bCross / bLen)
+          : normalize(cross(abs(tNorm.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), tNorm));
+        if (uUseAnisoMap > 0.5) {
+          // Rotate Marschner fiber tangent by local Jacquard float orientation (0=warp/wale, 1=weft/head-sinker, 0.5=diagonal)
+          vec3 rotT = mix(tNorm, bNorm, clamp(ns.a, 0.0, 1.0));
+          float rotTLen = length(rotT);
+          T = rotTLen > 1e-4 ? (rotT / rotTLen) : tNorm;
+        }
+        // Keep full-motif Jacquard normal detail crisp at motif viewing distance; tighter fade for draped micro-tile
+        float normalFade = (uUseAnisoMap > 0.5)
+          ? (1.0 - smoothstep(0.18, 0.65, patFootprint))
+          : (1.0 - smoothstep(0.035, 0.16, patFootprint));
+        float normalBase = (uUseAnisoMap > 0.5)
+          ? (isSilk > 0.5 ? 0.42 : (isWool > 0.5 ? 0.68 : 0.58))
+          : (isSilk > 0.5 ? 0.32 : (isWool > 0.5 ? 0.62 : 0.50));
+        float normalStrength = normalBase * normalFade;
         if (normalStrength > 0.004) {
-          vec3 tsN = texture(uNormalTex, patUv).xyz * 2.0 - 1.0;
+          vec3 tsN = ns.xyz * 2.0 - 1.0;
           tsN.xy *= normalStrength;
           tsN.z = max(0.15, tsN.z);
-          vec3 tRaw = T - N * dot(T, N);
-          float tLen = length(tRaw);
-          vec3 tNorm = tLen > 1e-4
-            ? (tRaw / tLen)
-            : normalize(cross(abs(N.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), N));
-          vec3 bNorm = normalize(cross(N, tNorm));
-          N = normalize(tNorm * tsN.x + bNorm * tsN.y + N * tsN.z);
+          N = normalize(tNorm * tsN.x + bNorm * tsN.y + geomN * tsN.z);
         }
       } else {
         // Smooth anti-aliased cloth micro-relief fallback (fades completely at drape viewing distance)
@@ -1256,7 +1274,9 @@
       : vec4(vColor, 1.0);
     vec3 albedo = (isCloth && uUsePatternTex > 0.5) ? toLin(patSample.rgb) : toLin(vColor);
     if (isCloth && uUsePatternTex > 0.5) {
-      fiberGroove = mix(0.92, 1.03, patSample.a);
+      fiberGroove = (uUseAnisoMap > 0.5)
+        ? mix(0.78, 1.05, patSample.a)
+        : mix(0.92, 1.03, patSample.a);
     }
 
     // Smooth diffuse wrap matching 2D Studio Drape ((ndotl + 0.42) / 1.42 for cotton/wool/knit, tighter for silk)
@@ -1288,18 +1308,19 @@
     float envStrength = isSilk > 0.5 ? (0.42 + 0.58 * anisoAlign) * 0.85
                       : (isVisc > 0.5 ? (0.35 + 0.65 * anisoAlign) * 0.52
                       : (isPoly > 0.5 ? (0.30 + 0.70 * anisoAlign) * 0.38
-                      : (isCotton > 0.5 || isWool > 0.5 ? 0.02 : 0.14)));
+                      : (isCotton > 0.5 || isWool > 0.5 ? (uUseAnisoMap > 0.5 ? (0.30 + 0.70 * anisoAlign) * 0.18 : 0.02) : 0.14)));
 
     // Screen-space Geometric Specular AA prevents sub-pixel highlight shimmer during motion
     float nVar = clamp(length(fwidth(N)) + 0.5 * length(fwidth(T)), 0.0, 0.75);
     float specPowRaw = max(4.0, vFiberParams.y);
     float specPow = max(4.0, specPowRaw / (1.0 + nVar * specPowRaw * 0.26));
     float specEnergy = sqrt(specPow / specPowRaw);
-    float specGain = vFiberParams.x * uSpecScale * specEnergy;
+    float anisoGainMul = (uUseAnisoMap > 0.5) ? (isSilk > 0.5 ? 1.18 : (isCotton > 0.5 ? 1.85 : 1.35)) : 1.0;
+    float specGain = vFiberParams.x * uSpecScale * specEnergy * anisoGainMul;
     float velvet = vFiberParams.z;
 
     float lobeR = pow(sinR, specPow) * specGain * (0.30 + 0.70 * max(0.0, ndotl));
-    float trtWeight = isSilk > 0.5 ? 1.15 : (isVisc > 0.5 ? 0.78 : (isCotton > 0.5 ? 0.18 : 0.42));
+    float trtWeight = isSilk > 0.5 ? 1.15 : (isVisc > 0.5 ? 0.78 : (isCotton > 0.5 ? (uUseAnisoMap > 0.5 ? 0.62 : 0.18) : (uUseAnisoMap > 0.5 ? 0.65 : 0.42)));
     float lobeTRT = pow(sinTRT, max(4.0, specPow * 0.38)) * specGain * trtWeight;
 
     // Grazing Fresnel sheen + crisp cylindrical limb darkening on 3D yarn tubes so crossing yarns never fuse into Y/T joints
@@ -1707,6 +1728,7 @@
       usePatternTex: gl.getUniformLocation(fiberProg, 'uUsePatternTex'),
       normalTex: gl.getUniformLocation(fiberProg, 'uNormalTex'),
       useNormalTex: gl.getUniformLocation(fiberProg, 'uUseNormalTex'),
+      useAnisoMap: gl.getUniformLocation(fiberProg, 'uUseAnisoMap'),
       patternRepeatMm: gl.getUniformLocation(fiberProg, 'uPatternRepeatMm')
     };
     const uBg = {
@@ -1773,6 +1795,7 @@
     let hasPatternTex = false;
     let normalGlTex = null;
     let hasNormalTex = false;
+    let hasAnisoMap = false;
     let patternRepeatMm = [10, 10];
 
     // Progressive Print-Still FBOs (created lazily on demand)
@@ -1965,14 +1988,16 @@
       }
       hasPatternTex = false;
       hasNormalTex = false;
+      hasAnisoMap = Boolean(mesh.normalTex && mesh.normalTex.hasAniso);
+      const texWrapMode = (hasAnisoMap || (mesh.patternTex && mesh.patternTex.clamp)) ? gl.CLAMP_TO_EDGE : gl.REPEAT;
       if (mesh.patternTex && mesh.patternTex.data && mesh.patternTex.width > 0 && mesh.patternTex.height > 0) {
         const pt = mesh.patternTex;
         if (!patternGlTex) patternGlTex = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, patternGlTex);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, pt.width, pt.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pt.data);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, texWrapMode);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, texWrapMode);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         if (extAniso && maxAniso > 1) {
@@ -1981,7 +2006,15 @@
         gl.generateMipmap(gl.TEXTURE_2D);
         gl.bindTexture(gl.TEXTURE_2D, null);
         hasPatternTex = true;
-        patternRepeatMm = [Math.max(0.05, Number(pt.repeatMmX) || 10), Math.max(0.05, Number(pt.repeatMmY) || 10)];
+        if (hasAnisoMap) {
+          const rxMm = Number(pt.repeatMmX), ryMm = Number(pt.repeatMmY);
+          patternRepeatMm = [
+            (Number.isFinite(rxMm) && rxMm > 0) ? rxMm : 1.0,
+            (Number.isFinite(ryMm) && ryMm > 0) ? ryMm : 1.0
+          ];
+        } else {
+          patternRepeatMm = [Math.max(0.05, Number(pt.repeatMmX) || 10), Math.max(0.05, Number(pt.repeatMmY) || 10)];
+        }
       }
       if (mesh.normalTex && mesh.normalTex.data && mesh.normalTex.width > 0 && mesh.normalTex.height > 0) {
         const nt = mesh.normalTex;
@@ -1989,8 +2022,8 @@
         gl.bindTexture(gl.TEXTURE_2D, normalGlTex);
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, nt.width, nt.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, nt.data);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, texWrapMode);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, texWrapMode);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         if (extAniso && maxAniso > 1) {
@@ -2000,8 +2033,18 @@
         gl.bindTexture(gl.TEXTURE_2D, null);
         hasNormalTex = true;
         if (!hasPatternTex) {
-          patternRepeatMm = [Math.max(0.05, Number(nt.repeatMmX) || 10), Math.max(0.05, Number(nt.repeatMmY) || 10)];
+          if (hasAnisoMap) {
+            const rxMm = Number(nt.repeatMmX), ryMm = Number(nt.repeatMmY);
+            patternRepeatMm = [
+              (Number.isFinite(rxMm) && rxMm > 0) ? rxMm : 1.0,
+              (Number.isFinite(ryMm) && ryMm > 0) ? ryMm : 1.0
+            ];
+          } else {
+            patternRepeatMm = [Math.max(0.05, Number(nt.repeatMmX) || 10), Math.max(0.05, Number(nt.repeatMmY) || 10)];
+          }
         }
+      } else {
+        hasAnisoMap = false;
       }
     }
 
@@ -2170,6 +2213,7 @@
         }
         gl.uniform1i(uFiber.normalTex, 2);
         gl.uniform1f(uFiber.useNormalTex, (hasNormalTex && normalGlTex) ? 1.0 : 0.0);
+        gl.uniform1f(uFiber.useAnisoMap, (hasNormalTex && normalGlTex && hasAnisoMap) ? 1.0 : 0.0);
         gl.uniform2f(uFiber.patternRepeatMm, patternRepeatMm[0], patternRepeatMm[1]);
         gl.drawArrays(gl.TRIANGLES, 0, vertCount);
       }
@@ -2370,6 +2414,7 @@
       hasPatternTex = false;
       if (normalGlTex) { gl.deleteTexture(normalGlTex); normalGlTex = null; }
       hasNormalTex = false;
+      hasAnisoMap = false;
       attrNames.forEach((n) => {
         if (buffers[n]) gl.deleteBuffer(buffers[n]);
       });
