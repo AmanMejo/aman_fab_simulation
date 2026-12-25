@@ -1599,19 +1599,19 @@
   ], 3);
 
   const LOOP_M_FACE_SPLINE = catmullRom3D([
-    [0.00, 0.42, -0.50],
-    [0.25, 0.44, -0.54],
-    [0.50, 0.45, -0.56],
-    [0.75, 0.44, -0.54],
-    [1.00, 0.42, -0.50]
+    [0.00, 0.42, -0.98],
+    [0.25, 0.44, -1.02],
+    [0.50, 0.45, -1.04],
+    [0.75, 0.44, -1.02],
+    [1.00, 0.42, -0.98]
   ], 3);
 
   const LOOP_M_BACK_SPLINE = catmullRom3D([
-    [0.00, 0.42, 0.56],
-    [0.25, 0.45, 0.61],
-    [0.50, 0.46, 0.64],
-    [0.75, 0.45, 0.61],
-    [1.00, 0.42, 0.56]
+    [0.00, 0.42, 0.96],
+    [0.25, 0.45, 1.00],
+    [0.50, 0.46, 1.02],
+    [0.75, 0.45, 1.00],
+    [1.00, 0.42, 0.96]
   ], 3);
 
   const LOOP_I_BACK_SPLINE = catmullRom3D([
@@ -1668,32 +1668,46 @@
     const cols = clamp(Math.round(fin(p.cols, defaultCols)), 3, 10);
     const rows = clamp(Math.round(fin(p.rows, defaultRows)), 3, 10);
 
-    // Match exact 2D buildKnitColumnLayout (weights 0.58 / 0.96 / 0.85, zShift -0.48 / +0.24)
+    // Preserve explicit P/T/M/I stitches in custom matrices; only fold P->K on built-in non-double-bed structures
     const getEffectiveCell = (c, r) => {
       if (isInterlock) return 'K';
       const mc = isBack ? (Rx - 1 - wrapMod(c, Rx)) : wrapMod(c, Rx);
       let ch = mat[wrapMod(r, Ry)][mc];
-      if (!isDoubleBed && ch === 'P') ch = 'K';
+      if (!customMat && !isDoubleBed && ch === 'P') ch = 'K';
       if (isBack) {
         if (ch === 'K') return 'P';
         if (ch === 'P') return 'K';
       }
       return ch;
     };
+    let matHasM = false;
+    let hasKCol = false, hasPCol = false;
+    const colPRatio = new Array(cols).fill(0);
+    const colKRatio = new Array(cols).fill(0);
+    for (let c = 0; c < cols; c++) {
+      let pCnt = 0, kCnt = 0;
+      for (let r = 0; r < Ry; r++) {
+        const ch = getEffectiveCell(c, r);
+        if (ch === 'M') matHasM = true;
+        const g = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
+        if (g === 'P') pCnt++;
+        else if (g === 'K') kCnt++;
+      }
+      colPRatio[c] = pCnt / Ry;
+      colKRatio[c] = kCnt / Ry;
+      if (colPRatio[c] > 0.55) hasPCol = true;
+      if (colKRatio[c] > 0.55) hasKCol = true;
+    }
+    const hasMixedKPCols = !isInterlock && hasKCol && hasPCol;
+
     const colX = new Array(cols + 1).fill(0);
     const colW = new Array(cols).fill(pitchW);
     const colZ = new Array(cols).fill(0);
     let minColW = pitchW;
     if (ribContract > 0.12 && !isInterlock) {
       for (let c = 0; c < cols; c++) {
-        let pCnt = 0, kCnt = 0;
-        for (let r = 0; r < Ry; r++) {
-          const ch = getEffectiveCell(c, r);
-          const g = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
-          if (g === 'P') pCnt++; else kCnt++;
-        }
-        const pRatio = pCnt / Ry;
-        const w = pRatio > 0.55 ? 0.58 : (kCnt / Ry > 0.55 ? 0.96 : 0.85);
+        // Keep recessed P wales >= 0.70 * pitchW so low-tex P loops stay open and legible (never crushed flat)
+        const w = colPRatio[c] > 0.55 ? 0.70 : (colKRatio[c] > 0.55 ? 0.98 : 0.88);
         colW[c] = w * pitchW;
         if (colW[c] < minColW) minColW = colW[c];
         colX[c + 1] = colX[c] + colW[c];
@@ -1705,20 +1719,25 @@
     // Match 2D yarn fullness (plump realistic loops matching spec.d, proportional at extreme low WPC/Tex)
     const kFlat = clamp(fin(p.knitFlatten, 0.92), 0.55, 1.05);
     const halfY = Math.min(Math.min(pitchW * 0.23, minColW * 0.28), (spec.d * 0.56) / Math.sqrt(kFlat));
-    // Strong clear Z separation so UP (front) vs DOWN (back) interlooping is unmistakable, capped softly for extreme 4x4/4tex
-    const zScale = Math.min(halfY * 3.8, Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24));
+    // Healthy low-tex zScale floor generalized to ALL knit structures (built-in & custom matrices),
+    // capped relative to halfY so extreme low-density (4x4/4t) doesn't turn into stretched wires.
+    const baseZScale = Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24);
+    const zScale = Math.min(Math.max(halfY * 3.8, Math.min(pitchW * 0.22, halfY * 4.8)), baseZScale);
     if (ribContract > 0.12 && !isInterlock) {
       for (let c = 0; c < cols; c++) {
-        let pCnt = 0, kCnt = 0;
-        for (let r = 0; r < Ry; r++) {
-          const ch = getEffectiveCell(c, r);
-          const g = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
-          if (g === 'P') pCnt++; else kCnt++;
-        }
-        const pRatio = pCnt / Ry;
-        colZ[c] = pRatio > 0.55 ? -0.48 * zScale : (kCnt / Ry > 0.55 ? 0.24 * zScale : 0);
+        // Distinct 3D accordion rib relief: raised K wales (+0.36) vs recessed P wales (-0.52)
+        colZ[c] = colPRatio[c] > 0.55 ? -0.52 * zScale : (colKRatio[c] > 0.55 ? 0.36 * zScale : 0);
+      }
+    } else if (hasMixedKPCols) {
+      // Auto-enable subtle K/P depth contrast on custom matrices & mixed structures even when ribContract === 0
+      for (let c = 0; c < cols; c++) {
+        colZ[c] = colPRatio[c] > 0.55 ? -0.24 * zScale : (colKRatio[c] > 0.55 ? 0.18 * zScale : 0);
       }
     }
+    // Real back-to-back interlock bed separation:
+    // Front inner rear heads sit at +zBedOff - 0.78*zScale; mirrored back inner heads at -zBedOff + 0.78*zScale.
+    // Gap = 2*(zBedOff - 0.78*zScale) >= 2.9*halfY (> 2*halfY yarn diameter -> guaranteed 0 bed collision at any tex!).
+    const interlockBedOff = 0.94 * zScale + Math.max(halfY * 1.45, 0.24 * zScale);
 
     // Spirality skew on single jersey (matches 2D sign flip on Back)
     const skewDeg = !isDoubleBed
@@ -1751,13 +1770,14 @@
     let totalHairs = 0;
 
     function emitLoopSpline(spline, x0, wC, y0, zOff, isBackBed, loopSpec, seed, hrCount) {
+      const zSign = (isInterlock && isBackBed) ? -1 : 1;
       const pts = new Array(spline.length);
       let runS = seed * 1.7;
       for (let i = 0; i < spline.length; i++) {
         const sp = spline[i];
         const py = y0 + sp[1] * pitchC;
         const px = x0 + sp[0] * wC + py * skewTan;
-        const pz = sp[2] * zScale * (isBackBed ? 0.72 : 1.0) + zOff;
+        const pz = sp[2] * zScale * zSign + zOff;
         pts[i] = [px, py, pz];
       }
       const centers = new Array(pts.length);
@@ -1767,7 +1787,8 @@
         const pPrev2 = pts[Math.max(0, i - 2)];
         const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
         if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        const zNorm = clamp((pts[i][2] - zOff + 0.78 * zScale) / Math.max(1e-4, 1.60 * zScale), 0, 1);
+        const zRel = ((pts[i][2] - zOff) * zSign) / Math.max(1e-4, zScale);
+        const zNorm = clamp((zRel + 0.80) / 1.65, 0, 1);
         centers[i] = {
           x: pts[i][0], y: pts[i][1], z: pts[i][2],
           tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
@@ -1775,7 +1796,7 @@
           tz: 0.75 * (pNext[2] - pPrev[2]) + 0.25 * (pNext2[2] - pPrev2[2]),
           rx: 0, ry: 0, rz: 1,
           sMm: runS,
-          ao: isBackBed ? clamp(0.28 + 0.36 * zNorm, 0.28, 0.64) : clamp(0.26 + 0.74 * zNorm, 0.26, 1.00),
+          ao: clamp(0.24 + 0.76 * zNorm, 0.24, 1.00),
           halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.0),
           halfH: halfY * 0.92
         };
@@ -1786,35 +1807,36 @@
     function emitLoopCourseContinuous(courseCells, rIdx, y0, zBed, isBackBed, loopSpec, seedBase, hrPerLoop) {
       // Exact 2D KNIT_SPLINE_RAW geometry from index.html rendered as one continuous C2 3D yarn course
       // (classic V-legs, broad rounded heads, purl ridges, tuck Vs, floats — clear UP vs DOWN interlooping)
-      const knots = [];
-      for (let cIdx = 0; cIdx < cols; cIdx++) {
+      // Back-to-back Interlock mirrors Z on the back bed so V-legs face outward on BOTH front (+Z) and back (-Z).
+      const zSign = (isInterlock && isBackBed) ? -1 : 1;
+      const xShift = isInterlock ? (isBackBed ? 0.25 * pitchW : -0.25 * pitchW) : 0;
+      const getUnit = (cIdx) => {
         const ch = courseCells[cIdx];
-        const x0 = colX[cIdx] - spanX * 0.5;
-        const wC = colW[cIdx];
-        const zOff = (isInterlock ? 0 : colZ[cIdx]) + zBed;
-        let unit;
         if (ch === 'P') {
-          unit = [
-            [0.00, -0.06,  0.52],
-            [0.14,  0.00,  0.46],
-            [0.29,  0.16, -0.24],
-            [0.27,  0.46, -0.48],
-            [0.22,  0.74, -0.44],
-            [0.12,  0.94,  0.24],
-            [0.24,  1.10,  0.52],
-            [0.37,  1.17,  0.57],
-            [0.50,  1.19,  0.58],
-            [0.63,  1.17,  0.57],
-            [0.76,  1.10,  0.52],
-            [0.88,  0.94,  0.24],
-            [0.78,  0.74, -0.44],
-            [0.73,  0.46, -0.48],
-            [0.71,  0.16, -0.24],
-            [0.86,  0.00,  0.46],
-            [1.00, -0.06,  0.52]
+          // Symmetric reverse purl ridge: crisp front head/sinker (+0.82/+0.78) cleanly over
+          // deeply recessed rear legs (-0.84) so every K<->P interlooping is structurally exact
+          return [
+            [0.00, -0.06,  0.76],
+            [0.14,  0.00,  0.64],
+            [0.29,  0.16, -0.58],
+            [0.27,  0.46, -0.84],
+            [0.22,  0.74, -0.78],
+            [0.14,  0.96,  0.34],
+            [0.24,  1.12,  0.74],
+            [0.37,  1.19,  0.82],
+            [0.50,  1.22,  0.84],
+            [0.63,  1.19,  0.82],
+            [0.76,  1.12,  0.74],
+            [0.86,  0.96,  0.34],
+            [0.78,  0.74, -0.78],
+            [0.73,  0.46, -0.84],
+            [0.71,  0.16, -0.58],
+            [0.86,  0.00,  0.64],
+            [1.00, -0.06,  0.76]
           ];
-        } else if (ch === 'T') {
-          unit = [
+        }
+        if (ch === 'T') {
+          return [
             [0.00, -0.06, -0.64],
             [0.22,  0.04, -0.34],
             [0.31,  0.34,  0.16],
@@ -1829,45 +1851,84 @@
             [0.78,  0.04, -0.34],
             [1.00, -0.06, -0.64]
           ];
-        } else if (ch === 'M') {
-          unit = isBack
-            ? [[0.00, 0.42, 0.58], [0.25, 0.45, 0.63], [0.50, 0.46, 0.66], [0.75, 0.45, 0.63], [1.00, 0.42, 0.58]]
-            : [[0.00, 0.42, -0.50], [0.25, 0.44, -0.54], [0.50, 0.45, -0.56], [0.75, 0.44, -0.54], [1.00, 0.42, -0.50]];
-        } else {
-          // Exact 2D K loop: raised front V-legs (+0.82) clearly over recessed rear head (-0.78)
-          // Slightly wider if immediately adjacent to a tuck stitch 'T' (matching 2D segKWide!)
-          const adjT = (courseCells[wrapMod(cIdx - 1, cols)] === 'T') || (courseCells[wrapMod(cIdx + 1, cols)] === 'T');
-          const wd = adjT ? 0.12 : 0.0;
-          const baseK = [
-            [0.00, -0.06, -0.66],
-            [0.15, -0.01, -0.34],
-            [0.32,  0.14,  0.62],
-            [0.24,  0.46,  0.82],
-            [0.14,  0.84,  0.70],
-            [0.18,  1.05,  0.10],
-            [0.32,  1.20, -0.58],
-            [0.50,  1.24, -0.78],
-            [0.68,  1.20, -0.58],
-            [0.82,  1.05,  0.10],
-            [0.86,  0.84,  0.70],
-            [0.76,  0.46,  0.82],
-            [0.68,  0.14,  0.62],
-            [0.85, -0.01, -0.34],
-            [1.00, -0.06, -0.66]
-          ];
-          unit = wd > 0
-            ? baseK.map((pt, idx) => [0.5 + (pt[0] - 0.5) * (1 + wd * Math.sin(Math.PI * idx / (baseK.length - 1))), pt[1], pt[2]])
-            : baseK;
         }
+        if (ch === 'M') {
+          // Float/miss sits cleanly behind (face) or ahead of (back) K/P/T loop planes so it never intersects heads/legs
+          return isBack
+            ? [[0.00, 0.42, 0.96], [0.25, 0.45, 1.00], [0.50, 0.46, 1.02], [0.75, 0.45, 1.00], [1.00, 0.42, 0.96]]
+            : [[0.00, 0.42, -0.98], [0.25, 0.44, -1.02], [0.50, 0.45, -1.04], [0.75, 0.44, -1.02], [1.00, 0.42, -0.98]];
+        }
+        // Exact 2D K loop: raised front V-legs (+0.82) clearly over recessed rear head (-0.78)
+        // Slightly wider if immediately adjacent to a tuck stitch 'T' (matching 2D segKWide!)
+        const adjT = (courseCells[wrapMod(cIdx - 1, cols)] === 'T') || (courseCells[wrapMod(cIdx + 1, cols)] === 'T');
+        const wd = adjT ? 0.12 : 0.0;
+        const baseK = [
+          [0.00, -0.06, -0.78],
+          [0.15, -0.01, -0.46],
+          [0.32,  0.14,  0.68],
+          [0.24,  0.46,  0.88],
+          [0.14,  0.84,  0.76],
+          [0.18,  1.05,  0.04],
+          [0.32,  1.20, -0.72],
+          [0.50,  1.24, -0.92],
+          [0.68,  1.20, -0.72],
+          [0.82,  1.05,  0.04],
+          [0.86,  0.84,  0.76],
+          [0.76,  0.46,  0.88],
+          [0.68,  0.14,  0.68],
+          [0.85, -0.01, -0.46],
+          [1.00, -0.06, -0.78]
+        ];
+        return wd > 0
+          ? baseK.map((pt, idx) => [0.5 + (pt[0] - 0.5) * (1 + wd * Math.sin(Math.PI * idx / (baseK.length - 1))), pt[1], pt[2]])
+          : baseK;
+      };
+
+      const knots = [];
+      let prevEndZ = null;
+      let prevEndX = 0;
+      let prevEndY = 0;
+      let prevW = pitchW;
+      let prevCh = null;
+      for (let cIdx = 0; cIdx < cols; cIdx++) {
+        const ch = courseCells[cIdx];
+        const x0 = colX[cIdx] - spanX * 0.5 + xShift;
+        const wC = colW[cIdx];
+        const zOff = (isInterlock ? 0 : colZ[cIdx]) + zBed;
+        const unit = getUnit(cIdx);
         const pyJit = (hash2D(cIdx * 7 + rIdx, 541) - 0.5) * 0.02 * pitchC;
+        const curStartZ = unit[0][2] * zScale * zSign + zOff;
+        const curStartY = y0 + unit[0][1] * pitchC + pyJit;
+        const curStartX = x0 + unit[0][0] * wC + curStartY * skewTan;
+
+        // Smooth sinker/shoulder crossover bridge across ALL stitch pairs (K↔P, K↔T, P↔T, K↔M, P↔M, T↔M)
+        // or any Z jump > 0.20*zScale: replaces the duplicate boundary knot with ONE centered midpoint between
+        // prev[n-2] and cur[1] so Catmull-Rom ramps BOTH Y and Z smoothly with zero backtracking or spikes!
+        if (cIdx > 0 && prevEndZ !== null) {
+          const zJump = Math.abs(curStartZ - prevEndZ);
+          const yJump = Math.abs(curStartY - prevEndY);
+          if ((prevCh !== ch && (zJump > 0.20 * zScale || yJump > 0.15 * pitchC)) || zJump > 0.20 * zScale) {
+            const isFloatLink = yJump > 0.15 * pitchC;
+            const zMid = 0.5 * (prevEndZ + curStartZ);
+            const yMid = 0.5 * (prevEndY + curStartY) - (isFloatLink ? 0.0 : 0.025 * pitchC);
+            if (knots.length > 0) knots[knots.length - 1] = [0.5 * (prevEndX + curStartX), yMid, zMid];
+          }
+        }
+
         const startK = cIdx === 0 ? 0 : 1;
         for (let k = startK; k < unit.length; k++) {
           const sp = unit[k];
           const py = y0 + sp[1] * pitchC + pyJit;
           const px = x0 + sp[0] * wC + py * skewTan;
-          const pz = sp[2] * zScale * (isBackBed ? 0.72 : 1.0) + zOff;
+          const pz = sp[2] * zScale * zSign + zOff;
           knots.push([px, py, pz]);
         }
+        const last = unit[unit.length - 1];
+        prevEndY = y0 + last[1] * pitchC + pyJit;
+        prevEndX = x0 + last[0] * wC + prevEndY * skewTan;
+        prevEndZ = last[2] * zScale * zSign + zOff;
+        prevW = wC;
+        prevCh = ch;
       }
       const pts = catmullRom3D(knots, 3);
       const centers = new Array(pts.length);
@@ -1878,12 +1939,12 @@
         const pPrev2 = pts[Math.max(0, i - 2)];
         const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
         if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        // Strong front-vs-back contact occlusion matching 2D depth hierarchy
-        const zRel = (pts[i][2] - zBed) / Math.max(1e-4, zScale);
-        const zNorm = clamp((zRel + 0.80) / 1.65, 0, 1);
-        const aoDepth = isBackBed
-          ? clamp(0.28 + 0.36 * zNorm, 0.28, 0.64)
-          : clamp(0.24 + 0.76 * zNorm, 0.24, 1.00);
+        // Strong front-vs-back contact occlusion matching 2D depth hierarchy.
+        // For mirrored back-to-back Interlock, outer V-legs (facing -Z) get bright outer AO too!
+        const zRel = ((pts[i][2] - zBed) * zSign) / Math.max(1e-4, zScale);
+        const zNorm = clamp((zRel + 0.90) / 1.80, 0, 1);
+        const courseTint = (rIdx & 1) ? 0.90 : 1.03; // Subtle course-to-course contrast differentiates crossing yarns
+        const aoDepth = clamp((0.20 + 0.80 * zNorm) * courseTint, 0.18, 1.05);
         centers[i] = {
           x: pts[i][0], y: pts[i][1], z: pts[i][2],
           tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
@@ -1900,27 +1961,35 @@
     }
 
     function emitContinuousInlayCourse(rIdx, y0, rawCells, seedBase) {
-      // Exact 2D French Terry I_BACK / I_FACE arc stitched continuously across the entire course
+      // Continuous French Terry / custom I inlay yarn guaranteed clear of K heads, P bumps, T tucks, and M floats at any tex
+      const inlayHalfW = Math.min(pitchW * 0.24, fin(p.inlayTex, 35) > 25 ? halfY * 1.15 : halfY * 1.0);
+      const inlayHalfH = halfY * 0.92;
+      const sumRInlay = halfY + inlayHalfH;
+      const colZMin = Math.min(...colZ);
+      const colZMax = Math.max(...colZ);
+      const backRef = Math.max(matHasM ? 1.02 : 0.82, 0.82) * zScale + colZMax;
+      const faceRef = Math.min(matHasM ? -1.04 : -0.78, -0.78) * zScale + colZMin;
+      const inlayBaseBack = (backRef + sumRInlay * 1.18) / Math.max(1e-4, zScale);
+      const inlayBaseFace = (faceRef - sumRInlay * 1.18) / Math.max(1e-4, zScale);
       const knots = [];
       for (let cIdx = 0; cIdx < cols; cIdx++) {
         const ch = rawCells[cIdx];
         const x0 = colX[cIdx] - spanX * 0.5;
         const wC = colW[cIdx];
-        const zOff = colZ[cIdx];
         const isHeld = ch === 'I';
         const unit = isBack
           ? (isHeld
-              ? [[0.00, 0.12, 0.54], [0.14, 0.04, 0.78], [0.24, -0.26, 0.98], [0.36, -0.45, 1.08], [0.50, -0.50, 1.12], [0.64, -0.45, 1.08], [0.76, -0.26, 0.98], [0.86, 0.04, 0.78], [1.00, 0.12, 0.54]]
-              : [[0.00, 0.12, 0.54], [0.50, 0.18, 0.62], [1.00, 0.12, 0.54]])
+              ? [[0.00, 0.12, inlayBaseBack], [0.14, 0.04, inlayBaseBack + 0.18], [0.24, -0.26, inlayBaseBack + 0.34], [0.36, -0.45, inlayBaseBack + 0.44], [0.50, -0.50, inlayBaseBack + 0.48], [0.64, -0.45, inlayBaseBack + 0.44], [0.76, -0.26, inlayBaseBack + 0.34], [0.86, 0.04, inlayBaseBack + 0.18], [1.00, 0.12, inlayBaseBack]]
+              : [[0.00, 0.12, inlayBaseBack], [0.50, 0.18, inlayBaseBack + 0.08], [1.00, 0.12, inlayBaseBack]])
           : (isHeld
-              ? [[0.00, 0.12, -0.78], [0.25, 0.16, -0.82], [0.50, 0.10, -0.86], [0.75, 0.16, -0.82], [1.00, 0.12, -0.78]]
-              : [[0.00, 0.12, -0.78], [0.50, 0.15, -0.74], [1.00, 0.12, -0.78]]);
+              ? [[0.00, 0.12, inlayBaseFace], [0.25, 0.16, inlayBaseFace - 0.04], [0.50, 0.10, inlayBaseFace - 0.08], [0.75, 0.16, inlayBaseFace - 0.04], [1.00, 0.12, inlayBaseFace]]
+              : [[0.00, 0.12, inlayBaseFace], [0.50, 0.15, inlayBaseFace + 0.04], [1.00, 0.12, inlayBaseFace]]);
         const startK = cIdx === 0 ? 0 : 1;
         for (let k = startK; k < unit.length; k++) {
           const sp = unit[k];
           const py = y0 + sp[1] * pitchC;
           const px = x0 + sp[0] * wC + py * skewTan;
-          const pz = sp[2] * zScale + zOff;
+          const pz = sp[2] * zScale;
           knots.push([px, py, pz]);
         }
       }
@@ -1937,17 +2006,19 @@
           rx: 0, ry: 0, rz: 1,
           sMm: runS,
           ao: isBack ? 0.94 : 0.36,
-          halfW: Math.min(pitchW * 0.24, fin(p.inlayTex, 35) > 25 ? halfY * 1.15 : halfY * 1.0),
-          halfH: halfY * 0.92
+          halfW: inlayHalfW,
+          halfH: inlayHalfH
         };
       }
       return emitMultiStrandYarn(writer, centers, inlaySpec, Math.max(4, Math.floor(bundlesPerPly * 0.75)), seedBase, Math.min(20, cols * 2), false, kCoreSides);
     }
 
     function buildLoopCourse(rIdx, isBackBed) {
-      // Exact 2D interlock back-bed offset (-0.18 * pitchC, -0.58 * zScale)
+      // Back-to-back Interlock: front bed sits at +interlockBedOff (V-legs facing +Z),
+      // back bed sits at -interlockBedOff with mirrored Z (V-legs facing -Z) & subtle y0 stagger.
       const y0 = rIdx * pitchC - spanY * 0.5 + (isBackBed ? -0.18 * pitchC : 0);
-      const zBed = isInterlock ? (isBackBed ? -0.58 * zScale : 0) : 0;
+      const zBed = isInterlock ? (isBackBed ? -interlockBedOff : interlockBedOff) : 0;
+      const xShiftSpline = isInterlock ? (isBackBed ? 0.25 * pitchW : -0.25 * pitchW) : 0;
       const rawCells = new Array(cols);
       const courseCells = new Array(cols);
       let hasInlay = false;
@@ -1968,9 +2039,9 @@
         // Multi-color jacquard/intarsia course falls back to per-column color segments
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const groundCh = courseCells[cIdx];
-          const x0 = colX[cIdx] - spanX * 0.5;
+          const x0 = colX[cIdx] - spanX * 0.5 + xShiftSpline;
           const wC = colW[cIdx];
-          const zOff = colZ[cIdx] + zBed;
+          const zOff = (isInterlock ? 0 : colZ[cIdx]) + zBed;
           const cellSpec = withThreadColor(spec, rowColors[wrapMod(cIdx, rowColors.length)]);
           let spline = LOOP_K_SPLINE;
           if (groundCh === 'P') spline = LOOP_P_SPLINE;

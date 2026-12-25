@@ -1207,12 +1207,13 @@
     float trtWeight = isSilk > 0.5 ? 1.15 : (isVisc > 0.5 ? 0.78 : (isCotton > 0.5 ? 0.18 : 0.42));
     float lobeTRT = pow(sinTRT, max(4.0, specPow * 0.38)) * specGain * trtWeight;
 
-    // Grazing Fresnel sheen (liquid satin on silk, soft velvety glow on cotton/wool drapes)
+    // Grazing Fresnel sheen + crisp cylindrical limb darkening on 3D yarn tubes so crossing yarns never fuse into Y/T joints
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
     float fresnel = pow(1.0 - ndotv, isSilk > 0.5 ? 2.1 : (isCloth ? 2.8 : 2.5));
     float backTrans = pow(clamp(dot(V, -L), 0.0, 1.0), 3.0) * (isCotton > 0.5 ? 0.14 : (isWool > 0.5 ? 0.22 : 0.26));
+    float yarnLimb = (!isCloth && !isProp && isHair < 0.5 && isSilk < 0.5) ? (0.56 + 0.44 * pow(ndotv, 0.52)) : 1.0;
 
-    float ao = clamp(vAO, 0.22, 1.08) * fiberGroove;
+    float ao = clamp(vAO, 0.20, 1.08) * fiberGroove * yarnLimb;
 
     // Calibrated studio balance matching 2D Studio Drape color grading (#4A779D / #1E3A5F parity)
     float shadow = sampleShadow12(vLightPos, ndotl);
