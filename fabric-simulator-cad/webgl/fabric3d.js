@@ -1667,45 +1667,73 @@
     const defaultRows = (Ry >= 4 || (colorGrid && colorGrid.length >= 4)) ? clamp(Math.max(Ry, colorGrid ? Math.min(8, colorGrid.length) : 0), 6, 8) : 6;
     const cols = clamp(Math.round(fin(p.cols, defaultCols)), 3, 10);
     const rows = clamp(Math.round(fin(p.rows, defaultRows)), 3, 10);
-    const zScale = Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24);
-    const kFlat = clamp(fin(p.knitFlatten, 0.92), 0.55, 1.05);
-    const halfY = Math.min(pitchW * 0.25, spec.d * 0.56 / Math.sqrt(kFlat));
 
-    // Spirality skew on single jersey (unbalanced single-ply liveliness)
-    const skewDeg = !isDoubleBed
-      ? (p.spiralityDeg !== undefined ? fin(p.spiralityDeg, 0) : clamp((spec.singleDirSign * (spec.ply === 1 ? 4.2 : 0.4) * (spec.spin === 'filament' ? 0.35 : 1.0)), -12, 12))
-      : 0;
-    const skewTan = Math.tan((skewDeg * Math.PI) / 180);
-
-    // Rib lateral contraction layout across full repeat matrix
+    // Match exact 2D buildKnitColumnLayout (weights 0.58 / 0.96 / 0.85, zShift -0.48 / +0.24)
+    const getEffectiveCell = (c, r) => {
+      if (isInterlock) return 'K';
+      const mc = isBack ? (Rx - 1 - wrapMod(c, Rx)) : wrapMod(c, Rx);
+      let ch = mat[wrapMod(r, Ry)][mc];
+      if (!isDoubleBed && ch === 'P') ch = 'K';
+      if (isBack) {
+        if (ch === 'K') return 'P';
+        if (ch === 'P') return 'K';
+      }
+      return ch;
+    };
     const colX = new Array(cols + 1).fill(0);
     const colW = new Array(cols).fill(pitchW);
     const colZ = new Array(cols).fill(0);
+    let minColW = pitchW;
     if (ribContract > 0.12 && !isInterlock) {
       for (let c = 0; c < cols; c++) {
-        const mc = wrapMod(c, Rx);
         let pCnt = 0, kCnt = 0;
         for (let r = 0; r < Ry; r++) {
-          const ch = mat[r][mc];
-          if (ch === 'P') pCnt++; else kCnt++;
+          const ch = getEffectiveCell(c, r);
+          const g = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
+          if (g === 'P') pCnt++; else kCnt++;
         }
         const pRatio = pCnt / Ry;
-        const w = pRatio > 0.55 ? 0.64 : (kCnt / Ry > 0.55 ? 0.94 : 0.85);
+        const w = pRatio > 0.55 ? 0.58 : (kCnt / Ry > 0.55 ? 0.96 : 0.85);
         colW[c] = w * pitchW;
-        colZ[c] = pRatio > 0.55 ? -0.45 * zScale : (kCnt / Ry > 0.55 ? 0.22 * zScale : 0);
+        if (colW[c] < minColW) minColW = colW[c];
         colX[c + 1] = colX[c] + colW[c];
       }
     } else {
       for (let c = 0; c < cols; c++) colX[c + 1] = colX[c] + pitchW;
     }
+
+    // Match 2D yarn fullness (plump realistic loops matching spec.d, proportional at extreme low WPC/Tex)
+    const kFlat = clamp(fin(p.knitFlatten, 0.92), 0.55, 1.05);
+    const halfY = Math.min(Math.min(pitchW * 0.23, minColW * 0.28), (spec.d * 0.56) / Math.sqrt(kFlat));
+    // Strong clear Z separation so UP (front) vs DOWN (back) interlooping is unmistakable, capped softly for extreme 4x4/4tex
+    const zScale = Math.min(halfY * 3.8, Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24));
+    if (ribContract > 0.12 && !isInterlock) {
+      for (let c = 0; c < cols; c++) {
+        let pCnt = 0, kCnt = 0;
+        for (let r = 0; r < Ry; r++) {
+          const ch = getEffectiveCell(c, r);
+          const g = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
+          if (g === 'P') pCnt++; else kCnt++;
+        }
+        const pRatio = pCnt / Ry;
+        colZ[c] = pRatio > 0.55 ? -0.48 * zScale : (kCnt / Ry > 0.55 ? 0.24 * zScale : 0);
+      }
+    }
+
+    // Spirality skew on single jersey (matches 2D sign flip on Back)
+    const skewDeg = !isDoubleBed
+      ? (p.spiralityDeg !== undefined ? fin(p.spiralityDeg, 0) : clamp((spec.singleDirSign * (spec.ply === 1 ? 4.2 : 0.4) * (spec.spin === 'filament' ? 0.35 : 1.0)), -12, 12)) * (isBack ? -1 : 1)
+      : 0;
+    const skewTan = Math.tan((skewDeg * Math.PI) / 180);
+
     const spanX = colX[cols];
     const spanY = rows * pitchC;
 
-    // Count actual inlay extras so triangle budget stays <= 46,000
+    // Count actual inlay extras for triangle budget
     let extraInlayCells = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        if (!isInterlock && mat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 'I') extraInlayCells++;
+        if (!isInterlock && getEffectiveCell(c, r) === 'I') extraInlayCells++;
       }
     }
     const totalLoops = cols * rows * (isInterlock ? 2 : 1);
@@ -1739,7 +1767,7 @@
         const pPrev2 = pts[Math.max(0, i - 2)];
         const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
         if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        const zNorm = clamp((pts[i][2] + 0.75 * zScale) / Math.max(1e-4, 1.55 * zScale), 0, 1);
+        const zNorm = clamp((pts[i][2] - zOff + 0.78 * zScale) / Math.max(1e-4, 1.60 * zScale), 0, 1);
         centers[i] = {
           x: pts[i][0], y: pts[i][1], z: pts[i][2],
           tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
@@ -1747,7 +1775,7 @@
           tz: 0.75 * (pNext[2] - pPrev[2]) + 0.25 * (pNext2[2] - pPrev2[2]),
           rx: 0, ry: 0, rz: 1,
           sMm: runS,
-          ao: isBackBed ? clamp(0.38 + 0.36 * zNorm, 0.38, 0.74) : clamp(0.38 + 0.60 * zNorm, 0.38, 0.98),
+          ao: isBackBed ? clamp(0.28 + 0.36 * zNorm, 0.28, 0.64) : clamp(0.26 + 0.74 * zNorm, 0.26, 1.00),
           halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.0),
           halfH: halfY * 0.92
         };
@@ -1756,85 +1784,88 @@
     }
 
     function emitLoopCourseContinuous(courseCells, rIdx, y0, zBed, isBackBed, loopSpec, seedBase, hrPerLoop) {
-      // Build ONE continuous C2 Catmull-Rom yarn spline across the entire course so there are zero
-      // column seams, sharp elbows, or disconnected mid-air caps.
+      // Exact 2D KNIT_SPLINE_RAW geometry from index.html rendered as one continuous C2 3D yarn course
+      // (classic V-legs, broad rounded heads, purl ridges, tuck Vs, floats — clear UP vs DOWN interlooping)
       const knots = [];
-      const zSign = isBackBed ? -1 : 1;
       for (let cIdx = 0; cIdx < cols; cIdx++) {
         const ch = courseCells[cIdx];
         const x0 = colX[cIdx] - spanX * 0.5;
         const wC = colW[cIdx];
-        const zOff = colZ[cIdx] + zBed;
+        const zOff = (isInterlock ? 0 : colZ[cIdx]) + zBed;
         let unit;
         if (ch === 'P') {
-          // Purl: horizontal head bar in FRONT (+0.82), legs clearly BEHIND (-0.82)
           unit = [
-            [0.00, -0.06,  0.62],
-            [0.14,  0.00,  0.54],
-            [0.24,  0.22, -0.68],
-            [0.20,  0.56, -0.86],
-            [0.17,  0.90, -0.66],
-            [0.24,  1.14,  0.46],
-            [0.37,  1.26,  0.82],
-            [0.50,  1.29,  0.86],
-            [0.63,  1.26,  0.82],
-            [0.76,  1.14,  0.46],
-            [0.83,  0.90, -0.66],
-            [0.80,  0.56, -0.86],
-            [0.76,  0.22, -0.68],
-            [0.86,  0.00,  0.54],
-            [1.00, -0.06,  0.62]
+            [0.00, -0.06,  0.52],
+            [0.14,  0.00,  0.46],
+            [0.29,  0.16, -0.24],
+            [0.27,  0.46, -0.48],
+            [0.22,  0.74, -0.44],
+            [0.12,  0.94,  0.24],
+            [0.24,  1.10,  0.52],
+            [0.37,  1.17,  0.57],
+            [0.50,  1.19,  0.58],
+            [0.63,  1.17,  0.57],
+            [0.76,  1.10,  0.52],
+            [0.88,  0.94,  0.24],
+            [0.78,  0.74, -0.44],
+            [0.73,  0.46, -0.48],
+            [0.71,  0.16, -0.24],
+            [0.86,  0.00,  0.46],
+            [1.00, -0.06,  0.52]
           ];
         } else if (ch === 'T') {
-          // Tuck: wide held arch tucked cleanly behind next course
           unit = [
-            [0.00, -0.06, -0.74],
-            [0.18,  0.08, -0.44],
-            [0.28,  0.42,  0.10],
-            [0.24,  0.88, -0.22],
-            [0.31,  1.32, -0.58],
-            [0.50,  1.54, -0.72],
-            [0.69,  1.32, -0.58],
-            [0.76,  0.88, -0.22],
-            [0.72,  0.42,  0.10],
-            [0.82,  0.08, -0.44],
-            [1.00, -0.06, -0.74]
+            [0.00, -0.06, -0.64],
+            [0.22,  0.04, -0.34],
+            [0.31,  0.34,  0.16],
+            [0.24,  0.70, -0.06],
+            [0.20,  1.02, -0.24],
+            [0.33,  1.48, -0.38],
+            [0.50,  1.60, -0.42],
+            [0.67,  1.48, -0.38],
+            [0.80,  1.02, -0.24],
+            [0.76,  0.70, -0.06],
+            [0.69,  0.34,  0.16],
+            [0.78,  0.04, -0.34],
+            [1.00, -0.06, -0.64]
           ];
         } else if (ch === 'M') {
-          // Miss / float: smooth horizontal yarn behind face loops
-          const mz = isBackBed ? 0.72 : -0.76;
-          unit = [
-            [0.00, 0.36, mz],
-            [0.33, 0.38, mz * 1.04],
-            [0.67, 0.38, mz * 1.04],
-            [1.00, 0.36, mz]
-          ];
+          unit = isBack
+            ? [[0.00, 0.42, 0.58], [0.25, 0.45, 0.63], [0.50, 0.46, 0.66], [0.75, 0.45, 0.63], [1.00, 0.42, 0.58]]
+            : [[0.00, 0.42, -0.50], [0.25, 0.44, -0.54], [0.50, 0.45, -0.56], [0.75, 0.44, -0.54], [1.00, 0.42, -0.50]];
         } else {
-          // Knit (face): plump V-legs clearly in FRONT (+0.86), rounded head clearly BEHIND (-0.82)
-          unit = [
-            [0.00, -0.06, -0.78],
-            [0.14,  0.00, -0.62],
-            [0.27,  0.22,  0.68],
-            [0.21,  0.56,  0.88],
-            [0.16,  0.90,  0.70],
-            [0.24,  1.14, -0.44],
-            [0.37,  1.26, -0.80],
-            [0.50,  1.29, -0.84],
-            [0.63,  1.26, -0.80],
-            [0.76,  1.14, -0.44],
-            [0.84,  0.90,  0.70],
-            [0.79,  0.56,  0.88],
-            [0.73,  0.22,  0.68],
-            [0.86,  0.00, -0.62],
-            [1.00, -0.06, -0.78]
+          // Exact 2D K loop: raised front V-legs (+0.82) clearly over recessed rear head (-0.78)
+          // Slightly wider if immediately adjacent to a tuck stitch 'T' (matching 2D segKWide!)
+          const adjT = (courseCells[wrapMod(cIdx - 1, cols)] === 'T') || (courseCells[wrapMod(cIdx + 1, cols)] === 'T');
+          const wd = adjT ? 0.12 : 0.0;
+          const baseK = [
+            [0.00, -0.06, -0.66],
+            [0.15, -0.01, -0.34],
+            [0.32,  0.14,  0.62],
+            [0.24,  0.46,  0.82],
+            [0.14,  0.84,  0.70],
+            [0.18,  1.05,  0.10],
+            [0.32,  1.20, -0.58],
+            [0.50,  1.24, -0.78],
+            [0.68,  1.20, -0.58],
+            [0.82,  1.05,  0.10],
+            [0.86,  0.84,  0.70],
+            [0.76,  0.46,  0.82],
+            [0.68,  0.14,  0.62],
+            [0.85, -0.01, -0.34],
+            [1.00, -0.06, -0.66]
           ];
+          unit = wd > 0
+            ? baseK.map((pt, idx) => [0.5 + (pt[0] - 0.5) * (1 + wd * Math.sin(Math.PI * idx / (baseK.length - 1))), pt[1], pt[2]])
+            : baseK;
         }
+        const pyJit = (hash2D(cIdx * 7 + rIdx, 541) - 0.5) * 0.02 * pitchC;
         const startK = cIdx === 0 ? 0 : 1;
         for (let k = startK; k < unit.length; k++) {
           const sp = unit[k];
-          const py = y0 + sp[1] * pitchC + (hash2D(cIdx * 7 + rIdx, 541) - 0.5) * 0.025 * pitchC;
+          const py = y0 + sp[1] * pitchC + pyJit;
           const px = x0 + sp[0] * wC + py * skewTan;
-          const pz = sp[2] * zScale * (isBackBed ? 0.80 : 1.0) * (zSign < 0 ? 1 : 1) + zOff;
+          const pz = sp[2] * zScale * (isBackBed ? 0.72 : 1.0) + zOff;
           knots.push([px, py, pz]);
         }
       }
@@ -1847,12 +1878,12 @@
         const pPrev2 = pts[Math.max(0, i - 2)];
         const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
         if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        // Strong unmistakable front-vs-back contact occlusion so UP/DOWN yarns read immediately
+        // Strong front-vs-back contact occlusion matching 2D depth hierarchy
         const zRel = (pts[i][2] - zBed) / Math.max(1e-4, zScale);
-        const zNorm = clamp((zRel + 0.85) / 1.70, 0, 1);
+        const zNorm = clamp((zRel + 0.80) / 1.65, 0, 1);
         const aoDepth = isBackBed
-          ? clamp(0.28 + 0.38 * Math.pow(zNorm, 1.15), 0.28, 0.66)
-          : clamp(0.26 + 0.74 * Math.pow(zNorm, 1.12), 0.26, 1.00);
+          ? clamp(0.28 + 0.36 * zNorm, 0.28, 0.64)
+          : clamp(0.24 + 0.76 * zNorm, 0.24, 1.00);
         centers[i] = {
           x: pts[i][0], y: pts[i][1], z: pts[i][2],
           tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
@@ -1861,15 +1892,15 @@
           rx: 0, ry: 0, rz: 1,
           sMm: runS,
           ao: aoDepth,
-          halfW: halfY * (loopSpec.phi < 0.55 ? 1.16 : 1.08),
-          halfH: halfY * 0.98
+          halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.02),
+          halfH: halfY * 0.94
         };
       }
       return emitMultiStrandYarn(writer, centers, loopSpec, bundlesPerPly, seedBase, hrPerLoop * cols, false, kCoreSides);
     }
 
     function emitContinuousInlayCourse(rIdx, y0, rawCells, seedBase) {
-      // Real French Terry lay-in yarn runs continuously left-to-right behind the ground loops
+      // Exact 2D French Terry I_BACK / I_FACE arc stitched continuously across the entire course
       const knots = [];
       for (let cIdx = 0; cIdx < cols; cIdx++) {
         const ch = rawCells[cIdx];
@@ -1879,11 +1910,11 @@
         const isHeld = ch === 'I';
         const unit = isBack
           ? (isHeld
-              ? [[0.00, 0.08, 0.44], [0.22, -0.14, 0.72], [0.50, -0.36, 0.88], [0.78, -0.14, 0.72], [1.00, 0.08, 0.44]]
-              : [[0.00, 0.08, 0.44], [0.50, 0.14, 0.52], [1.00, 0.08, 0.44]])
+              ? [[0.00, 0.12, 0.54], [0.14, 0.04, 0.78], [0.24, -0.26, 0.98], [0.36, -0.45, 1.08], [0.50, -0.50, 1.12], [0.64, -0.45, 1.08], [0.76, -0.26, 0.98], [0.86, 0.04, 0.78], [1.00, 0.12, 0.54]]
+              : [[0.00, 0.12, 0.54], [0.50, 0.18, 0.62], [1.00, 0.12, 0.54]])
           : (isHeld
-              ? [[0.00, 0.06, -0.66], [0.25, -0.16, -0.82], [0.50, -0.26, -0.86], [0.75, -0.16, -0.82], [1.00, 0.06, -0.66]]
-              : [[0.00, 0.06, -0.66], [0.50, 0.10, -0.62], [1.00, 0.06, -0.66]]);
+              ? [[0.00, 0.12, -0.78], [0.25, 0.16, -0.82], [0.50, 0.10, -0.86], [0.75, 0.16, -0.82], [1.00, 0.12, -0.78]]
+              : [[0.00, 0.12, -0.78], [0.50, 0.15, -0.74], [1.00, 0.12, -0.78]]);
         const startK = cIdx === 0 ? 0 : 1;
         for (let k = startK; k < unit.length; k++) {
           const sp = unit[k];
@@ -1905,24 +1936,25 @@
           tx: pNext[0] - pPrev[0], ty: pNext[1] - pPrev[1], tz: pNext[2] - pPrev[2],
           rx: 0, ry: 0, rz: 1,
           sMm: runS,
-          ao: isBack ? 0.94 : 0.42,
-          halfW: halfY * 1.12,
-          halfH: halfY * 0.96
+          ao: isBack ? 0.94 : 0.36,
+          halfW: Math.min(pitchW * 0.24, fin(p.inlayTex, 35) > 25 ? halfY * 1.15 : halfY * 1.0),
+          halfH: halfY * 0.92
         };
       }
       return emitMultiStrandYarn(writer, centers, inlaySpec, Math.max(4, Math.floor(bundlesPerPly * 0.75)), seedBase, Math.min(20, cols * 2), false, kCoreSides);
     }
 
     function buildLoopCourse(rIdx, isBackBed) {
+      // Exact 2D interlock back-bed offset (-0.18 * pitchC, -0.58 * zScale)
       const y0 = rIdx * pitchC - spanY * 0.5 + (isBackBed ? -0.18 * pitchC : 0);
-      const zBed = isBackBed ? -0.62 * zScale : 0;
+      const zBed = isInterlock ? (isBackBed ? -0.58 * zScale : 0) : 0;
       const rawCells = new Array(cols);
       const courseCells = new Array(cols);
       let hasInlay = false;
       for (let cIdx = 0; cIdx < cols; cIdx++) {
-        const rawCh = isBackBed ? 'P' : mat[wrapMod(rIdx, Ry)][wrapMod(cIdx, Rx)];
+        const rawCh = isBackBed ? 'K' : getEffectiveCell(cIdx, rIdx);
         rawCells[cIdx] = rawCh;
-        const ch = isInterlock ? (isBackBed ? 'P' : 'K') : rawCh;
+        const ch = isInterlock ? 'K' : rawCh;
         if (ch === 'I') hasInlay = true;
         courseCells[cIdx] = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
       }
@@ -2090,10 +2122,35 @@
       return c1;
     }
 
+    function buildHeightNormalTex(heightBuf, width, height, bumpScale) {
+      const nData = new Uint8Array(width * height * 4);
+      for (let y = 0; y < height; y++) {
+        const yU = wrapMod(y - 1, height) * width;
+        const yC = y * width;
+        const yD = wrapMod(y + 1, height) * width;
+        for (let x = 0; x < width; x++) {
+          const xL = wrapMod(x - 1, width);
+          const xR = wrapMod(x + 1, width);
+          const dhdx = (heightBuf[yC + xR] - heightBuf[yC + xL]) * 0.5 * bumpScale;
+          const dhdy = (heightBuf[yD + x] - heightBuf[yU + x]) * 0.5 * bumpScale;
+          let nx = -dhdx;
+          let ny = -dhdy;
+          let nz = 1.0;
+          const invL = 1.0 / (Math.hypot(nx, ny, nz) || 1.0);
+          nx *= invL; ny *= invL; nz *= invL;
+          const o = (yC + x) * 4;
+          nData[o]     = clamp(Math.round((nx * 0.5 + 0.5) * 255), 0, 255);
+          nData[o + 1] = clamp(Math.round((ny * 0.5 + 0.5) * 255), 0, 255);
+          nData[o + 2] = clamp(Math.round((nz * 0.5 + 0.5) * 255), 0, 255);
+          nData[o + 3] = 255;
+        }
+      }
+      return nData;
+    }
+
     function buildClothPatternTexture() {
       if (isKnit) {
-        // True rounded knitted-loop rasterizer (interlocked V-legs, curved rear head arches,
-        // dark inter-loop eyelets, purl bumps & tuck cells — zero blocky sawtooth triangles!)
+        // 512x512 rounded cylindrical knitted-loop heightfield + exact tangent-space normal map
         const kRy = kMat ? kMat.length : 2;
         const kRx = kMat ? kMat[0].length : 2;
         const gRy = kGrid ? kGrid.length : 1;
@@ -2101,28 +2158,29 @@
         const hasMultiKnit = kGrid && (gRy > 2 || gRx > 2);
         const repCols = clamp(lcmSmall(kRx, gRx), 4, 32);
         const repRows = clamp(lcmSmall(kRy, gRy), 4, 32);
-        const pxPerCell = clamp(Math.floor(512 / Math.max(repCols, repRows)), 16, 48);
+        const pxPerCell = clamp(Math.floor(512 / Math.max(repCols, repRows)), 16, 128);
         const width = repCols * pxPerCell;
         const height = repRows * pxPerCell;
         const data = new Uint8Array(width * height * 4);
-        const isWool = spec.f1.kind === 1;
+        const isWool = spec.f1.kind === 2;
         const zBuf = new Float32Array(width * height);
         const rBuf = new Float32Array(width * height);
         const gBuf = new Float32Array(width * height);
         const bBuf = new Float32Array(width * height);
         const aoBuf = new Float32Array(width * height);
-        zBuf.fill(-9.0);
-        // Dark porous eyelet background between knitted loops (subtle shade of yarn color)
+        const hFloor = -0.82;
+        zBuf.fill(hFloor);
+        // Soft natural porous eyelet background between knitted loops (matches 2D Studio Drape softness)
         for (let i = 0; i < width * height; i++) {
           const baseC = kGrid ? kGrid[wrapMod(Math.floor(i / width / pxPerCell), gRy)][wrapMod(Math.floor((i % width) / pxPerCell), gRx)] : spec.color1;
-          rBuf[i] = baseC[0] * 0.24;
-          gBuf[i] = baseC[1] * 0.24;
-          bBuf[i] = baseC[2] * 0.24;
-          aoBuf[i] = 0.28;
+          rBuf[i] = baseC[0] * 0.42;
+          gBuf[i] = baseC[1] * 0.42;
+          bBuf[i] = baseC[2] * 0.42;
+          aoBuf[i] = 0.44;
         }
 
-        // Helper: paint a rounded cylindrical yarn stroke wrapped seamlessly on the tile
-        const drawSeg = (x0, y0, z0, x1, y1, z1, rad, rgb, isFrontBias) => {
+        const twistBumpAmp = isSilkCloth ? 0.010 : (isWool ? 0.036 : 0.026);
+        const drawSeg = (x0, y0, z0, x1, y1, z1, s0, s1, rad, rgb, isFrontBias) => {
           const dx = x1 - x0, dy = y1 - y0;
           const lenSq = dx * dx + dy * dy || 1e-6;
           const minX = Math.floor(Math.min(x0, x1) - rad - 1);
@@ -2135,29 +2193,35 @@
               const wx = wrapMod(px, width);
               const t = clamp(((px + 0.5 - x0) * dx + (py + 0.5 - y0) * dy) / lenSq, 0, 1);
               const cx = x0 + t * dx, cy = y0 + t * dy;
-              const dist = Math.hypot(px + 0.5 - cx, py + 0.5 - cy);
+              const offX = px + 0.5 - cx, offY = py + 0.5 - cy;
+              const dist = Math.hypot(offX, offY);
               if (dist >= rad) continue;
-              const hCyl = Math.sqrt(Math.max(0, 1 - (dist / rad) * (dist / rad)));
-              const cz = (z0 + t * (z1 - z0)) + hCyl * 0.34;
+              const uN = dist / rad;
+              const hCyl = Math.sqrt(Math.max(0, 1 - uN * uN));
+              const sArc = s0 + t * (s1 - s0);
+              const signedU = (offX * -dy + offY * dx) / (Math.sqrt(lenSq) * rad);
+              const twWave = Math.sin((sArc * 2.1 + signedU * 0.50) * Math.PI * 2);
+              const cz = (z0 + t * (z1 - z0)) * 0.44 + hCyl * 0.46 + twWave * twistBumpAmp * hCyl;
               const o = wy * width + wx;
               if (cz <= zBuf[o]) continue;
               zBuf[o] = cz;
-              const crown = 0.68 + 0.34 * hCyl;
-              const zShade = clamp(0.72 + 0.32 * cz, 0.44, 1.08);
-              const fuzz = isWool ? ((hash2D(wx * 3 + 5, wy * 3 + 11) - 0.5) * 0.06) : 0;
-              const s = clamp(crown * zShade * (isFrontBias ? 1.02 : 0.90) + fuzz, 0.36, 1.12);
+              const crown = 0.84 + 0.18 * hCyl;
+              const zShade = clamp(0.86 + 0.18 * cz, 0.66, 1.04);
+              const twShade = 1.0 + twWave * (isSilkCloth ? 0.012 : 0.035);
+              const fuzz = isWool ? ((hash2D(wx * 3 + 5, wy * 3 + 11) - 0.5) * 0.032) : 0;
+              const s = clamp(crown * zShade * twShade * (isFrontBias ? 1.01 : 0.93) + fuzz, 0.56, 1.08);
               rBuf[o] = rgb[0] * s;
               gBuf[o] = rgb[1] * s;
               bBuf[o] = rgb[2] * s;
-              aoBuf[o] = clamp(0.45 + 0.55 * hCyl * zShade, 0.25, 1.0);
+              aoBuf[o] = clamp(0.58 + 0.42 * hCyl * zShade, 0.44, 1.0);
             }
           }
         };
 
-        const rad = pxPerCell * 0.21;
-        const unitK = [[0.00,-0.04,-0.55],[0.26,0.22,0.72],[0.18,0.68,0.86],[0.28,1.12,-0.32],[0.50,1.26,-0.68],[0.72,1.12,-0.32],[0.82,0.68,0.86],[0.74,0.22,0.72],[1.00,-0.04,-0.55]];
-        const unitP = [[0.00,-0.04,0.52],[0.26,0.20,-0.58],[0.22,0.70,-0.74],[0.28,1.12,0.46],[0.50,1.24,0.76],[0.72,1.12,0.46],[0.78,0.70,-0.74],[0.74,0.20,-0.58],[1.00,-0.04,0.52]];
-        const unitT = [[0.00,-0.04,-0.52],[0.28,0.34,0.16],[0.26,0.92,-0.24],[0.50,1.42,-0.60],[0.74,0.92,-0.24],[0.72,0.34,0.16],[1.00,-0.04,-0.52]];
+        const rad = pxPerCell * 0.215;
+        const unitK = catmullRom3D([[0.00,-0.05,-0.78],[0.07,0.03,-0.54],[0.19,0.22,0.82],[0.15,0.52,0.88],[0.18,0.78,0.84],[0.34,0.96,-0.78],[0.31,1.22,-0.84],[0.38,1.37,-0.86],[0.50,1.42,-0.88],[0.62,1.37,-0.86],[0.69,1.22,-0.84],[0.66,0.96,-0.78],[0.82,0.78,0.84],[0.85,0.52,0.88],[0.81,0.22,0.82],[0.93,0.03,-0.54],[1.00,-0.05,-0.78]], 3);
+        const unitP = catmullRom3D([[0.00,-0.05,0.74],[0.07,0.03,0.50],[0.19,0.22,-0.82],[0.15,0.52,-0.88],[0.18,0.78,-0.84],[0.34,0.96,0.78],[0.31,1.22,0.84],[0.38,1.37,0.86],[0.50,1.42,0.88],[0.62,1.37,0.86],[0.69,1.22,0.84],[0.66,0.96,0.78],[0.82,0.78,-0.84],[0.85,0.52,-0.88],[0.81,0.22,-0.82],[0.93,0.03,0.50],[1.00,-0.05,0.74]], 3);
+        const unitT = catmullRom3D([[0.00,-0.04,-0.86],[0.26,0.24,-0.92],[0.20,0.62,-0.96],[0.26,1.10,-0.99],[0.50,1.44,-1.00],[0.74,1.10,-0.99],[0.80,0.62,-0.96],[0.74,0.24,-0.92],[1.00,-0.04,-0.86]], 3);
 
         for (let r = 0; r < repRows; r++) {
           for (let c = 0; c < repCols; c++) {
@@ -2165,13 +2229,17 @@
             const rgb = kGrid ? kGrid[wrapMod(r, gRy)][wrapMod(c, gRx)] : sampleFiberModeRgb(spec.color1, spec.color2, spec.colorMode, spec.melangePct, r + 0.5, c + 0.5, c * 17 + r * 31);
             const pts = st === 'P' ? unitP : (st === 'T' ? unitT : unitK);
             const ox = c * pxPerCell, oy = (repRows - 1 - r) * pxPerCell;
+            let runS = 0;
             for (let k = 0; k < pts.length - 1; k++) {
               const a = pts[k], b = pts[k + 1];
+              const dS = Math.hypot(b[0] - a[0], b[1] - a[1]);
               drawSeg(
                 ox + a[0] * pxPerCell, oy + (1 - a[1]) * pxPerCell, a[2],
                 ox + b[0] * pxPerCell, oy + (1 - b[1]) * pxPerCell, b[2],
+                runS, runS + dS,
                 rad, rgb, st !== 'T'
               );
+              runS += dS;
             }
           }
         }
@@ -2182,10 +2250,16 @@
           data[o + 2] = clamp(Math.round(bBuf[i] * 255), 0, 255);
           data[o + 3] = clamp(Math.round(aoBuf[i] * 255), 0, 255);
         }
+        const nBump = Math.max(1.2, (pxPerCell / 32.0) * (isSilkCloth ? 1.4 : 2.5));
+        const nData = buildHeightNormalTex(zBuf, width, height, nBump);
         const clarScale = hasMultiKnit ? 1.0 : clamp(1.15 / Math.max(0.25, Math.max(pitchWMm, pitchCMm)), 1.0, 2.15);
-        return { width, height, data, repeatMmX: repCols * pitchWMm * clarScale, repeatMmY: repRows * pitchCMm * clarScale };
+        return {
+          patternTex: { width, height, data, repeatMmX: repCols * pitchWMm * clarScale, repeatMmY: repRows * pitchCMm * clarScale },
+          normalTex: { width, height, data: nData, repeatMmX: repCols * pitchWMm * clarScale, repeatMmY: repRows * pitchCMm * clarScale }
+        };
       }
 
+      // WOVEN 512x512 smooth rounded cylindrical Peirce/Kemp heightfield + exact tangent-space normal map
       const Rx = wMat ? wMat[0].length : 2;
       const Ry = wMat ? wMat.length : 2;
       const wLen = wSeq ? wSeq.length : 1;
@@ -2195,88 +2269,137 @@
       const lcmY = lcmSmall(Ry, fLen);
       const repCols = clamp(lcmX <= 64 ? lcmX : (wLen > 1 ? Math.min(64, wLen) : Math.min(64, Rx)), 4, 64);
       const repRows = clamp(lcmY <= 64 ? lcmY : (fLen > 1 ? Math.min(64, fLen) : Math.min(64, Ry)), 4, 64);
-      const pxPerCell = clamp(Math.floor(256 / Math.max(repCols, repRows)), 6, 32);
+      const pxPerCell = clamp(Math.floor(512 / Math.max(repCols, repRows)), 8, 128);
       const width = repCols * pxPerCell;
       const height = repRows * pxPerCell;
       const data = new Uint8Array(width * height * 4);
+      const heightBuf = new Float32Array(width * height);
 
-      const isWool = spec.f1.kind === 1 || (weftSpec && weftSpec.f1.kind === 1);
-      const isLinen = spec.f1.kind === 2 || (weftSpec && weftSpec.f1.kind === 2);
-      const crownAmp = isSilkCloth ? 0.06 : (isWool ? 0.16 : 0.14);
-      const grooveDepth = isSilkCloth ? 0.05 : (isWool ? 0.22 : 0.19);
+      const isWool = spec.f1.kind === 2 || (weftSpec && weftSpec.f1.kind === 2);
+      const isLinen = spec.f1.kind === 3 || (weftSpec && weftSpec.f1.kind === 3);
+      const covW = isSilkCloth ? 0.94 : (isWool ? 0.90 : 0.92);
+      const covF = isSilkCloth ? 0.94 : (isWool ? 0.90 : 0.92);
+      const ampZ = isSilkCloth ? 0.16 : 0.24;
+      const radZ = isSilkCloth ? 0.28 : (isWool ? 0.42 : 0.36);
+      const twistBump = isSilkCloth ? 0.009 : (isWool ? 0.038 : 0.028);
       const warpMode = wSeq ? 'solid' : spec.colorMode;
       const weftMode = fSeq ? 'solid' : (weftSpec ? weftSpec.colorMode : spec.colorMode);
       const weftMel = weftSpec ? weftSpec.melangePct : spec.melangePct;
+
+      const cellOver = (c, r) => (wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 1) : (((c + r) & 1) === 0));
+      const lerpZ = (a, b, t) => a + (b - a) * t;
+      const warpCenterZ = (c, r, fv) => {
+        const s0 = cellOver(c, r) ? 1 : -1;
+        if (fv < 0.5) {
+          const sP = cellOver(c, r - 1) ? 1 : -1;
+          return s0 === sP ? s0 * (1 + 0.06 * Math.sin(fv * Math.PI)) : lerpZ(0.5 * (sP + s0), s0, smoothstep(0.0, 0.5, fv));
+        }
+        const sN = cellOver(c, r + 1) ? 1 : -1;
+        return s0 === sN ? s0 * (1 + 0.06 * Math.sin(fv * Math.PI)) : lerpZ(s0, 0.5 * (s0 + sN), smoothstep(0.5, 1.0, fv));
+      };
+      const weftCenterZ = (c, r, fu) => {
+        const s0 = cellOver(c, r) ? -1 : 1;
+        if (fu < 0.5) {
+          const sL = cellOver(c - 1, r) ? -1 : 1;
+          return s0 === sL ? s0 * (1 + 0.06 * Math.sin(fu * Math.PI)) : lerpZ(0.5 * (sL + s0), s0, smoothstep(0.0, 0.5, fu));
+        }
+        const sR = cellOver(c + 1, r) ? -1 : 1;
+        return s0 === sR ? s0 * (1 + 0.06 * Math.sin(fu * Math.PI)) : lerpZ(s0, 0.5 * (s0 + sR), smoothstep(0.5, 1.0, fu));
+      };
 
       for (let y = 0; y < height; y++) {
         const r = Math.floor(y / pxPerCell);
         const fv = (y % pxPerCell + 0.5) / pxPerCell;
         const cFBase = fSeq ? fSeq[wrapMod(r, fLen)] : (weftSpec ? weftSpec.color1 : spec.color1);
         const cF2 = fSeq ? cFBase : (weftSpec ? weftSpec.color2 : spec.color2);
-        const edgeF = Math.min(fv, 1 - fv);
-        const crownF = (1 - crownAmp * 0.55) + crownAmp * Math.sin(Math.PI * fv);
+        const uNF = (fv - 0.5) / (0.5 * covF);
+        const absUF = Math.abs(uNF);
+        const hasF = absUF < 1.0;
+        const profF = hasF ? Math.sqrt(Math.max(0, 1 - uNF * uNF)) : 0;
 
         for (let x = 0; x < width; x++) {
           const c = Math.floor(x / pxPerCell);
           const fu = (x % pxPerCell + 0.5) / pxPerCell;
           const cWBase = wSeq ? wSeq[wrapMod(c, wLen)] : spec.color1;
           const cW2 = wSeq ? cWBase : spec.color2;
-          const edgeW = Math.min(fu, 1 - fu);
-          const crownW = (1 - crownAmp * 0.55) + crownAmp * Math.sin(Math.PI * fu);
+          const uNW = (fu - 0.5) / (0.5 * covW);
+          const absUW = Math.abs(uNW);
+          const hasW = absUW < 1.0;
+          const profW = hasW ? Math.sqrt(Math.max(0, 1 - uNW * uNW)) : 0;
 
-          const warpOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c, Rx)] === 1) : (((c + r) & 1) === 0);
-          const leftOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c - 1, Rx)] === 1) : !warpOver;
-          const rightOver = wMat ? (wMat[wrapMod(r, Ry)][wrapMod(c + 1, Rx)] === 1) : !warpOver;
-          const upOver = wMat ? (wMat[wrapMod(r - 1, Ry)][wrapMod(c, Rx)] === 1) : !warpOver;
-          const downOver = wMat ? (wMat[wrapMod(r + 1, Ry)][wrapMod(c, Rx)] === 1) : !warpOver;
+          const oIdx = y * width + x;
+          const o = oIdx * 4;
 
-          // Contact shadow only at REAL interlacing transitions so floats look continuous & silky (twill diagonals & herringbone pop!)
-          let aoX = 1.0;
-          let aoY = 1.0;
-          if (warpOver) {
-            if (!upOver && fv < 0.28) aoY *= 1.0 - grooveDepth * (1 - fv / 0.28);
-            if (!downOver && fv > 0.72) aoY *= 1.0 - grooveDepth * ((fv - 0.72) / 0.28);
-            aoX *= (1 - grooveDepth * 0.42) + grooveDepth * 0.42 * smoothstep(0.0, 0.22, edgeW);
-          } else {
-            if (leftOver && fu < 0.28) aoX *= 1.0 - grooveDepth * (1 - fu / 0.28);
-            if (rightOver && fu > 0.72) aoX *= 1.0 - grooveDepth * ((fu - 0.72) / 0.28);
-            aoY *= (1 - grooveDepth * 0.42) + grooveDepth * 0.42 * smoothstep(0.0, 0.22, edgeF);
+          if (!hasW && !hasF) {
+            // Soft inter-yarn pore opening (matches 2D Studio Drape smoothness, no harsh black grid)
+            heightBuf[oIdx] = -0.62;
+            const cAvg = mixLin(cWBase, cFBase, 0.5);
+            data[o]     = clamp(Math.round(cAvg[0] * 0.48 * 255), 0, 255);
+            data[o + 1] = clamp(Math.round(cAvg[1] * 0.48 * 255), 0, 255);
+            data[o + 2] = clamp(Math.round(cAvg[2] * 0.48 * 255), 0, 255);
+            data[o + 3] = 115;
+            continue;
           }
 
-          // Subtle diagonal helical twist striation along each yarn
-          const twistStr = isSilkCloth ? 0.015 : (isWool ? 0.05 : 0.038);
-          const twist = warpOver
-            ? (1.0 + twistStr * Math.sin(((r + fv) * 1.85 + fu * 0.75) * Math.PI * 2))
-            : (1.0 + twistStr * Math.sin(((c + fu) * 1.85 + fv * 0.75) * Math.PI * 2));
-          const slub = isLinen ? (1.0 + 0.06 * Math.sin((warpOver ? r : c) * 2.1 + (warpOver ? c : r) * 0.4)) : 1.0;
-          const micro = (isWool || !isSilkCloth) ? ((hash2D(x * 3 + c, y * 3 + r) - 0.5) * (isWool ? 0.05 : 0.02)) : 0;
+          const zcW = hasW ? warpCenterZ(c, r, fv) : -9;
+          const zcF = hasF ? weftCenterZ(c, r, fu) : -9;
+          const twW = hasW ? Math.sin(((r + fv) * 1.95 + uNW * 0.58) * Math.PI * 2) : 0;
+          const twF = hasF ? Math.sin(((c + fu) * 1.95 + uNF * 0.58) * Math.PI * 2) : 0;
+          const slubW = isLinen ? (1.0 + 0.045 * Math.sin(r * 2.1 + c * 0.4)) : 1.0;
+          const slubF = isLinen ? (1.0 + 0.045 * Math.sin(c * 2.1 + r * 0.4)) : 1.0;
+          const hW = hasW ? (zcW * ampZ + profW * radZ * slubW + twW * twistBump * profW) : -9;
+          const hF = hasF ? (zcF * ampZ + profF * radZ * slubF + twF * twistBump * profF) : -9;
 
-          // Smooth yarn coverage edge so warp & weft kiss naturally without jagged stairsteps
-          const gapW = isSilkCloth ? 0.04 : 0.08;
-          const wCov = warpOver ? smoothstep(0.0, gapW, edgeW) : (1.0 - smoothstep(0.0, gapW, edgeF));
-          const cW = sampleFiberModeRgb(cWBase, cW2, warpMode, spec.melangePct, r + fv, c + fu, c * 13 + 7);
-          const cF = sampleFiberModeRgb(cFBase, cF2, weftMode, weftMel, c + fu, r + fv, r * 19 + 3);
-          const sW = crownW * aoX * aoY * twist * slub + micro;
-          const sF = crownF * aoX * aoY * twist * slub + micro;
+          const warpWins = hasW && (!hasF || hW >= hF);
+          const hWin = warpWins ? hW : hF;
+          heightBuf[oIdx] = hWin;
 
-          const rVal = (cW[0] * sW) * wCov + (cF[0] * sF) * (1 - wCov);
-          const gVal = (cW[1] * sW) * wCov + (cF[1] * sF) * (1 - wCov);
-          const bVal = (cW[2] * sW) * wCov + (cF[2] * sF) * (1 - wCov);
-          const relief = clamp(((warpOver ? crownW : crownF) * aoX * aoY - 0.70) / 0.40, 0, 1);
+          // Smooth rounded cross-section crown + gentle crossing contact AO + smooth sinusoidal crossing blend
+          const prof = warpWins ? profW : profF;
+          const tw = warpWins ? twW : twF;
+          const zCrossDiff = Math.abs(hW - hF);
+          const crossAO = (hasW && hasF) ? clamp(0.89 + 0.11 * smoothstep(0.0, 0.24, zCrossDiff), 0.85, 1.0) : 1.0;
+          const crown = (0.85 + 0.16 * prof) * crossAO;
+          const twShade = 1.0 + tw * (isSilkCloth ? 0.012 : (isWool ? 0.036 : 0.025));
+          const micro = (isWool || !isSilkCloth) ? ((hash2D(x * 3 + c, y * 3 + r) - 0.5) * (isWool ? 0.032 : 0.014)) : 0;
+          const zBoost = clamp(0.90 + 0.13 * (warpWins ? zcW : zcF), 0.76, 1.04);
 
-          const o = (y * width + x) * 4;
-          data[o] = clamp(Math.round(rVal * 255), 0, 255);
+          let rVal, gVal, bVal;
+          if (hasW && hasF && zCrossDiff < 0.14) {
+            const blend = smoothstep(-0.14, 0.14, hW - hF);
+            const cW = sampleFiberModeRgb(cWBase, cW2, warpMode, spec.melangePct, r + fv, c + fu, c * 13 + 7);
+            const cF = sampleFiberModeRgb(cFBase, cF2, weftMode, weftMel, c + fu, r + fv, r * 19 + 3);
+            const sC = clamp(crown * zBoost * twShade + micro, 0.52, 1.08);
+            rVal = (cW[0] * blend + cF[0] * (1 - blend)) * sC;
+            gVal = (cW[1] * blend + cF[1] * (1 - blend)) * sC;
+            bVal = (cW[2] * blend + cF[2] * (1 - blend)) * sC;
+          } else {
+            const cSrc = warpWins
+              ? sampleFiberModeRgb(cWBase, cW2, warpMode, spec.melangePct, r + fv, c + fu, c * 13 + 7)
+              : sampleFiberModeRgb(cFBase, cF2, weftMode, weftMel, c + fu, r + fv, r * 19 + 3);
+            const sC = clamp(crown * zBoost * twShade + micro, 0.52, 1.08);
+            rVal = cSrc[0] * sC;
+            gVal = cSrc[1] * sC;
+            bVal = cSrc[2] * sC;
+          }
+          const reliefAO = clamp(0.62 + 0.38 * prof * crossAO * zBoost, 0.48, 1.0);
+          data[o]     = clamp(Math.round(rVal * 255), 0, 255);
           data[o + 1] = clamp(Math.round(gVal * 255), 0, 255);
           data[o + 2] = clamp(Math.round(bVal * 255), 0, 255);
-          data[o + 3] = clamp(Math.round(relief * 255), 0, 255);
+          data[o + 3] = clamp(Math.round(reliefAO * 255), 0, 255);
         }
       }
 
-      // Perceptual macro clarity boost for fine weaves so twill diagonals/herringbone read clearly on the 190mm drape without Moire!
+      const nBump = Math.max(1.1, (pxPerCell / 32.0) * (isSilkCloth ? 1.1 : (isWool ? 2.2 : 1.9)));
+      const nData = buildHeightNormalTex(heightBuf, width, height, nBump);
+      // Perceptual macro clarity boost for fine weaves so twill diagonals/herringbone read cleanly on the 190mm drape without Moire!
       const clarScale = hasMultiSeq ? 1.0 : clamp(1.05 / Math.max(0.25, Math.max(p1Mm, p2Mm)), 1.0, 2.5);
-      return { width, height, data, repeatMmX: repCols * p1Mm * clarScale, repeatMmY: repRows * p2Mm * clarScale };
+      return {
+        patternTex: { width, height, data, repeatMmX: repCols * p1Mm * clarScale, repeatMmY: repRows * p2Mm * clarScale },
+        normalTex: { width, height, data: nData, repeatMmX: repCols * p1Mm * clarScale, repeatMmY: repRows * p2Mm * clarScale }
+      };
     }
-    const patternTex = buildClothPatternTexture();
+    const { patternTex, normalTex } = buildClothPatternTexture();
 
     function surfaceColorAt(uMm, vMm, duMm, dvMm) {
       if (isKnit) {
@@ -2429,67 +2552,93 @@
       }
       const meshOut = writer.finalize(1, 0);
       meshOut.patternTex = patternTex;
+      meshOut.normalTex = normalTex;
       return meshOut;
     }
 
-    // Hanging pleated studio drape (190 x 146 mm) — gravity-catenary top edge, organic asymmetric folds & hem flare
-    const nx = 160;
-    const ny = 120;
+    // Hanging pleated studio drape (190 x 112 mm) — exact parity with 2D renderStudioDrape
+    const nx = 140;
+    const ny = 96;
     const W = 190.0;
-    const H = 146.0;
+    const H = 112.0;
     const gridPos = new Float32Array(nx * ny * 3);
     const gridU = new Float32Array(nx * ny);
     const gridV = new Float32Array(nx * ny);
     const gridAO = new Float32Array(nx * ny);
-    const soft = 1 - stiffness * 0.68;
-    const foldAmp = soft * 24.0 + 6.0;
-    const nWave = clamp(Math.round(6.6 - 2.8 * stiffness), 3, 6);
+    const softFact = 1.0 - stiffness * 0.58;
+    const foldFreq = (folds + 0.35) * Math.PI;
+    const ampZMax = 4.6 + 11.2 * softFact;
+    const uPinL = 0.14;
+    const uPinR = 0.86;
+    const texScale = isKnit ? 0.90 : 1.0;
+    const ribContract = isKnit ? clamp(fin(p.ribContractionPct, (kStructKey === 'rib11' || kStructKey === 'rib22') ? 22 : 0) / 50, 0, 1) : 0;
+    const edgeCurlAmt = p.edgeCurl !== undefined ? fin(p.edgeCurl, 0) : (isKnit && (kStructKey === 'jersey' || kStructKey === 'french_terry') ? 0.65 : (isKnit && kStructKey === 'pique' ? 0.30 : 0));
 
     for (let j = 0; j < ny; j++) {
       const v = j / (ny - 1); // 0 = top pinned, 1 = bottom hem
-      const dropEnv = Math.pow(v, 0.78);
-      const deepEnv = Math.pow(v, 1.18);
-      // Natural inward gravity pull from upper shoulders, relaxing smoothly into gentle flared hem
-      const gatherScale = 1 - (0.14 * dropEnv - 0.05 * deepEnv) * (0.45 + 0.65 * soft);
+      const vGrow = Math.pow(v, 0.55);
+      const ribWaist = 1 - 0.12 * ribContract * Math.sin(v * Math.PI);
+      // Gravity waist pull + bottom pleat flare tailored smoothly by bending stiffness
+      const waistTaper = 1 - (0.04 + 0.12 * softFact) * Math.sin(v * Math.PI);
+      const hemFlare = 1 + (0.03 + 0.11 * softFact) * Math.pow(v, 1.45);
       for (let i = 0; i < nx; i++) {
         const u = i / (nx - 1);
-        const uc = u - 0.5;
-        // Asymmetric gravity pleats (primary wave + diagonal shear + subtle secondary ripple)
-        const skewPhase = 0.42 * v * Math.sin(u * 4.5 + 0.6) + 0.18 * v * v;
-        const mainP = Math.sin(u * Math.PI * (nWave * 2 - 1) + skewPhase - 0.35);
-        const subP = 0.28 * Math.cos(u * Math.PI * (nWave * 3.4 - 0.5) - 0.7 * v + 0.9);
-        const microR = 0.08 * Math.sin(u * Math.PI * (nWave * 6.2) + 1.1 * v) * deepEnv * soft;
-        const pleat = (mainP + subP + microR) / 1.28;
+        const uC = u - 0.5;
 
-        // Catenary sag between the two outer pinned corners — kills the stiff "wooden board" top bar
-        const catenary = Math.sin(u * Math.PI);
-        const topPinEase = 1 - Math.exp(-v * 6.0);
-        const topSag = -catenary * (11.5 * soft + 3.0) * (1 - 0.35 * v);
-        // Gentle hem wave follows fold depth (troughs hang slightly lower than front ridges)
-        const hemWave = (0.5 - 0.5 * pleat) * (11.0 * soft + 2.5) * deepEnv;
-        // Slight cloth edge curl inward on the two free vertical edges
-        const edgeDist = Math.min(u, 1 - u);
-        const edgeCurl = Math.exp(-edgeDist * 14.0) * (isKnit ? 10.5 : 4.2) * soft * dropEnv;
+        // Pin-radiated cascading pleats + asymmetric secondary ripple (matches 2D renderStudioDrape)
+        const distPinL = Math.hypot(u - uPinL, v * 0.85);
+        const distPinR = Math.hypot(u - uPinR, v * 0.85);
+        const radAngle = (Math.cos(distPinL * 11.0) - Math.cos(distPinR * 11.0)) * 0.25 * (1 - v);
+        const ph1 = uC * foldFreq + 0.34 * Math.sin(v * 2.2 + 0.25) + radAngle + 0.15;
+        const ph2 = uC * foldFreq * 1.34 - 0.72 * v + 1.05;
+        const broadWave = 0.15 * Math.sin(uC * foldFreq * 0.52 + v * 3.1 + 0.65);
+        const wave = Math.cos(ph1) + 0.20 * Math.sin(ph2) + broadWave;
 
-        // Lateral pinch pulls cloth together inside fold troughs (arc-length conservation illusion!)
-        const xPinch = Math.cos(u * Math.PI * (nWave * 2 - 1) + skewPhase - 0.35) * (3.8 * soft) * dropEnv * (1 - Math.abs(uc) * 1.4);
-        const x = uc * W * gatherScale + xPinch;
-        const y = (0.5 - v) * H + topSag - hemWave + (0.015 * H * (1 - catenary) * dropEnv);
-        // Deep sculpted S-folds + subtle forward belly curve
-        const zEnv = 0.14 + 0.86 * (0.35 * dropEnv + 0.65 * topPinEase * Math.pow(v, 0.55));
-        const zBelly = Math.sin(v * Math.PI) * 5.2 * (0.4 + 0.6 * catenary);
-        const z = pleat * foldAmp * zEnv + zBelly + edgeCurl;
+        // Pin gathering reduces amplitude strictly right under clips and blooms organically down into soft pleats
+        const pinSuppression = 1 - 0.55 * (1 - v) * (Math.exp(-distPinL * distPinL * 24) + Math.exp(-distPinR * distPinR * 24));
+        const edgeT = clamp(Math.min(u, 1 - u) / 0.08, 0, 1);
+        const edgeDamp = 0.48 + 0.52 * edgeT * edgeT * (3 - 2 * edgeT);
+        const ampZ = ampZMax * (0.16 + 0.84 * vGrow) * pinSuppression * edgeDamp;
+        let z = wave * ampZ;
+
+        // Selvedge curl on unbalanced Single Jersey knit
+        const edgeDist = clamp(Math.abs(uC) * 2 - 0.84, 0, 0.16) / 0.16;
+        if (edgeCurlAmt > 0.15 && edgeDist > 0) {
+          z += (isBack ? -1 : 1) * edgeCurlAmt * 4.4 * edgeDist * edgeDist;
+        }
+
+        // Wing overhang droop beyond upper clips (u < 0.14 and u > 0.86 drop & fold softly inward)
+        let wingDroopY = 0, wingInX = 0;
+        if (u < uPinL) {
+          const tW = (uPinL - u) / uPinL;
+          wingDroopY = (1 - v * 0.72) * tW * tW * (3.5 + 5.5 * softFact);
+          wingInX = tW * tW * (1 - v * 0.5) * (1.8 + 3.2 * softFact);
+        } else if (u > uPinR) {
+          const tW = (u - uPinR) / (1 - uPinR);
+          wingDroopY = (1 - v * 0.72) * tW * tW * (3.5 + 5.5 * softFact);
+          wingInX = -tW * tW * (1 - v * 0.5) * (1.8 + 3.2 * softFact);
+        }
+
+        const xPinch = -0.22 * Math.sin(ph1) * (0.12 + 0.88 * vGrow) * (1 + softFact);
+        const x = uC * W * waistTaper * hemFlare * ribWaist + xPinch + wingInX;
+
+        // Top catenary sag between pins + natural scalloped bottom hem
+        const clipMidSpan = (uPinR - uPinL) * 0.5;
+        const clipArch = (u >= uPinL && u <= uPinR) ? Math.max(0, 1 - Math.pow(uC / clipMidSpan, 2)) : 0;
+        const topDrop = (1 - v) * (1 - v * 0.6) * ((3.5 + 5.5 * softFact) * clipArch) + wingDroopY;
+        const hemDrop = v * v * (1.8 + 1.4 * softFact) * (0.5 + 0.5 * Math.cos(ph1 + 0.25));
+        const y = (0.5 - v) * H - topDrop - hemDrop * 0.45;
 
         const k = j * nx + i;
         const k3 = k * 3;
         gridPos[k3] = x;
         gridPos[k3 + 1] = y;
         gridPos[k3 + 2] = z;
-        gridU[k] = u * W;
-        gridV[k] = v * H;
-        // Rich deep ambient occlusion inside fold valleys, bright open studio light on ridges
-        const valley = clamp(0.5 + 0.52 * pleat, 0, 1);
-        gridAO[k] = clamp(0.32 + 0.68 * Math.pow(valley, 0.82) + 0.12 * (1 - v), 0.28, 1.0);
+        gridU[k] = u * W * texScale;
+        gridV[k] = v * H * texScale;
+        // Soft natural fold ambient occlusion matching 2D Studio Drape shading
+        const valley = clamp(0.5 + 0.46 * (wave / 1.28), 0, 1);
+        gridAO[k] = clamp(0.54 + 0.46 * Math.pow(valley, 0.85) + 0.08 * (1 - v), 0.48, 1.0);
       }
     }
 
@@ -2497,6 +2646,7 @@
     writeDoubleSidedGrid(writer, nx, ny, gridPos, gridU, gridV, gridAO, W / (nx - 1), H / (ny - 1));
     const meshOut = writer.finalize(1, 0);
     meshOut.patternTex = patternTex;
+    meshOut.normalTex = normalTex;
     return meshOut;
   }
 

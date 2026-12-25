@@ -15137,7 +15137,7 @@
 
     const buildFabric3dHref = () => {
       const isKnit = state.construction === 'knit';
-      const view = (state.viewMode === 'drape' && state.drapeMode === 'cusick') ? 'drape' : (isKnit ? 'knit' : 'woven');
+      const view = isKnit ? 'knit' : 'woven';
       const theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
       const primaryCode = buildSlotYrn1Code(isKnit ? 'knit' : 'warp');
       const fab = buildFabric3dObj(null, false);
