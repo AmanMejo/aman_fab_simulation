@@ -1525,21 +1525,31 @@
   // 6. buildKnit3DGeometry(params)
   // --------------------------------------------------------------------------
   function catmullRom3D(knots, segsPerSpan) {
-    const out = [];
+    // Centripetal Catmull-Rom (alpha = 0.5, Barry-Goldman): guaranteed C1 smooth, zero cusps/overshoots/squared kinks
     const n = knots.length;
+    if (n < 2) return knots.slice();
+    const out = [];
+    const lerp3 = (a, b, w) => [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w, a[2] + (b[2] - a[2]) * w];
+    const chordA = (a, b) => Math.max(1e-4, Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), 0.5));
     for (let i = 0; i < n - 1; i++) {
       const p0 = knots[Math.max(0, i - 1)];
       const p1 = knots[i];
       const p2 = knots[i + 1];
       const p3 = knots[Math.min(n - 1, i + 2)];
+      const t0 = 0;
+      const t1 = t0 + (i === 0 ? chordA(p1, p2) : chordA(p0, p1));
+      const t2 = t1 + chordA(p1, p2);
+      const t3 = t2 + (i === n - 2 ? chordA(p1, p2) : chordA(p2, p3));
+      const q0 = i === 0 ? [2 * p1[0] - p2[0], 2 * p1[1] - p2[1], 2 * p1[2] - p2[2]] : p0;
+      const q3 = i === n - 2 ? [2 * p2[0] - p1[0], 2 * p2[1] - p1[1], 2 * p2[2] - p1[2]] : p3;
       for (let s = 0; s < segsPerSpan; s++) {
-        const t = s / segsPerSpan;
-        const t2 = t * t, t3 = t2 * t;
-        out.push([
-          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
-          0.5 * (2 * p1[2] + (-p0[2] + p2[2]) * t + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * t2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * t3)
-        ]);
+        const t = t1 + (s / segsPerSpan) * (t2 - t1);
+        const A1 = lerp3(q0, p1, (t - t0) / (t1 - t0));
+        const A2 = lerp3(p1, p2, (t - t1) / (t2 - t1));
+        const A3 = lerp3(p2, q3, (t - t2) / (t3 - t2));
+        const B1 = lerp3(A1, A2, (t - t0) / (t2 - t0));
+        const B2 = lerp3(A2, A3, (t - t1) / (t3 - t1));
+        out.push(lerp3(B1, B2, (t - t1) / (t2 - t1)));
       }
     }
     out.push(knots[n - 1].slice());
@@ -1547,56 +1557,74 @@
   }
 
   const LOOP_K_SPLINE = catmullRom3D([
-    [0.00, -0.04, -0.62],
-    [0.16,  0.02, -0.26],
-    [0.31,  0.16,  0.60],
-    [0.23,  0.48,  0.80],
-    [0.15,  0.84,  0.66],
-    [0.22,  1.06,  0.04],
-    [0.36,  1.22, -0.58],
-    [0.50,  1.26, -0.74],
-    [0.64,  1.22, -0.58],
-    [0.78,  1.06,  0.04],
-    [0.85,  0.84,  0.66],
-    [0.77,  0.48,  0.80],
-    [0.69,  0.16,  0.60],
-    [0.84,  0.02, -0.26],
-    [1.00, -0.04, -0.62]
-  ], 3);
+    [0.00,  -0.13, -0.88],
+    [0.14,  -0.10, -0.86],
+    [0.27,  -0.02, -0.60],
+    [0.365,  0.09,  0.00],
+    [0.34,   0.26,  0.84],
+    [0.25,   0.56,  0.88],
+    [0.15,   0.86,  0.84],
+    [0.125,  1.04,  0.64],
+    [0.14,   1.18,  0.00],
+    [0.22,   1.31, -0.84],
+    [0.35,   1.40, -0.90],
+    [0.50,   1.43, -0.92],
+    [0.65,   1.40, -0.90],
+    [0.78,   1.31, -0.84],
+    [0.86,   1.18,  0.00],
+    [0.875,  1.04,  0.64],
+    [0.85,   0.86,  0.84],
+    [0.75,   0.56,  0.88],
+    [0.66,   0.26,  0.84],
+    [0.635,  0.09,  0.00],
+    [0.73,  -0.02, -0.60],
+    [0.86,  -0.10, -0.86],
+    [1.00,  -0.13, -0.88]
+  ], 4);
 
   const LOOP_P_SPLINE = catmullRom3D([
-    [0.00, -0.04,  0.52],
-    [0.16,  0.02,  0.40],
-    [0.29,  0.18, -0.28],
-    [0.25,  0.50, -0.52],
-    [0.18,  0.82, -0.44],
-    [0.18,  1.02,  0.22],
-    [0.34,  1.16,  0.54],
-    [0.50,  1.20,  0.58],
-    [0.66,  1.16,  0.54],
-    [0.82,  1.02,  0.22],
-    [0.82,  0.82, -0.44],
-    [0.75,  0.50, -0.52],
-    [0.71,  0.18, -0.28],
-    [0.84,  0.02,  0.40],
-    [1.00, -0.04,  0.52]
-  ], 3);
+    [0.00,  -0.13,  0.88],
+    [0.14,  -0.10,  0.86],
+    [0.27,  -0.02,  0.60],
+    [0.365,  0.09,  0.00],
+    [0.34,   0.26, -0.84],
+    [0.25,   0.56, -0.88],
+    [0.15,   0.86, -0.84],
+    [0.125,  1.04, -0.64],
+    [0.14,   1.18,  0.00],
+    [0.22,   1.31,  0.84],
+    [0.35,   1.40,  0.90],
+    [0.50,   1.43,  0.92],
+    [0.65,   1.40,  0.90],
+    [0.78,   1.31,  0.84],
+    [0.86,   1.18,  0.00],
+    [0.875,  1.04, -0.64],
+    [0.85,   0.86, -0.84],
+    [0.75,   0.56, -0.88],
+    [0.66,   0.26, -0.84],
+    [0.635,  0.09,  0.00],
+    [0.73,  -0.02,  0.60],
+    [0.86,  -0.10,  0.86],
+    [1.00,  -0.13,  0.88]
+  ], 4);
 
   const LOOP_T_SPLINE = catmullRom3D([
-    [0.00, -0.05, -0.60],
-    [0.22,  0.04, -0.32],
-    [0.31,  0.34,  0.16],
-    [0.24,  0.70, -0.06],
-    [0.20,  1.02, -0.24],
-    [0.33,  1.46, -0.38],
-    [0.50,  1.58, -0.42],
-    [0.67,  1.46, -0.38],
-    [0.80,  1.02, -0.24],
-    [0.76,  0.70, -0.06],
-    [0.69,  0.34,  0.16],
-    [0.78,  0.04, -0.32],
-    [1.00, -0.05, -0.60]
-  ], 3);
+    [0.00, -0.11, -1.54],
+    [0.15, -0.06, -1.62],
+    [0.28,  0.08, -1.68],
+    [0.34,  0.30, -1.72],
+    [0.30,  0.68, -1.75],
+    [0.25,  1.08, -1.76],
+    [0.34,  1.42, -1.78],
+    [0.50,  1.56, -1.82],
+    [0.66,  1.42, -1.78],
+    [0.75,  1.08, -1.76],
+    [0.70,  0.68, -1.75],
+    [0.66,  0.30, -1.72],
+    [0.72,  0.08, -1.68],
+    [0.85, -0.06, -1.62],
+    [1.00, -0.11, -1.54]
+  ], 4);
 
   const LOOP_M_FACE_SPLINE = catmullRom3D([
     [0.00, 0.42, -0.98],
@@ -1990,20 +2018,24 @@
               if (ww[i] > 1e-6) pts[i][2] += dz[i] / ww[i];
             }
           }
-          // Gentle Laplacian Z smoothing ONLY on displaced points during early passes (keeps X/Y crisp!)
+        }
+        // Silky Laplacian feathering on displaced points + 1-ring neighbors (prevents angular elbows while keeping 0 hits)
+        if (!directGS || pass === 7 || pass === 13) {
           for (let ci = 0; ci < nC; ci++) {
             const pts = items[ci].pts;
             const mv = moved[ci];
             const m = pts.length;
-            const tmp = new Float32Array(m);
-            for (let i = 0; i < m; i++) tmp[i] = pts[i][2];
+            const tmpZ = new Float32Array(m);
+            for (let i = 0; i < m; i++) tmpZ[i] = pts[i][2];
+            const wSelf = directGS ? 0.80 : 0.72;
+            const wNbr = (1.0 - wSelf) * 0.5;
             for (let i = 1; i < m - 1; i++) {
-              if (!mv[i]) continue;
-              pts[i][2] = tmp[i] * 0.80 + (tmp[i - 1] + tmp[i + 1]) * 0.10;
+              if (!(mv[i] || mv[i - 1] || mv[i + 1])) continue;
+              pts[i][2] = tmpZ[i] * wSelf + (tmpZ[i - 1] + tmpZ[i + 1]) * wNbr;
             }
           }
         }
-        if (maxDef < 1e-4 && pass >= 2) break;
+        if (maxDef < 1e-4 && pass >= 2 && pass !== 7 && pass !== 13) break;
       }
       // Smooth contact AO falloff along each course so shadows feather naturally around crossings
       for (let ci = 0; ci < nC; ci++) {
@@ -2055,95 +2087,109 @@
       const getUnit = (cIdx) => {
         const ch = courseCells[cIdx];
         if (ch === 'P') {
-          // Exact Diagram (b) reverse purl topology with optimal 4-strand packing at z=0 + generous Y separation
-          // between sinker (y=-0.10) and lower head arch (v=1.28..1.42 -> y=+0.28..+0.42):
+          // Smoothly rounded Diagram (b) reverse purl loop:
+          // organic U-shaped sinker valleys, fluid S-curved legs, semicircular head arch, 4-strand packing at z=0
+          // Only cross z=0 when sinker/head is on the opposite plane from legs (-1) — zero V-dips in garter/seed!
           const zSink = -getPrevLegSign(cIdx);
           const zHead = -getNextLegSign(cIdx);
+          const zSL2 = zSink === -1 ? -0.86 : zSink * 0.62;
+          const zFM  = zSink === -1 ? -0.86 : 0.00;
+          const zSH1 = zHead === -1 ? -0.86 : -0.64;
+          const zSH2 = zHead === -1 ? -0.86 : 0.00;
           return [
-            [0.00,  -0.10, zSink * 0.88],
-            [0.20,  -0.08, zSink * 0.86],
-            [0.375,  0.06,  0.00],
-            [0.33,   0.26, -0.88],
+            [0.00,  -0.13, zSink * 0.88],
+            [0.14,  -0.10, zSink * 0.86],
+            [0.27,  -0.02, zSL2],
+            [0.365,  0.09, zFM],
+            [0.34,   0.26, -0.84],
             [0.25,   0.56, -0.88],
-            [0.13,   0.86, -0.84],
-            [0.125,  1.02, -0.70],
-            [0.125,  1.14,  0.00],
-            [0.22,   1.30, zHead * 0.86],
-            [0.35,   1.39, zHead * 0.90],
-            [0.50,   1.42, zHead * 0.92],
-            [0.65,   1.39, zHead * 0.90],
-            [0.78,   1.30, zHead * 0.86],
-            [0.875,  1.14,  0.00],
-            [0.875,  1.02, -0.70],
-            [0.87,   0.86, -0.84],
+            [0.15,   0.86, -0.84],
+            [0.125,  1.04, zSH1],
+            [0.14,   1.18, zSH2],
+            [0.22,   1.31, zHead * 0.84],
+            [0.35,   1.40, zHead * 0.90],
+            [0.50,   1.43, zHead * 0.92],
+            [0.65,   1.40, zHead * 0.90],
+            [0.78,   1.31, zHead * 0.84],
+            [0.86,   1.18, zSH2],
+            [0.875,  1.04, zSH1],
+            [0.85,   0.86, -0.84],
             [0.75,   0.56, -0.88],
-            [0.67,   0.26, -0.88],
-            [0.625,  0.06,  0.00],
-            [0.80,  -0.08, zSink * 0.86],
-            [1.00,  -0.10, zSink * 0.88]
+            [0.66,   0.26, -0.84],
+            [0.635,  0.09, zFM],
+            [0.73,  -0.02, zSL2],
+            [0.86,  -0.10, zSink * 0.86],
+            [1.00,  -0.13, zSink * 0.88]
           ];
         }
         if (ch === 'T') {
-          // Tuck held arch on dedicated Layer 3 behind ground loop heads (never intersects K/P heads or legs!)
+          // Smooth rounded Tuck held arch on dedicated Layer 3 behind ground loop heads
           const zT = isBack ? 1.75 : -1.75;
           return [
-            [0.00, -0.08, zT * 0.88],
-            [0.20, -0.02, zT * 0.94],
-            [0.35,  0.24, zT * 0.97],
-            [0.31,  0.64, zT],
-            [0.24,  1.06, zT],
-            [0.34,  1.44, zT * 1.02],
+            [0.00, -0.11, zT * 0.88],
+            [0.15, -0.06, zT * 0.93],
+            [0.28,  0.08, zT * 0.96],
+            [0.34,  0.30, zT * 0.98],
+            [0.30,  0.68, zT],
+            [0.25,  1.08, zT],
+            [0.34,  1.42, zT * 1.02],
             [0.50,  1.56, zT * 1.04],
-            [0.66,  1.44, zT * 1.02],
-            [0.76,  1.06, zT],
-            [0.69,  0.64, zT],
-            [0.65,  0.24, zT * 0.97],
-            [0.80, -0.02, zT * 0.94],
-            [1.00, -0.08, zT * 0.88]
+            [0.66,  1.42, zT * 1.02],
+            [0.75,  1.08, zT],
+            [0.70,  0.68, zT],
+            [0.66,  0.30, zT * 0.98],
+            [0.72,  0.08, zT * 0.96],
+            [0.85, -0.06, zT * 0.93],
+            [1.00, -0.11, zT * 0.88]
           ];
         }
         if (ch === 'M') {
-          // Float/miss on dedicated Layer 4 cleanly behind K/P/T loop planes so it never intersects heads/tucks
+          // Smooth gently arched float/miss on dedicated Layer 4 cleanly behind K/P/T loop planes
           const zM = isBack ? 2.55 : -2.55;
           return [
-            [0.00, 0.42, zM * 0.98],
+            [0.00, 0.40, zM * 0.98],
             [0.25, 0.45, zM],
-            [0.50, 0.46, zM * 1.02],
+            [0.50, 0.47, zM * 1.02],
             [0.75, 0.45, zM],
-            [1.00, 0.42, zM * 0.98]
+            [1.00, 0.40, zM * 0.98]
           ];
         }
-        // Exact Diagram (b) K loop over/under topology with optimal 4-strand packing at z=0:
-        // - Sinker stays on zSink (u=0..0.20, y=-0.09) cleanly BELOW lower head arch (y=+0.30..+0.42)
-        // - Upper feet cross z=0 at (u=0.375/0.625, y=0.06) while lower shoulders cross z=0 at (u=0.125/0.875, y=0.14)
-        // - Front V-legs (+0.88) emerge cleanly THROUGH prev head window and widen gracefully up to u=0.13/0.87
-        // - Broad rounded head arch sits strictly on zHead = -getNextLegSign(cIdx) (-0.92 behind K, +0.92 over P!)
+        // Smoothly rounded Diagram (b) K loop:
+        // - Rounded U-shaped sinker trough (y=-0.13..-0.02) on zSink cleanly below lower head arch
+        // - Fluid S-curved feet crossing z=0 at u=0.365/0.635 only when zSink is opposite to +1 legs
+        // - Graceful curved front V-legs (+0.88) flowing smoothly into broad semicircular head arch (apex y=1.43)
         const adjT = (courseCells[wrapMod(cIdx - 1, cols)] === 'T') || (courseCells[wrapMod(cIdx + 1, cols)] === 'T');
         const wd = adjT ? 0.05 : 0.0;
         const zSink = -getPrevLegSign(cIdx);
         const zHead = -getNextLegSign(cIdx);
+        const zSL2 = zSink === 1 ? 0.86 : zSink * 0.62;
+        const zFM  = zSink === 1 ? 0.86 : 0.00;
+        const zSH1 = zHead === 1 ? 0.86 : 0.64;
+        const zSH2 = zHead === 1 ? 0.86 : 0.00;
         const baseK = [
-          [0.00,  -0.10, zSink * 0.88],
-          [0.20,  -0.08, zSink * 0.86],
-          [0.375,  0.06,  0.00],
-          [0.33,   0.26,  0.88],
+          [0.00,  -0.13, zSink * 0.88],
+          [0.14,  -0.10, zSink * 0.86],
+          [0.27,  -0.02, zSL2],
+          [0.365,  0.09, zFM],
+          [0.34,   0.26,  0.84],
           [0.25,   0.56,  0.88],
-          [0.13,   0.86,  0.84],
-          [0.125,  1.02,  0.70],
-          [0.125,  1.14,  0.00],
-          [0.22,   1.30, zHead * 0.86],
-          [0.35,   1.39, zHead * 0.90],
-          [0.50,   1.42, zHead * 0.92],
-          [0.65,   1.39, zHead * 0.90],
-          [0.78,   1.30, zHead * 0.86],
-          [0.875,  1.14,  0.00],
-          [0.875,  1.02,  0.70],
-          [0.87,   0.86,  0.84],
+          [0.15,   0.86,  0.84],
+          [0.125,  1.04, zSH1],
+          [0.14,   1.18, zSH2],
+          [0.22,   1.31, zHead * 0.84],
+          [0.35,   1.40, zHead * 0.90],
+          [0.50,   1.43, zHead * 0.92],
+          [0.65,   1.40, zHead * 0.90],
+          [0.78,   1.31, zHead * 0.84],
+          [0.86,   1.18, zSH2],
+          [0.875,  1.04, zSH1],
+          [0.85,   0.86,  0.84],
           [0.75,   0.56,  0.88],
-          [0.67,   0.26,  0.88],
-          [0.625,  0.06,  0.00],
-          [0.80,  -0.08, zSink * 0.86],
-          [1.00,  -0.10, zSink * 0.88]
+          [0.66,   0.26,  0.84],
+          [0.635,  0.09, zFM],
+          [0.73,  -0.02, zSL2],
+          [0.86,  -0.10, zSink * 0.86],
+          [1.00,  -0.13, zSink * 0.88]
         ];
         return wd > 0
           ? baseK.map((pt, idx) => [0.5 + (pt[0] - 0.5) * (1 + wd * Math.sin(Math.PI * idx / (baseK.length - 1))), pt[1], pt[2]])
@@ -2179,21 +2225,21 @@
           if (isFloatLink) {
             const xBnd = 0.5 * (prevEndX + curStartX);
             const zFloat = prevCh === 'M' ? prevEndZ : curStartZ;
-            const yLow = Math.min(prevEndY, curStartY) - 0.04 * pitchC;
+            const yLow = Math.min(prevEndY, curStartY) - 0.02 * pitchC;
+            const yHigh = Math.max(prevEndY, curStartY);
+            const yMidF = 0.50 * yLow + 0.50 * yHigh;
             if (prevCh === 'M') {
-              // Leaving M: descend on Layer 4 in open inter-wale gutter (u=1.00), then step to curStartZ AT u=1.00
-              if (knots.length > 0) knots[knots.length - 1] = [xBnd - 0.04 * prevW, prevEndY, zFloat];
-              knots.push([xBnd - 0.015 * prevW, yLow, zFloat]);
-              knots.push([xBnd + 0.015 * wC, yLow, curStartZ]);
+              // Leaving M: smooth rounded S-curve on Layer 4 down to sinker valley
+              if (knots.length > 0) knots[knots.length - 1] = [xBnd - 0.04 * prevW, yMidF, zFloat];
+              knots.push([xBnd + 0.03 * wC, yLow, 0.55 * zFloat + 0.45 * curStartZ]);
             } else {
-              // Entering M: step back to Layer 4 strictly inside open inter-wale gutter (u=1.00), then rise behind loops
-              if (knots.length > 0) knots[knots.length - 1] = [xBnd - 0.015 * prevW, yLow, prevEndZ];
-              knots.push([xBnd + 0.015 * wC, yLow, zFloat]);
-              knots.push([xBnd + 0.04 * wC, curStartY, zFloat]);
+              // Entering M: smooth rounded S-curve from sinker valley up to Layer 4 float
+              if (knots.length > 0) knots[knots.length - 1] = [xBnd - 0.03 * prevW, yLow, 0.55 * zFloat + 0.45 * prevEndZ];
+              knots.push([xBnd + 0.04 * wC, yMidF, zFloat]);
             }
           } else if ((prevCh !== ch && zJump > 0.20 * zScale) || zJump > 0.20 * zScale) {
             const zMid = 0.5 * (prevEndZ + curStartZ);
-            const yMid = 0.5 * (prevEndY + curStartY) - 0.025 * pitchC;
+            const yMid = 0.5 * (prevEndY + curStartY) - 0.015 * pitchC;
             if (knots.length > 0) knots[knots.length - 1] = [0.5 * (prevEndX + curStartX), yMid, zMid];
           }
         }
@@ -2213,7 +2259,7 @@
         prevW = wC;
         prevCh = ch;
       }
-      const pts = catmullRom3D(knots, 3);
+      const pts = catmullRom3D(knots, 4);
       courseItems.push({
         kind: 'ground', rIdx, isBackBed, zSign, zBed, zOrder: zBed + rIdx * 1e-4,
         pts, loopSpec, bundles: bundlesPerPly, seed: seedBase, hrCount: hrPerLoop * cols,
@@ -2257,7 +2303,7 @@
           knots.push([px, py, pz]);
         }
       }
-      const pts = catmullRom3D(knots, 3);
+      const pts = catmullRom3D(knots, 4);
       courseItems.push({
         kind: 'inlay', rIdx, isBackBed: false, zSign: isBack ? 1 : -1, zBed: 0, zOrder: isBack ? 2.5 * zScale : -2.5 * zScale,
         pts, loopSpec: inlaySpec, bundles: Math.max(4, Math.floor(bundlesPerPly * 0.75)),

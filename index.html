@@ -8119,10 +8119,11 @@
       let rowHasI = false;
       for (let c = 0; c < Rx; c++) {
         const rawCh = mat[r][c];
-        // On a Single Bed machine, purl stitches ('P') are coerced safely to knit ('K')
-        const ch = isInterlockGating ? 'K' : ((!isDoubleBed && rawCh === 'P') ? 'K' : rawCh);
+        // On a Single Bed machine, purl stitches ('P') are coerced safely to knit ('K'), except in explicit custom matrices
+        const allowPurl = isDoubleBed || state.knitStructure === 'custom';
+        const ch = isInterlockGating ? 'K' : ((!allowPurl && rawCh === 'P') ? 'K' : rawCh);
         const rawNext = mat[r][(c + 1) % Rx];
-        const nextC = isInterlockGating ? 'K' : ((!isDoubleBed && rawNext === 'P') ? 'K' : rawNext);
+        const nextC = isInterlockGating ? 'K' : ((!allowPurl && rawNext === 'P') ? 'K' : rawNext);
         if (ch === 'K') cntK++;
         else if (ch === 'P') { cntP++; colPShare[c]++; }
         else if (ch === 'T') cntT++;
@@ -8685,97 +8686,118 @@
   }
 
   const KNIT_SPLINE_RAW = {
-    // Single-jersey face loop: raised front legs frame a recessed head. Keep
-    // the upper leg/head depth gap strong enough to show the loop-through crossover.
+    // Single-jersey face loop: organically rounded U-sinker, fluid S-curved front V-legs (+0.88)
+    // crossing unmistakably OVER a smooth semicircular recessed head arch (-0.90) & sinkers (-0.78).
     K: catmullRomSpline([
-      [0.00, -0.06, -0.66],
-      [0.15, -0.01, -0.34],
-      [0.32,  0.14,  0.62],
-      [0.24,  0.46,  0.82],
-      [0.14,  0.84,  0.70],
-      [0.18,  1.05,  0.10],
-      [0.32,  1.20, -0.58],
-      [0.50,  1.24, -0.78],
-      [0.68,  1.20, -0.58],
-      [0.82,  1.05,  0.10],
-      [0.86,  0.84,  0.70],
-      [0.76,  0.46,  0.82],
-      [0.68,  0.14,  0.62],
-      [0.85, -0.01, -0.34],
-      [1.00, -0.06, -0.66]
-    ], 2),
-    // Reverse Purl Ridge: horizontal head & sinker arcs cresting forward in Z, legs deep behind
+      [0.00, -0.07, -0.78],
+      [0.11, -0.05, -0.72],
+      [0.23,  0.04, -0.44],
+      [0.32,  0.20,  0.72],
+      [0.28,  0.48,  0.88],
+      [0.18,  0.80,  0.82],
+      [0.17,  1.00,  0.54],
+      [0.28,  1.23, -0.78],
+      [0.39,  1.32, -0.88],
+      [0.50,  1.35, -0.90],
+      [0.61,  1.32, -0.88],
+      [0.72,  1.23, -0.78],
+      [0.83,  1.00,  0.54],
+      [0.82,  0.80,  0.82],
+      [0.72,  0.48,  0.88],
+      [0.68,  0.20,  0.72],
+      [0.77,  0.04, -0.44],
+      [0.89, -0.05, -0.72],
+      [1.00, -0.07, -0.78]
+    ], 3),
+    // Reverse Purl Ridge: smooth semicircular front head & sinker arcs (+0.84) crossing cleanly
+    // OVER deeply recessed rear legs (-0.84) with zero squared bends.
     P: catmullRomSpline([
-      [0.00, -0.06,  0.52],
-      [0.14,  0.00,  0.46],
-      [0.29,  0.16, -0.24],
-      [0.27,  0.46, -0.48],
-      [0.22,  0.74, -0.44],
-      [0.12,  0.94,  0.24],
-      [0.24,  1.10,  0.52],
-      [0.37,  1.17,  0.57],
-      [0.50,  1.19,  0.58],
-      [0.63,  1.17,  0.57],
-      [0.76,  1.10,  0.52],
-      [0.88,  0.94,  0.24],
-      [0.78,  0.74, -0.44],
-      [0.73,  0.46, -0.48],
-      [0.71,  0.16, -0.24],
-      [0.86,  0.00,  0.46],
-      [1.00, -0.06,  0.52]
-    ], 2),
-    // Tuck loop: wider diagonally tucked V extending cleanly across 2 courses behind held crown
+      [0.00, -0.07,  0.84],
+      [0.11, -0.05,  0.78],
+      [0.23,  0.04,  0.54],
+      [0.32,  0.20, -0.72],
+      [0.28,  0.48, -0.84],
+      [0.18,  0.80, -0.78],
+      [0.17,  1.00, -0.52],
+      [0.28,  1.22,  0.74],
+      [0.39,  1.28,  0.82],
+      [0.50,  1.30,  0.84],
+      [0.61,  1.28,  0.82],
+      [0.72,  1.22,  0.74],
+      [0.83,  1.00, -0.52],
+      [0.82,  0.80, -0.78],
+      [0.72,  0.48, -0.84],
+      [0.68,  0.20, -0.72],
+      [0.77,  0.04,  0.54],
+      [0.89, -0.05,  0.78],
+      [1.00, -0.07,  0.84]
+    ], 3),
+    // Tuck loop: wide, smoothly rounded diagonal tuck arch tucked cleanly behind held crown
     T: catmullRomSpline([
-      [0.00, -0.06, -0.64],
-      [0.22,  0.04, -0.34],
-      [0.31,  0.34,  0.16],
-      [0.24,  0.70, -0.06],
-      [0.20,  1.02, -0.24],
-      [0.33,  1.48, -0.38],
-      [0.50,  1.60, -0.42],
-      [0.67,  1.48, -0.38],
-      [0.80,  1.02, -0.24],
-      [0.76,  0.70, -0.06],
-      [0.69,  0.34,  0.16],
-      [0.78,  0.04, -0.34],
-      [1.00, -0.06, -0.64]
-    ], 2),
-    // Miss / Float (M): horizontal slightly convex float passing behind skipped wale on Face
+      [0.00, -0.07, -0.80],
+      [0.11, -0.05, -0.74],
+      [0.23,  0.08, -0.46],
+      [0.30,  0.34, -0.26],
+      [0.24,  0.72, -0.44],
+      [0.20,  1.10, -0.60],
+      [0.27,  1.42, -0.72],
+      [0.37,  1.56, -0.78],
+      [0.50,  1.61, -0.80],
+      [0.63,  1.56, -0.78],
+      [0.73,  1.42, -0.72],
+      [0.80,  1.10, -0.60],
+      [0.76,  0.72, -0.44],
+      [0.70,  0.34, -0.26],
+      [0.77,  0.08, -0.46],
+      [0.89, -0.05, -0.74],
+      [1.00, -0.07, -0.80]
+    ], 3),
+    // Miss / Float (M): smoothly arched horizontal float strictly behind skipped wale on Face
     M_FACE: catmullRomSpline([
-      [0.00,  0.42, -0.50],
-      [0.25,  0.44, -0.54],
-      [0.50,  0.45, -0.56],
-      [0.75,  0.44, -0.54],
-      [1.00,  0.42, -0.50]
-    ], 2),
-    // Miss / Float (M): visible horizontal float crossing in front of skipped wale on Back
+      [0.00,  0.42, -0.96],
+      [0.25,  0.45, -1.00],
+      [0.50,  0.46, -1.02],
+      [0.75,  0.45, -1.00],
+      [1.00,  0.42, -0.96]
+    ], 3),
+    // Miss / Float (M): smoothly arched horizontal float strictly in front of skipped wale on Back
     M_BACK: catmullRomSpline([
-      [0.00,  0.42,  0.58],
-      [0.25,  0.45,  0.63],
-      [0.50,  0.46,  0.66],
-      [0.75,  0.45,  0.63],
-      [1.00,  0.42,  0.58]
-    ], 2),
-    // French Terry backing inlay arc on Back (fuzzy semicircular hanging pile loop)
+      [0.00,  0.42,  0.96],
+      [0.25,  0.46,  1.00],
+      [0.50,  0.48,  1.02],
+      [0.75,  0.46,  1.00],
+      [1.00,  0.42,  0.96]
+    ], 3),
+    // French Terry backing inlay arc on Back (smooth rounded semicircular hanging pile loop in front)
     I_BACK: catmullRomSpline([
-      [0.00,  0.12,  0.26],
-      [0.14,  0.04,  0.46],
-      [0.24, -0.26,  0.64],
-      [0.36, -0.45,  0.74],
-      [0.50, -0.50,  0.76],
-      [0.64, -0.45,  0.74],
-      [0.76, -0.26,  0.64],
-      [0.86,  0.04,  0.46],
-      [1.00,  0.12,  0.26]
-    ], 2),
-    // Subtle straight/wavy inlay thread resting behind face V-wales
+      [0.00,  0.14,  0.94],
+      [0.10,  0.12,  0.96],
+      [0.18, -0.04,  1.00],
+      [0.23, -0.26,  1.04],
+      [0.34, -0.46,  1.07],
+      [0.50, -0.52,  1.08],
+      [0.66, -0.46,  1.07],
+      [0.77, -0.26,  1.04],
+      [0.82, -0.04,  1.00],
+      [0.90,  0.12,  0.96],
+      [1.00,  0.14,  0.94]
+    ], 3),
+    // Continuous French Terry inlay tie-in bridge across non-I wales on Back (tucks under ground purl crown)
+    I_BACK_TIE: catmullRomSpline([
+      [0.00,  0.14,  0.94],
+      [0.20,  0.18,  0.70],
+      [0.50,  0.22,  0.38],
+      [0.80,  0.18,  0.70],
+      [1.00,  0.14,  0.94]
+    ], 3),
+    // Smooth wavy inlay thread resting cleanly behind face V-wales
     I_FACE: catmullRomSpline([
-      [0.00,  0.12, -0.54],
-      [0.25,  0.16, -0.56],
-      [0.50,  0.10, -0.58],
-      [0.75,  0.16, -0.56],
-      [1.00,  0.12, -0.54]
-    ], 2)
+      [0.00,  0.14, -0.96],
+      [0.25,  0.18, -1.00],
+      [0.50,  0.12, -1.02],
+      [0.75,  0.18, -1.00],
+      [1.00,  0.14, -0.96]
+    ], 3)
   };
 
   function getActiveKnitCell(c, r, phys) {
@@ -8783,11 +8805,12 @@
     const mr = wrapMod(r, phys.Ry);
     let ch = state.knitMatrix[mr][mc];
     if (phys.isInterlockGating) return 'K';
-    if (!phys.isDoubleBed && ch === 'P') ch = 'K';
+    const allowPurl = phys.isDoubleBed || state.knitStructure === 'custom';
+    if (!allowPurl && ch === 'P') ch = 'K';
     if (state.side === 'face') return ch;
     const revC = phys.Rx - 1 - mc;
     let bCh = state.knitMatrix[mr][revC];
-    if (!phys.isDoubleBed && bCh === 'P') bCh = 'K';
+    if (!allowPurl && bCh === 'P') bCh = 'K';
     if (bCh === 'K') return 'P';
     if (bCh === 'P') return 'K';
     return bCh; // 'T', 'M', and 'I' keep identity
@@ -8814,10 +8837,10 @@
           else kCnt++;
         }
         const pRatio = pCnt / phys.Ry;
-        // Tuck recessed P wales tightly under raised K ribs without stretching K columns wide open
-        const w = pRatio > 0.55 ? 0.58 : (kCnt / phys.Ry > 0.55 ? 0.96 : 0.85);
+        // Keep recessed P wales open and legible (~0.70) while giving crisp K/P Z relief (+0.34 / -0.48)
+        const w = pRatio > 0.55 ? 0.70 : (kCnt / phys.Ry > 0.55 ? 0.96 : 0.86);
         weights[c] = w;
-        zShift[c] = pRatio > 0.55 ? -0.48 : (kCnt / phys.Ry > 0.55 ? 0.24 : 0);
+        zShift[c] = pRatio > 0.55 ? -0.48 : (kCnt / phys.Ry > 0.55 ? 0.34 : 0);
         sumW += w;
       }
     } else {
@@ -8976,9 +8999,10 @@
     const segT = toSegs(shapeSplinePts(KNIT_SPLINE_RAW.T, tightWidthDelta * 0.65, tightYDelta * 0.5), 1, 0);
     const segMFace = toSegs(KNIT_SPLINE_RAW.M_FACE, 1, 0);
     const segMBack = toSegs(KNIT_SPLINE_RAW.M_BACK, 1, 0);
-    const segIBack = toSegs(KNIT_SPLINE_RAW.I_BACK, 1, 0.12);
+    const segIBack = toSegs(KNIT_SPLINE_RAW.I_BACK, 1, 0);
+    const segIBackTie = toSegs(KNIT_SPLINE_RAW.I_BACK_TIE, 1, 0);
     const segIFace = toSegs(KNIT_SPLINE_RAW.I_FACE, 1, 0);
-    const segBackBed = toSegs(shapedK, 0.72, -0.58);
+    const segBackBed = toSegs(shapedK, 0.72, -0.78);
 
     function findBaseCol(xMm) {
       const repW = colLayout.repeatWidthMm;
@@ -9022,11 +9046,12 @@
       dst.creviceAO = src.creviceAO;
       dst.haloMix = src.haloMix;
       dst.sCourseMm = src.sCourseMm;
+      dst.isSolid = src.isSolid;
     }
 
     const avgMmPerPx = (mmPerPxX + mmPerPxY) * 0.5;
     const occ = { s: 0, z: -99 };   // strongest nearby yarn that passes IN FRONT of this pixel (for contact shadows)
-    const SHADOW_W = 0.6;          // shadow band width, in half-yarn-widths outside the occluder's silhouette
+    const SHADOW_W = 0.88;          // shadow band width, in half-yarn-widths outside the occluder's silhouette
     const knitSubCylScratch = { bestPly: 0, ny: 0, bestR: 1, bestCy: 0, bestCz: 0, bestDepth: 1, creviceAO: 1, minEdgeDist: 0, plyPhase: 0 };
     const tmpKnitShadeRgb = [0, 0, 0];
 
@@ -9156,9 +9181,16 @@
         }
       } else {
         const edgeGapU = knitSubCylScratch.minEdgeDist;
-        if (edgeGapU < SHADOW_W && surfaceZ > occ.z) {
-          occ.z = surfaceZ;
-          occ.s = 1 - edgeGapU / SHADOW_W;
+        if (edgeGapU < SHADOW_W) {
+          const occZ = zRaw + (isInlay ? 0.34 : 0.28);
+          const candS = 1 - edgeGapU / SHADOW_W;
+          if (occZ > occ.z + 0.25) {
+            occ.z = occZ;
+            occ.s = candS;
+          } else if (occZ >= occ.z - 0.25 && candS > occ.s) {
+            if (occZ > occ.z) occ.z = occZ;
+            occ.s = candS;
+          }
         }
         const distOutMm = edgeGapU * effHalf;
         if (hairReach > 1e-4 && distOutMm <= hairReach) {
@@ -9197,9 +9229,13 @@
       const wrapR = tileWrap ? wrapMod(hit.absR, tileWrap.tilesY) : hit.absR;
       const patWrapC = tileWrap ? wrapMod(hit.absC, tileWrap.tilesX) : hit.absC;
 
-      const depthNorm = clamp((hit.zRaw + 0.72) / 1.50, 0, 1);
-      const depthAO = 0.36 + 0.68 * depthNorm;
-      const limbAO = 0.72 + 0.28 * profEff;
+      const depthNorm = clamp((hit.zRaw + 0.95) / 1.90, 0, 1);
+      const depthAO = 0.26 + 0.78 * depthNorm;
+      const isSilky = props.isFil || props.specGain > 0.34;
+      const absUClamped = clamp(hit.absU, 0, 1);
+      const edgeCurve = absUClamped * absUClamped * Math.sqrt(absUClamped);
+      const edgeDark = hit.isSolid ? (1 - (isSilky ? 0.22 : 0.44) * edgeCurve) : 1.0;
+      const limbAO = (0.66 + 0.34 * profEff) * edgeDark;
 
       const fibN = smoothNoise1D(nyPly * 7.0 + hit.sCourseMm * 1.2 + wrapC * 5.3 + wrapR * 2.9, 1301) - 0.5;
       const fibShade = 1 + fibN * (props.isFil ? 0.08 : (0.10 + 0.35 * stapleLegacy));
@@ -9208,12 +9244,14 @@
       const mxQ = tileWrap ? Math.floor(wrapMod(xMm / tileWrap.tileMmW, 1) * Math.max(1, Math.round(tileWrap.tileMmW * 20))) : Math.round(xMm * 20);
       const myQ = tileWrap ? Math.floor(wrapMod(yMm / tileWrap.tileMmH, 1) * Math.max(1, Math.round(tileWrap.tileMmH * 20))) : Math.round(yMm * 20);
       const melShade = (hit.isInlay && state.side === 'back') ? (0.94 + 0.08 * hash2D(mxQ, myQ)) : 1.0;
+      const courseParityOk = !tileWrap || (tileWrap.tilesY & 1) === 0;
+      const courseTone = (hit.isInlay || !courseParityOk) ? 1.0 : ((wrapR & 1) ? 0.93 : 1.03);
 
       const cPeriodMm = hit.isInlay ? coursePeriodInlayMm : (hit.isFloat ? coursePeriodFloatMm : coursePeriodLoopMm);
       const effStrandTw = hit.isInlay ? 0 : (hit.isFloat ? effStrandTwFloat : effStrandTwLoop);
       const effSegLen = hit.isInlay ? knitProps.segLenMm : (hit.isFloat ? effSegLenFloat : effSegLenLoop);
       const pat = hit.isInlay ? 'solid' : state.knitPattern;
-      const extraShade = depthAO * limbAO * melShade * fibShade;
+      const extraShade = depthAO * limbAO * melShade * fibShade * courseTone;
 
       computeYarnShadePixel(
         props, hit.sCourseMm, nyPly, hit.bestPly, hit.creviceAO, hit.isSolid, hit.haloMix,
@@ -9243,9 +9281,9 @@
     }
 
     // Pre-allocated scratch structs & RGB buffers (zero per-pixel GC allocations)
-    const bestSolid = { valid: false, surfaceZ: -99, zRaw: 0, alpha: 0, uNorm: 0, absU: 0, tx: 1, ty: 0, tz: 0, isInlay: false, isFloat: false, layerTag: 0, absC: 0, absR: 0, arcT: 0, slubNorm: 0, bestPly: 0, ny: 0, creviceAO: 1, haloMix: 0, sCourseMm: 0 };
-    const secondSolid = { valid: false, surfaceZ: -99, zRaw: 0, alpha: 0, uNorm: 0, absU: 0, tx: 1, ty: 0, tz: 0, isInlay: false, isFloat: false, layerTag: 0, absC: 0, absR: 0, arcT: 0, slubNorm: 0, bestPly: 0, ny: 0, creviceAO: 1, haloMix: 0, sCourseMm: 0 };
-    const bestHair = { valid: false, surfaceZ: -99, zRaw: 0, alpha: 0, uNorm: 0, absU: 0, tx: 1, ty: 0, tz: 0, isInlay: false, isFloat: false, layerTag: 0, absC: 0, absR: 0, arcT: 0, slubNorm: 0, bestPly: 0, ny: 0, creviceAO: 1, haloMix: 0, sCourseMm: 0 };
+    const bestSolid = { valid: false, isSolid: true, surfaceZ: -99, zRaw: 0, alpha: 0, uNorm: 0, absU: 0, tx: 1, ty: 0, tz: 0, isInlay: false, isFloat: false, layerTag: 0, absC: 0, absR: 0, arcT: 0, slubNorm: 0, bestPly: 0, ny: 0, creviceAO: 1, haloMix: 0, sCourseMm: 0 };
+    const secondSolid = { valid: false, isSolid: true, surfaceZ: -99, zRaw: 0, alpha: 0, uNorm: 0, absU: 0, tx: 1, ty: 0, tz: 0, isInlay: false, isFloat: false, layerTag: 0, absC: 0, absR: 0, arcT: 0, slubNorm: 0, bestPly: 0, ny: 0, creviceAO: 1, haloMix: 0, sCourseMm: 0 };
+    const bestHair = { valid: false, isSolid: false, surfaceZ: -99, zRaw: 0, alpha: 0, uNorm: 0, absU: 0, tx: 1, ty: 0, tz: 0, isInlay: false, isFloat: false, layerTag: 0, absC: 0, absR: 0, arcT: 0, slubNorm: 0, bestPly: 0, ny: 0, creviceAO: 1, haloMix: 0, sCourseMm: 0 };
     const solidRgb = [0, 0, 0];
     const underRgb = [0, 0, 0];
     const hairRgb = [0, 0, 0];
@@ -9299,15 +9337,13 @@
           }
 
           if (phys.isInterlockGating) {
-            evalCurveGroup(segBackBed, cInfo.x0 + cInfo.wCell * 0.5, cInfo.wCell, y0 - 0.14 * pitchC, pitchC, -0.35, yUpMm, xEffMm, false, false, absC, absR, bestSolid, secondSolid, bestHair, 1);
+            evalCurveGroup(segBackBed, cInfo.x0 + pitchW * 0.25, cInfo.wCell, y0 - 0.14 * pitchC, pitchC, -0.18, yUpMm, xEffMm, false, false, absC, absR, bestSolid, secondSolid, bestHair, 1);
           }
 
           const rowHasI = rowHasIArr[mr];
           if (rowHasI) {
-            const inlayCurve = state.side === 'back' ? segIBack : segIFace;
-            if (state.side === 'face' || activeCh === 'I') {
-              evalCurveGroup(inlayCurve, cInfo.x0, cInfo.wCell, y0, pitchC, state.side === 'back' ? 0.12 : -0.18, yUpMm, xEffMm, true, false, absC, absR, bestSolid, secondSolid, bestHair, 2);
-            }
+            const inlayCurve = state.side === 'back' ? (activeCh === 'I' ? segIBack : segIBackTie) : segIFace;
+            evalCurveGroup(inlayCurve, cInfo.x0, cInfo.wCell, y0, pitchC, cInfo.zOff, yUpMm, xEffMm, true, false, absC, absR, bestSolid, secondSolid, bestHair, 2);
           }
         }
       }
@@ -9329,8 +9365,10 @@
           outRgb[0] = solidRgb[0]; outRgb[1] = solidRgb[1]; outRgb[2] = solidRgb[2];
         }
       }
-      if (bestSolid.valid && occ.s > 0 && occ.z > bestSolid.surfaceZ + 0.04) {
-        const k = 1 - 0.68 * occ.s * occ.s;   // soft contact shadow cast by the yarn in front
+      if (bestSolid.valid && occ.s > 0 && occ.z > bestSolid.surfaceZ + 0.08) {
+        // Crisp inter-yarn contact shadow cast by front loop onto rear loop at crossings
+        const zGap = clamp((occ.z - bestSolid.surfaceZ) / 0.65, 0.35, 1.0);
+        const k = 1 - 0.78 * zGap * occ.s * Math.sqrt(occ.s);
         outRgb[0] *= k; outRgb[1] *= k; outRgb[2] *= k;
       }
       if (bestHair.valid && (!bestSolid.valid || bestHair.surfaceZ > bestSolid.surfaceZ - 0.02)) {
