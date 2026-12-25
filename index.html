@@ -744,7 +744,7 @@
     .accordion-chevron { width: .9rem; height: .9rem; transition: transform .2s ease; color: var(--muted-foreground); }
     .accordion-trigger[aria-expanded="false"] .accordion-chevron { transform: rotate(-90deg); }
     .accordion-panel { max-height: 2200px; opacity: 1; overflow: hidden; transition: max-height .28s ease, opacity .2s ease, margin .2s ease; }
-    .accordion-panel.is-collapsed { max-height: 0; opacity: 0; pointer-events: none; }
+    .accordion-panel.is-collapsed { display: none !important; max-height: 0; opacity: 0; pointer-events: none; margin: 0; padding: 0; }
     .qa-pill { display: inline-flex; align-items: center; gap: 0.25rem; font-family: var(--mono); font-size: 0.68rem; font-weight: 600; padding: 0.08rem 0.45rem; border-radius: 999px; border: 1px solid var(--card-border); color: var(--muted-foreground); background: var(--content); white-space: nowrap; }
     .qa-pill.is-pass { color: #34d399; border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
     .qa-pill.is-warn { color: var(--warning); border-color: color-mix(in srgb, var(--warning) 50%, transparent); background: color-mix(in srgb, var(--warning) 12%, transparent); }
@@ -2793,14 +2793,14 @@
           <!-- Woven Image-to-Jacquard Converter, Built-In Motifs & Industrial Exports -->
           <section id="wovenJacquardTools" class="ui-card ui-col-2">
             <div class="ui-row-between ui-divider-b">
-              <button class="accordion-trigger text-sm" type="button" data-accordion-target="wovenJacquardBody" aria-controls="wovenJacquardBody" aria-expanded="false">
+              <button class="accordion-trigger text-sm" type="button" data-accordion-target="wovenJacquardBody" aria-controls="wovenJacquardBody" aria-expanded="true">
                 <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 <svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>
                 <span>Jacquard Motif Converter &amp; Exports</span>
               </button>
               <span id="wovenJqColorBadge" class="ui-badge">Weave Only</span>
             </div>
-            <div id="wovenJacquardBody" class="accordion-panel ui-col-2" hidden>
+            <div id="wovenJacquardBody" class="accordion-panel ui-col-2">
               <div class="ui-row-wrap text-xs">
                 <input id="jqWovenImgInput" type="file" accept="image/*" class="hidden" />
                 <button id="jqWovenLoadImgBtn" type="button" class="ui-btn">Load Image…</button>
@@ -2843,6 +2843,7 @@
                 <button id="jqWovenExportWifBtn" type="button" class="ui-btn">Export .WIF</button>
                 <button id="jqWovenClearColBtn" type="button" class="ui-btn">Clear Colors</button>
               </div>
+              <div id="jqWovenStatus" class="text-xs font-mono ui-muted"></div>
             </div>
           </section>
 
@@ -3106,14 +3107,14 @@
           <!-- Knit Jacquard Converter, Built-In Motifs & Industrial Exports -->
           <section id="knitJacquardTools" class="ui-card ui-col-2">
             <div class="ui-row-between ui-divider-b">
-              <button class="accordion-trigger text-sm" type="button" data-accordion-target="knitJacquardBody" aria-controls="knitJacquardBody" aria-expanded="false">
+              <button class="accordion-trigger text-sm" type="button" data-accordion-target="knitJacquardBody" aria-controls="knitJacquardBody" aria-expanded="true">
                 <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 <svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>
                 <span>Knit Jacquard Converter &amp; Exports</span>
               </button>
               <span id="knitJqColorBadge" class="ui-badge">Stitch Only</span>
             </div>
-            <div id="knitJacquardBody" class="accordion-panel ui-col-2" hidden>
+            <div id="knitJacquardBody" class="accordion-panel ui-col-2">
               <div class="ui-row-wrap text-xs">
                 <input id="jqKnitImgInput" type="file" accept="image/*" class="hidden" />
                 <button id="jqKnitLoadImgBtn" type="button" class="ui-btn">Load Image…</button>
@@ -3153,6 +3154,7 @@
                 <button id="jqKnitExportCsvBtn" type="button" class="ui-btn">Export Knit .CSV</button>
                 <button id="jqKnitClearColBtn" type="button" class="ui-btn">Clear Colors</button>
               </div>
+              <div id="jqKnitStatus" class="text-xs font-mono ui-muted"></div>
             </div>
           </section>
 
@@ -4947,43 +4949,51 @@
     const navWebgl3dLink = document.getElementById('navWebgl3dLink');
     const homeLaunch3dLink = document.getElementById('homeLaunch3dLink');
     if (navWebgl3dLink || homeLaunch3dLink) {
-      const syncNav3dHref = () => {
-        const theme = root.classList.contains('light') ? 'light' : 'dark';
-        const yarnTa = document.getElementById('yarn-code-input');
-        const code = (yarnTa && yarnTa.value && yarnTa.value.trim().startsWith('YRN1|')) ? `&code=${encodeURIComponent(yarnTa.value.trim())}` : '';
-        if (navWebgl3dLink) {
-          if (activeView === 'fabric' && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
-            navWebgl3dLink.href = window.FabricStudio.build3dHref(false);
-          } else {
-            navWebgl3dLink.href = `./webgl/index.html?view=yarn&theme=${theme}${code}`;
-          }
+    const syncNav3dHref = () => {
+      _nav3dHrefDirty = true;
+      if (!navWebgl3dLink && !homeLaunch3dLink) return;
+      ensureNav3dHrefFresh();
+    };
+    let _nav3dHrefDirty = true;
+    const ensureNav3dHrefFresh = () => {
+      if (!_nav3dHrefDirty) return;
+      _nav3dHrefDirty = false;
+      const theme = root.classList.contains('light') ? 'light' : 'dark';
+      const yarnTa = document.getElementById('yarn-code-input');
+      const code = (yarnTa && yarnTa.value && yarnTa.value.trim().startsWith('YRN1|')) ? `&code=${encodeURIComponent(yarnTa.value.trim())}` : '';
+      if (navWebgl3dLink) {
+        if (activeView === 'fabric' && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+          navWebgl3dLink.href = window.FabricStudio.build3dHref(false);
+        } else {
+          navWebgl3dLink.href = `./webgl/index.html?view=yarn&theme=${theme}${code}`;
         }
-        if (homeLaunch3dLink) {
-          if (window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
-            homeLaunch3dLink.href = window.FabricStudio.build3dHref(false);
-          } else {
-            homeLaunch3dLink.href = `./webgl/index.html?view=woven&theme=${theme}${code}`;
-          }
+      }
+      if (homeLaunch3dLink) {
+        if (window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+          homeLaunch3dLink.href = window.FabricStudio.build3dHref(false);
+        } else {
+          homeLaunch3dLink.href = `./webgl/index.html?view=woven&theme=${theme}${code}`;
         }
-      };
-      const commitNav3dHref = (e) => {
-        const lnk = e && e.currentTarget;
-        if (!lnk) return;
-        const useFab = (lnk === homeLaunch3dLink) || (activeView === 'fabric');
-        if (useFab && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
-          lnk.href = window.FabricStudio.build3dHref(true);
-        }
-      };
-      window.syncNav3dHref = syncNav3dHref;
-      syncNav3dHref();
-      [navWebgl3dLink, homeLaunch3dLink].forEach((lnk) => {
-        if (!lnk) return;
-        lnk.addEventListener('pointerdown', syncNav3dHref);
-        lnk.addEventListener('mouseenter', syncNav3dHref);
-        lnk.addEventListener('focus', syncNav3dHref);
-        lnk.addEventListener('click', commitNav3dHref);
-      });
-      window.addEventListener('themechange', syncNav3dHref);
+      }
+    };
+    const commitNav3dHref = (e) => {
+      const lnk = e && e.currentTarget;
+      if (!lnk) return;
+      _nav3dHrefDirty = false;
+      const useFab = (lnk === homeLaunch3dLink) || (activeView === 'fabric');
+      if (useFab && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+        lnk.href = window.FabricStudio.build3dHref(true);
+      }
+    };
+    window.syncNav3dHref = () => { _nav3dHrefDirty = true; };
+    window.addEventListener('themechange', () => { _nav3dHrefDirty = true; });
+    [navWebgl3dLink, homeLaunch3dLink].forEach((lnk) => {
+      if (!lnk) return;
+      lnk.addEventListener('pointerdown', ensureNav3dHrefFresh);
+      lnk.addEventListener('mouseenter', ensureNav3dHrefFresh);
+      lnk.addEventListener('focus', ensureNav3dHrefFresh);
+      lnk.addEventListener('click', commitNav3dHref);
+    });
     }
 
     const studioRoot = document.getElementById('studioRoot');
@@ -5991,7 +6001,6 @@
     // Up to 8 alternating passes guarantee deterministic strict convergence <= mf
     for (let pass = 0; pass < 8; pass++) {
       const before = edits;
-      // Strict deterministic tie placement if pass > 0
       if (pass === 0) {
         for (let r = 0; r < Ry; r++) breakRowRuns(r);
         for (let c = 0; c < Rx; c++) breakColRuns(c);
@@ -6000,34 +6009,54 @@
           const row = matrix[r];
           if (Rx > mf) {
             let run = 1;
-            for (let k = 1; k < Rx * 2; k++) {
-              const prev = row[(k - 1) % Rx];
-              const cur = row[k % Rx];
+            const lim = Rx * 2;
+            let idx = 1, prev = row[0];
+            for (let k = 1; k < lim; k++) {
+              const cur = row[idx];
               if (cur === prev) {
                 run++;
                 if (run > mf) {
-                  row[k % Rx] = prev ? 0 : 1;
+                  const flipped = prev ? 0 : 1;
+                  row[idx] = flipped;
                   edits++;
                   run = 1;
+                  prev = flipped;
+                } else {
+                  prev = cur;
                 }
-              } else run = 1;
+              } else {
+                run = 1;
+                prev = cur;
+              }
+              idx++;
+              if (idx === Rx) idx = 0;
             }
           }
         }
         for (let c = 0; c < Rx; c++) {
           if (Ry > mf) {
             let run = 1;
-            for (let k = 1; k < Ry * 2; k++) {
-              const prev = matrix[(k - 1) % Ry][c];
-              const cur = matrix[k % Ry][c];
+            const lim = Ry * 2;
+            let idx = 1, prev = matrix[0][c];
+            for (let k = 1; k < lim; k++) {
+              const cur = matrix[idx][c];
               if (cur === prev) {
                 run++;
                 if (run > mf) {
-                  matrix[k % Ry][c] = prev ? 0 : 1;
+                  const flipped = prev ? 0 : 1;
+                  matrix[idx][c] = flipped;
                   edits++;
                   run = 1;
+                  prev = flipped;
+                } else {
+                  prev = cur;
                 }
-              } else run = 1;
+              } else {
+                run = 1;
+                prev = cur;
+              }
+              idx++;
+              if (idx === Ry) idx = 0;
             }
           }
         }
@@ -7512,7 +7541,7 @@
       shaftOfCol[c] = found;
     }
     const minShafts = colOfShaft.length;
-    const pegSkipped = (minShafts > 32 || Rx > 64 || Ry > 64);
+    const pegSkipped = (minShafts > 24 || Rx > 32 || Ry > 32);
     const pegMatrix = [];
     if (!pegSkipped) {
       for (let r = 0; r < Ry; r++) {
@@ -9949,8 +9978,30 @@
     return ch;
   }
 
+  let _knitInlayCache = { rev: -1, val: false };
+  function hasActiveKnitInlay() {
+    if (_knitInlayCache.rev === state.knitMatrixRev) return _knitInlayCache.val;
+    const mat = state.knitMatrix;
+    let found = false;
+    for (let r = 0; r < mat.length && !found; r++) {
+      const row = mat[r];
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] === 'I') { found = true; break; }
+      }
+    }
+    _knitInlayCache = { rev: state.knitMatrixRev, val: found };
+    return found;
+  }
+
+  let _knitColLayoutCache = { key: '', val: null };
   function buildKnitColumnLayout(phys) {
+    if (phys && phys._colLayout) return phys._colLayout;
     const Rx = phys.Rx;
+    const cKey = `${state.knitMatrixRev}|${state.side}|${Rx}|${phys.Ry}|${phys.pitchW}|${phys.ribContractionPct}`;
+    if (_knitColLayoutCache.key === cKey && _knitColLayoutCache.val) {
+      if (phys) phys._colLayout = _knitColLayoutCache.val;
+      return _knitColLayoutCache.val;
+    }
     const weights = new Array(Rx).fill(1);
     const zShift = new Array(Rx).fill(0);
     const hasRibShrink = phys.ribContractionPct > 12;
@@ -9975,7 +10026,10 @@
     }
     const xStarts = new Array(Rx + 1).fill(0);
     for (let c = 0; c < Rx; c++) xStarts[c + 1] = xStarts[c] + weights[c] * phys.pitchW;
-    return { xStarts, colWidths: weights.map(w => w * phys.pitchW), zShift, repeatWidthMm: sumW * phys.pitchW };
+    const res = { xStarts, colWidths: weights.map(w => w * phys.pitchW), zShift, repeatWidthMm: sumW * phys.pitchW };
+    _knitColLayoutCache = { key: cKey, val: res };
+    if (phys) phys._colLayout = res;
+    return res;
   }
 
   function getKnitColor(c, r, isInlay, mainRgb1, mainRgb2, phys, knitPaletteRgbs) {
@@ -10417,17 +10471,26 @@
     const minDr = Math.min(hasTuck ? -2 : -1, -drExt);
 
     // Precompute which 'K' cells sit next to a 'T' tuck loop so adjacent knit loops widen cleanly
-    const adjTArr = new Array(Ry);
-    for (let r = 0; r < Ry; r++) {
-      const rowFlags = new Array(Rx).fill(false);
-      if (hasTuck && !phys.isInterlockGating) {
-        for (let c = 0; c < Rx; c++) {
-          const leftT = resolveGroundStitch(getActiveKnitCell(c - 1, r, phys), phys) === 'T';
-          const rightT = resolveGroundStitch(getActiveKnitCell(c + 1, r, phys), phys) === 'T';
-          if (leftT || rightT) rowFlags[c] = true;
+    // Precompute which 'K' cells sit next to a 'T' tuck loop (cached by knitMatrixRev + side + Rx + Ry + interlock)
+    const adjTKey = `${state.knitMatrixRev}|${state.side}|${Rx}|${Ry}|${phys.isInterlockGating ? 1 : 0}`;
+    let adjTArr;
+    if (renderKnitSampleGrid._adjTKey === adjTKey && renderKnitSampleGrid._adjTArr) {
+      adjTArr = renderKnitSampleGrid._adjTArr;
+    } else {
+      adjTArr = new Array(Ry);
+      for (let r = 0; r < Ry; r++) {
+        const rowFlags = new Array(Rx).fill(false);
+        if (hasTuck && !phys.isInterlockGating) {
+          for (let c = 0; c < Rx; c++) {
+            const leftT = resolveGroundStitch(getActiveKnitCell(c - 1, r, phys), phys) === 'T';
+            const rightT = resolveGroundStitch(getActiveKnitCell(c + 1, r, phys), phys) === 'T';
+            if (leftT || rightT) rowFlags[c] = true;
+          }
         }
+        adjTArr[r] = rowFlags;
       }
-      adjTArr[r] = rowFlags;
+      renderKnitSampleGrid._adjTKey = adjTKey;
+      renderKnitSampleGrid._adjTArr = adjTArr;
     }
 
     // Pre-allocated scratch structs & RGB buffers (zero per-pixel GC allocations)
@@ -10468,7 +10531,8 @@
             // Also draw the held needle loop from the nearest previous knitted course in this wale
             let heldR = absR;
             let heldCh = 'M';
-            for (let back = 1; back <= Ry; back++) {
+            const maxBack = Math.min(Ry, 12);
+            for (let back = 1; back <= maxBack; back++) {
               const cand = resolveGroundStitch(getActiveKnitCell(absC, absR - back, phys), phys);
               if (cand !== 'M') {
                 heldR = absR - back;
@@ -10889,35 +10953,66 @@
   const fabricCanvas = document.getElementById('fabricCanvas');
   const fabricCtx = fabricCanvas.getContext('2d', { willReadFrequently: true });
 
-  function buildMipmapChain(tileCanvas, tileMmW, tileMmH) {
+  function buildMipmapChain(tileCanvas, tileMmW, tileMmH, level0Data = null) {
     if (!tileCanvas || tileCanvas.width <= 0 || tileCanvas.height <= 0) return [];
     const safeMmW = (Number.isFinite(tileMmW) && tileMmW > 0) ? tileMmW : 1;
     const safeMmH = (Number.isFinite(tileMmH) && tileMmH > 0) ? tileMmH : 1;
     const mips = [];
-    let src = tileCanvas;
-    while (true) {
-      const sCtx = src.getContext('2d', { willReadFrequently: true });
-      const data = sCtx.getImageData(0, 0, src.width, src.height).data;
-      mips.push({
-        canvas: src,
-        width: src.width,
-        height: src.height,
-        data,
-        pxPerMmX: src.width / safeMmW,
-        pxPerMmY: src.height / safeMmH
-      });
-      if (src.width <= 32 && src.height <= 32) break;
-      const nextW = src.width > 16 ? Math.max(8, Math.round(src.width * 0.5)) : src.width;
-      const nextH = src.height > 16 ? Math.max(8, Math.round(src.height * 0.5)) : src.height;
-      if (nextW === src.width && nextH === src.height) break;
+    let curW = tileCanvas.width;
+    let curH = tileCanvas.height;
+    let curData = level0Data || tileCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, curW, curH).data;
+    mips.push({
+      canvas: tileCanvas,
+      width: curW,
+      height: curH,
+      data: curData,
+      pxPerMmX: curW / safeMmW,
+      pxPerMmY: curH / safeMmH
+    });
+    // Pure-JS 2x2 box downsample chain (zero GPU readbacks!)
+    while (curW > 32 || curH > 32) {
+      const nextW = curW > 16 ? Math.max(8, curW >> 1) : curW;
+      const nextH = curH > 16 ? Math.max(8, curH >> 1) : curH;
+      if (nextW === curW && nextH === curH) break;
+      const nextData = new Uint8ClampedArray(nextW * nextH * 4);
+      const sxRatio = curW / nextW;
+      const syRatio = curH / nextH;
+      for (let y = 0; y < nextH; y++) {
+        const y0 = Math.min(curH - 1, Math.floor(y * syRatio));
+        const y1 = Math.min(curH - 1, y0 + 1);
+        const r0 = y0 * curW * 4;
+        const r1 = y1 * curW * 4;
+        const dstRow = y * nextW * 4;
+        for (let x = 0; x < nextW; x++) {
+          const x0 = Math.min(curW - 1, Math.floor(x * sxRatio));
+          const x1 = Math.min(curW - 1, x0 + 1);
+          const i00 = r0 + x0 * 4;
+          const i10 = r0 + x1 * 4;
+          const i01 = r1 + x0 * 4;
+          const i11 = r1 + x1 * 4;
+          const o = dstRow + x * 4;
+          nextData[o]     = (curData[i00]     + curData[i10]     + curData[i01]     + curData[i11])     >> 2;
+          nextData[o + 1] = (curData[i00 + 1] + curData[i10 + 1] + curData[i01 + 1] + curData[i11 + 1]) >> 2;
+          nextData[o + 2] = (curData[i00 + 2] + curData[i10 + 2] + curData[i01 + 2] + curData[i11 + 2]) >> 2;
+          nextData[o + 3] = (curData[i00 + 3] + curData[i10 + 3] + curData[i01 + 3] + curData[i11 + 3]) >> 2;
+        }
+      }
       const next = document.createElement('canvas');
       next.width = nextW;
       next.height = nextH;
       const nctx = next.getContext('2d', { willReadFrequently: true });
-      nctx.imageSmoothingEnabled = true;
-      nctx.imageSmoothingQuality = 'high';
-      nctx.drawImage(src, 0, 0, next.width, next.height);
-      src = next;
+      nctx.putImageData(new ImageData(nextData, nextW, nextH), 0, 0);
+      mips.push({
+        canvas: next,
+        width: nextW,
+        height: nextH,
+        data: nextData,
+        pxPerMmX: nextW / safeMmW,
+        pxPerMmY: nextH / safeMmH
+      });
+      curW = nextW;
+      curH = nextH;
+      curData = nextData;
     }
     return mips;
   }
@@ -10995,12 +11090,14 @@
           let sh = warpSheen;
           if (cellRelief) {
             const u = (fracX - 0.5) * 2;
-            const cyl = 0.78 + 0.28 * Math.sqrt(Math.max(0.05, 1 - u * u));
-            const edge = (mRow[(mc + 1) % Rx] !== mRow[mc] && fracX > 0.82) ? 0.90 : 1.0;
-            sh *= cyl * edge;
+            const cyl = 0.74 + 0.34 * Math.sqrt(Math.max(0.04, 1 - u * u));
+            const edgeL = (mRow[(mc - 1 + Rx) % Rx] !== mRow[mc] && fracX < 0.18) ? 0.86 : 1.0;
+            const edgeR = (mRow[(mc + 1) % Rx] !== mRow[mc] && fracX > 0.82) ? 0.84 : 1.0;
+            const twist = 0.96 + 0.04 * Math.sin((fracX + fracY) * Math.PI * 2);
+            sh *= cyl * edgeL * edgeR * twist;
           } else {
             // Subtle interlacing contrast even at sub-pixel scale
-            sh *= ((ix + iy) & 1) ? 0.96 : 1.04;
+            sh *= ((ix + iy) & 1) ? 0.95 : 1.05;
           }
           r = wBase[0] * sh; g = wBase[1] * sh; b = wBase[2] * sh;
         } else {
@@ -11012,10 +11109,13 @@
           let sh = weftSheen * 0.95;
           if (cellRelief) {
             const v = (fracY - 0.5) * 2;
-            const cyl = 0.78 + 0.28 * Math.sqrt(Math.max(0.05, 1 - v * v));
-            sh *= cyl;
+            const cyl = 0.74 + 0.34 * Math.sqrt(Math.max(0.04, 1 - v * v));
+            const edgeT = (fracY < 0.16) ? 0.88 : 1.0;
+            const edgeB = (fracY > 0.84) ? 0.86 : 1.0;
+            const twist = 0.96 + 0.04 * Math.sin((fracX - fracY) * Math.PI * 2);
+            sh *= cyl * edgeT * edgeB * twist;
           } else {
-            sh *= ((ix + iy) & 1) ? 1.03 : 0.95;
+            sh *= ((ix + iy) & 1) ? 1.04 : 0.94;
           }
           r = base[0] * sh; g = base[1] * sh; b = base[2] * sh;
         }
@@ -11139,8 +11239,9 @@
     const tileMmH = Math.max(1e-3, tilesY * phys.p2);
 
     const desiredPxPerMm = (isFast ? 10 : 16) / Math.max(1e-3, Math.min(phys.p1, phys.p2));
-    const maxDimPx = isFast ? 960 : 1920;
-    const maxAreaPx = isFast ? 480000 : 1843200;
+    const useFastJacquardKernel = (tilesX > 24 || tilesY > 24 || rxInt > 24 || ryInt > 24);
+    const maxDimPx = useFastJacquardKernel ? (isFast ? 720 : 1360) : (isFast ? 220 : 384);
+    const maxAreaPx = useFastJacquardKernel ? (isFast ? 320000 : 921600) : (isFast ? 28000 : 96000);
     const minShortPx = isFast ? 40 : 80;
     const hardCapScale = Math.min(
       maxDimPx / Math.max(tileMmW, tileMmH),
@@ -11157,14 +11258,12 @@
     const tCtx = tileCanvas.getContext('2d', { willReadFrequently: true });
     const img = tCtx.createImageData(targetPxW, targetPxH);
 
-    const pxPerPitch = Math.min(targetPxW / Math.max(1, tilesX), targetPxH / Math.max(1, tilesY));
-    if (isLargeRepeat && pxPerPitch < 4.2) {
+    if (useFastJacquardKernel) {
       renderMacroJacquardWoven(img.data, targetPxW, targetPxH, tileMmW, tileMmH, tilesX, tilesY, phys);
     } else {
       const mmPerPxX = tileMmW / targetPxW;
       const mmPerPxY = tileMmH / targetPxH;
-      const tileSub = isFast ? 1 : ((targetPxW * targetPxH <= 80000) ? 2 : 1);
-      renderSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, tileSub, {
+      renderSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, 1, {
         tilesX, tilesY, tileMmW, tileMmH
       });
     }
@@ -11174,7 +11273,7 @@
       tileCanvas,
       tileMmW,
       tileMmH,
-      mips: buildMipmapChain(tileCanvas, tileMmW, tileMmH)
+      mips: buildMipmapChain(tileCanvas, tileMmW, tileMmH, img.data)
     };
   }
 
@@ -11230,8 +11329,9 @@
     const tileMmH = Math.max(1e-3, tilesY * phys.pitchC);
 
     const desiredPxPerMm = (isFast ? 14 : 24) / Math.max(1e-3, Math.min(phys.pitchW, phys.pitchC));
-    const maxDimPx = isFast ? 960 : 1920;
-    const maxAreaPx = isFast ? 480000 : 1843200;
+    const useFastJacquardKernel = (tilesX > 24 || tilesY > 24 || rxInt > 24 || ryInt > 24);
+    const maxDimPx = useFastJacquardKernel ? (isFast ? 720 : 1360) : (isFast ? 220 : 384);
+    const maxAreaPx = useFastJacquardKernel ? (isFast ? 320000 : 921600) : (isFast ? 28000 : 96000);
     const minShortPx = isFast ? 40 : 80;
     const hardCapScale = Math.min(
       maxDimPx / Math.max(tileMmW, tileMmH),
@@ -11248,14 +11348,12 @@
     const tCtx = tileCanvas.getContext('2d', { willReadFrequently: true });
     const img = tCtx.createImageData(targetPxW, targetPxH);
 
-    const pxPerPitch = Math.min(targetPxW / Math.max(1, tilesX), targetPxH / Math.max(1, tilesY));
-    if (isLargeRepeat && pxPerPitch < 4.2) {
+    if (useFastJacquardKernel) {
       renderMacroJacquardKnit(img.data, targetPxW, targetPxH, tileMmW, tileMmH, tilesX, tilesY, phys);
     } else {
       const mmPerPxX = tileMmW / targetPxW;
       const mmPerPxY = tileMmH / targetPxH;
-      const tileSub = isFast ? 1 : ((targetPxW * targetPxH <= 50000) ? 2 : 1);
-      renderKnitSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, tileSub, {
+      renderKnitSampleGrid(img.data, targetPxW, targetPxH, 0, 0, mmPerPxX, mmPerPxY, phys, 1, {
         tilesX, tilesY, tileMmW, tileMmH
       });
     }
@@ -11265,7 +11363,7 @@
       tileCanvas,
       tileMmW,
       tileMmH,
-      mips: buildMipmapChain(tileCanvas, tileMmW, tileMmH)
+      mips: buildMipmapChain(tileCanvas, tileMmW, tileMmH, img.data)
     };
   }
 
@@ -11320,7 +11418,7 @@
   }
 
   function pickMipLevel(mips, targetPxPerMm) {
-    let best = mips[mips.length - 1];
+    let best = mips[0];
     for (let i = 0; i < mips.length; i++) {
       const m = mips[i];
       if (Math.min(m.pxPerMmX, m.pxPerMmY) >= targetPxPerMm * 0.9) best = m;
@@ -12251,8 +12349,8 @@
 
     // 2. Parametric or XPBD physics hanging-cloth mesh
     const isXpbd = state.drapeMode === 'xpbd_hang';
-    const uSegs = isXpbd ? 44 : (isFast ? 40 : 80);
-    const vSegs = isXpbd ? 28 : (isFast ? 32 : 64);
+    const uSegs = isXpbd ? 44 : (isFast ? 32 : 56);
+    const vSegs = isXpbd ? 28 : (isFast ? 24 : 44);
     const stride = uSegs + 1;
     const swatchBaseW = 190; // mm: broader swatch proportion for a natural hanging drape
     const swatchBaseH = 112; // mm
@@ -12504,6 +12602,7 @@
       return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
     }
 
+    let clothMinX = lW, clothMaxX = 0, clothMinY = lH, clothMaxY = 0;
     function rastTri(ia, ib, ic) {
       let ax = pgSx[ia], ay = pgSy[ia], bx = pgSx[ib], by = pgSy[ib], cx = pgSx[ic], cy = pgSy[ic];
       let area = triArea(ax, ay, bx, by, cx, cy);
@@ -12519,6 +12618,10 @@
       const maxX = Math.min(lW - 1, Math.ceil(Math.max(ax, bx, cx)));
       const minY = Math.max(0, Math.floor(Math.min(ay, by, cy)));
       const maxY = Math.min(lH - 1, Math.ceil(Math.max(ay, by, cy)));
+      if (minX < clothMinX) clothMinX = minX;
+      if (maxX > clothMaxX) clothMaxX = maxX;
+      if (minY < clothMinY) clothMinY = minY;
+      if (maxY > clothMaxY) clothMaxY = maxY;
 
       const iw0 = pgInvW[ia], iw1 = pgInvW[ib], iw2 = pgInvW[ic];
       const uT0 = pgUTex[ia] * iw0, uT1 = pgUTex[ib] * iw1, uT2 = pgUTex[ic] * iw2;
@@ -12599,18 +12702,24 @@
       }
     }
 
-    // Secondary exterior boundary smooth for grazing folded side edges
-    for (let py = 1; py < lH - 1; py++) {
-      const rOff = py * lW;
-      for (let px = 1; px < lW - 1; px++) {
-        const idx = rOff + px;
-        if (buf[idx * 4 + 3] > 200) {
-          let emptyN = 0;
-          if (buf[(idx - 1) * 4 + 3] === 0) emptyN++;
-          if (buf[(idx + 1) * 4 + 3] === 0) emptyN++;
-          if (buf[(idx - lW) * 4 + 3] === 0) emptyN++;
-          if (buf[(idx + lW) * 4 + 3] === 0) emptyN++;
-          if (emptyN > 0) buf[idx * 4 + 3] = Math.min(buf[idx * 4 + 3], 255 - emptyN * 48);
+    // Secondary exterior boundary smooth for grazing folded side edges (skipped in fast mode, clamped to bbox)
+    if (!isFast && clothMaxX > clothMinX && clothMaxY > clothMinY) {
+      const y0 = Math.max(1, clothMinY);
+      const y1 = Math.min(lH - 2, clothMaxY);
+      const x0 = Math.max(1, clothMinX);
+      const x1 = Math.min(lW - 2, clothMaxX);
+      for (let py = y0; py <= y1; py++) {
+        const rOff = py * lW;
+        for (let px = x0; px <= x1; px++) {
+          const idx = rOff + px;
+          if (buf[idx * 4 + 3] > 200) {
+            let emptyN = 0;
+            if (buf[(idx - 1) * 4 + 3] === 0) emptyN++;
+            if (buf[(idx + 1) * 4 + 3] === 0) emptyN++;
+            if (buf[(idx - lW) * 4 + 3] === 0) emptyN++;
+            if (buf[(idx + lW) * 4 + 3] === 0) emptyN++;
+            if (emptyN > 0) buf[idx * 4 + 3] = Math.min(buf[idx * 4 + 3], 255 - emptyN * 48);
+          }
         }
       }
     }
@@ -12999,7 +13108,7 @@
       const mmPerPx = 1 / (effPxPerMm * fs);
       const originX = state.panX - (mW * 0.5) * mmPerPx;
       const originY = state.panY - (mH * 0.5) * mmPerPx;
-      const subSamples = isFast ? 1 : (minPitchPx < 14 ? 2 : 1);
+      const subSamples = (isFast || (mW * mH > 260000)) ? 1 : (minPitchPx < 14 ? 2 : 1);
       if (state.construction === 'knit') {
         renderKnitSampleGrid(macroImgBuf.data, mW, mH, originX, originY, mmPerPx, mmPerPx, phys, subSamples, null);
       } else {
@@ -13018,9 +13127,9 @@
     const cssW = Math.max(320, Math.round(rect.width));
     const cssH = Math.max(200, Math.round(rect.height));
     const deviceScale = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-    const requestedScale = isFast ? Math.max(1, deviceScale * 0.75) : deviceScale;
-    const maxW = isFast ? 1200 : 3000;
-    const maxPixels = isFast ? 1500000 : 4000000;
+    const requestedScale = isFast ? 1 : Math.min(1.5, deviceScale);
+    const maxW = isFast ? 860 : 1440;
+    const maxPixels = isFast ? 420000 : 1050000;
     const scale = Math.min(
       requestedScale,
       maxW / cssW,
@@ -13255,7 +13364,7 @@
       const patProp = slot === 'knit' ? 'knitPattern' : (slot === 'warp' ? 'warpPattern' : 'weftPattern');
       const activeProp = slot === 'knit' ? 'knitActiveColorIdx' : (slot === 'warp' ? 'warpActiveColorIdx' : 'weftActiveColorIdx');
       const slotsProp = slot === 'knit' ? 'knitColorSlots' : (slot === 'warp' ? 'warpColorSlots' : 'weftColorSlots');
-      const hasKnitInlay = slot === 'knit' && state.knitMatrix.some(row => row.includes('I'));
+      const hasKnitInlay = slot === 'knit' && hasActiveKnitInlay();
       const pat = state[patProp];
       const maxIdx = pat === 'custom_order'
         ? Math.max(1, clamp(state[slotsProp] || 2, 2, MAX_STRIPE_COLORS) - 1)
@@ -13274,13 +13383,13 @@
   function isWovenCanvasCadActive() {
     const Ry = state.matrix.length;
     const Rx = state.matrix[0].length;
-    return state.wovenCanvasCad || Rx > 32 || Ry > 32;
+    return state.wovenCanvasCad || Rx > 16 || Ry > 16;
   }
 
   function isKnitCanvasCadActive() {
     const Ry = state.knitMatrix.length;
     const Rx = state.knitMatrix[0].length;
-    return state.knitCanvasCad || Rx > 32 || Ry > 32;
+    return state.knitCanvasCad || Rx > 16 || Ry > 16;
   }
 
   function renderDraftGrid() {
@@ -13364,7 +13473,7 @@
     document.getElementById('minShaftsBadge').textContent = S > 32 ? `${S} Hooks` : `${S} Shaft${S > 1 ? 's' : ''}`;
     document.getElementById('draftPegSummary').textContent = dp.isStraightDraw ? 'Straight draw' : 'Grouped draw';
 
-    const skip = !!(dp.pegSkipped || S > 32 || Rx > 64 || Ry > 64);
+    const skip = !!(dp.pegSkipped || S > 24 || Rx > 32 || Ry > 32);
     const skipNote = document.getElementById('draftPegSkipNote');
     const wrap = document.getElementById('draftPegPlanWrap');
     if (skipNote) skipNote.classList.toggle('hidden', !skip);
@@ -13936,7 +14045,7 @@
     { const _h = document.getElementById('knitColorHex'); if (_h && skipInputId !== 'knitColorHex' && document.activeElement !== _h) _h.value = state.knitColor; }
     document.getElementById('knitColor2').value = state.knitColor2;
     { const _h = document.getElementById('knitColor2Hex'); if (_h && skipInputId !== 'knitColor2Hex' && document.activeElement !== _h) _h.value = state.knitColor2; }
-    const hasKnitInlay = state.knitMatrix.some(row => row.includes('I'));
+    const hasKnitInlay = hasActiveKnitInlay();
     toggleHiddenFlex(document.getElementById('knitSecondaryColorRow'), state.knitPattern !== 'solid' || hasKnitInlay);
     syncStripeColorControls('knit', 'courses', 'Primary Knit Color', 'Secondary / Inlay Color', state.knitPattern !== 'solid' || hasKnitInlay, skipInputId);
     document.getElementById('knitMelangeRow').classList.toggle('hidden', state.knitPattern !== 'melange');
@@ -15848,6 +15957,7 @@
       if (!panel) return;
       const setExpanded = expanded => {
         button.setAttribute('aria-expanded', String(expanded));
+        if (expanded) panel.removeAttribute('hidden');
         panel.classList.toggle('is-collapsed', !expanded);
         panel.inert = !expanded;
         panel.setAttribute('aria-hidden', String(!expanded));
@@ -17083,18 +17193,25 @@
     renderFabLib();
 
     const open3dFabBtn = document.getElementById('openWebgl3dFabricBtn');
-    const syncFab3dHref = () => {
+    let _fab3dHrefDirty = true;
+    const ensureFab3dHrefFresh = () => {
+      if (!_fab3dHrefDirty) return;
+      _fab3dHrefDirty = false;
       if (open3dFabBtn) open3dFabBtn.href = buildFabric3dHref(false);
+    };
+    const syncFab3dHref = () => {
+      _fab3dHrefDirty = true;
       if (typeof window.syncNav3dHref === 'function') window.syncNav3dHref();
     };
     const commitFab3dClick = () => {
+      _fab3dHrefDirty = false;
       if (open3dFabBtn) open3dFabBtn.href = buildFabric3dHref(true);
     };
     window.syncFabric3dLinks = syncFab3dHref;
     if (open3dFabBtn) {
-      open3dFabBtn.addEventListener('pointerdown', syncFab3dHref);
-      open3dFabBtn.addEventListener('mouseenter', syncFab3dHref);
-      open3dFabBtn.addEventListener('focus', syncFab3dHref);
+      open3dFabBtn.addEventListener('pointerdown', ensureFab3dHrefFresh);
+      open3dFabBtn.addEventListener('mouseenter', ensureFab3dHrefFresh);
+      open3dFabBtn.addEventListener('focus', ensureFab3dHrefFresh);
       open3dFabBtn.addEventListener('click', commitFab3dClick);
       window.addEventListener('themechange', syncFab3dHref);
     }
@@ -17715,6 +17832,55 @@
     const Z = clamp(Math.round(nZones) || 4, 2, 6);
     const zoneIds = new Uint8Array(count);
     const palette = new Array(Z);
+    // Fast grayscale 256-bin histogram / LUT path (<1ms on 1344x512 motifs)
+    let isGray = true;
+    const probeStep = Math.max(1, count >> 10);
+    for (let i = 0; i < count; i += probeStep) {
+      const p = i * 3;
+      if (rgbData[p] !== rgbData[p + 1] || rgbData[p] !== rgbData[p + 2]) { isGray = false; break; }
+    }
+    if (isGray) {
+      const hist = new Int32Array(256);
+      for (let i = 0; i < count; i++) hist[rgbData[i * 3]]++;
+      const lut = new Uint8Array(256);
+      const sumV = new Float64Array(Z);
+      const cntV = new Int32Array(Z);
+      if (mode === 'luma') {
+        for (let v = 0; v < 256; v++) {
+          const z = Math.min(Z - 1, (v * Z) >> 8);
+          lut[v] = z;
+          sumV[z] += v * hist[v];
+          cntV[z] += hist[v];
+        }
+      } else {
+        let minV = 255, maxV = 0;
+        for (let v = 0; v < 256; v++) if (hist[v] > 0) { if (v < minV) minV = v; if (v > maxV) maxV = v; }
+        const centers = new Float64Array(Z);
+        for (let z = 0; z < Z; z++) centers[z] = minV + ((z + 0.5) / Z) * Math.max(1, maxV - minV);
+        for (let iter = 0; iter < 10; iter++) {
+          sumV.fill(0); cntV.fill(0);
+          for (let v = 0; v < 256; v++) {
+            const h = hist[v];
+            if (!h) continue;
+            let best = 0, bestD = 1e12;
+            for (let z = 0; z < Z; z++) {
+              const d = Math.abs(v - centers[z]);
+              if (d < bestD) { bestD = d; best = z; }
+            }
+            lut[v] = best;
+            sumV[best] += v * h;
+            cntV[best] += h;
+          }
+          for (let z = 0; z < Z; z++) if (cntV[z] > 0) centers[z] = sumV[z] / cntV[z];
+        }
+      }
+      for (let i = 0; i < count; i++) zoneIds[i] = lut[rgbData[i * 3]];
+      for (let z = 0; z < Z; z++) {
+        const g = cntV[z] > 0 ? Math.round(sumV[z] / cntV[z]) : Math.round((z / Math.max(1, Z - 1)) * 255);
+        palette[z] = [g, g, g];
+      }
+      return { zoneIds, palette };
+    }
     if (mode === 'luma') {
       for (let z = 0; z < Z; z++) palette[z] = [0, 0, 0];
       const cnts = new Int32Array(Z);
@@ -17892,11 +18058,13 @@
     }
     for (let r = 0; r < Ry; r++) {
       const mRow = state.matrix[r];
-      const lifts = [];
+      let liftStr = '';
       for (let s = 0; s < dp.minShafts; s++) {
-        if (mRow[colOfShaft[s]]) lifts.push(s + 1);
+        if (mRow[colOfShaft[s]]) {
+          liftStr = liftStr ? (liftStr + ',' + (s + 1)) : String(s + 1);
+        }
       }
-      lines.push(`${r + 1}=${lifts.join(',')}`);
+      lines.push((r + 1) + '=' + liftStr);
     }
     return lines.join('\n') + '\n';
   }
@@ -17923,23 +18091,38 @@
     return lines.join('\n') + '\n';
   }
 
+  function _jqSetStatus(isKnit, msg, isWarn = false) {
+    const el = document.getElementById(isKnit ? 'jqKnitStatus' : 'jqWovenStatus');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.style.color = isWarn ? '#fbbf24' : '';
+  }
+
+  function _jqFmtSize(bytes) {
+    return bytes >= 1048576 ? `${(bytes / 1048576).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
   function _jqDownloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
+    a.style.display = 'none';
     a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1200);
+    setTimeout(() => a.remove(), 100);
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   function exportJacquardBMP(isKnit) {
     const bytes = buildBMPBytes(isKnit);
     const Rx = isKnit ? state.knitMatrix[0].length : state.matrix[0].length;
     const Ry = isKnit ? state.knitMatrix.length : state.matrix.length;
-    _jqDownloadBlob(new Blob([bytes], { type: 'image/bmp' }), `jacquard_${isKnit ? 'knit' : 'woven'}_${Rx}x${Ry}.bmp`);
-    showJqToast(`Exported 1:1 ${Rx}×${Ry} .BMP`);
+    const fname = `jacquard_${isKnit ? 'knit' : 'woven'}_${Rx}x${Ry}.bmp`;
+    _jqDownloadBlob(new Blob([bytes], { type: 'image/bmp' }), fname);
+    const msg = `Exported ${fname} (${_jqFmtSize(bytes.byteLength)})`;
+    _jqSetStatus(isKnit, msg);
+    showJqToast(msg);
   }
 
   function exportJacquardPNG(isKnit) {
@@ -17967,12 +18150,37 @@
       }
     }
     ctx.putImageData(img, 0, 0);
-    cv.toBlob(blob => {
-      if (blob) {
-        _jqDownloadBlob(blob, `jacquard_${isKnit ? 'knit' : 'woven'}_${W}x${H}.png`);
-        showJqToast(`Exported 1:1 ${W}×${H} .PNG`);
+    const fname = `jacquard_${isKnit ? 'knit' : 'woven'}_${W}x${H}.png`;
+    const fallbackDataUrl = () => {
+      try {
+        const du = cv.toDataURL('image/png');
+        const b64 = du.slice(du.indexOf(',') + 1);
+        const raw = _jqB64ToBytes(b64);
+        const blob = new Blob([raw], { type: 'image/png' });
+        _jqDownloadBlob(blob, fname);
+        const msg = `Exported ${fname} (${_jqFmtSize(blob.size)})`;
+        _jqSetStatus(isKnit, msg);
+        showJqToast(msg);
+      } catch (err) {
+        const msg = 'PNG export failed';
+        _jqSetStatus(isKnit, msg, true);
+        showJqToast(msg, true);
       }
-    }, 'image/png');
+    };
+    try {
+      cv.toBlob(blob => {
+        if (blob) {
+          _jqDownloadBlob(blob, fname);
+          const msg = `Exported ${fname} (${_jqFmtSize(blob.size)})`;
+          _jqSetStatus(isKnit, msg);
+          showJqToast(msg);
+        } else {
+          fallbackDataUrl();
+        }
+      }, 'image/png');
+    } catch (_) {
+      fallbackDataUrl();
+    }
   }
 
   window.__jqTestAPI = {
@@ -18024,7 +18232,9 @@
       bumpMatrixRev();
       state.weaveKey = 'custom'; state.activePreset = null;
       syncUI(); renderDraftGrid(); scheduleRender(null, true);
-      showJqToast(edits > 0 ? `Auto-Binder fixed ${edits} float cell${edits > 1 ? 's' : ''} (≤${mf})` : `All floats already ≤${mf}`);
+      const wFixMsg = edits > 0 ? `Auto-Binder fixed ${edits} float cell${edits > 1 ? 's' : ''} (≤${mf})` : `All floats already ≤${mf}`;
+      _jqSetStatus(false, wFixMsg);
+      showJqToast(wFixMsg);
     });
     const kMfInp = document.getElementById('knitMaxFloatInput');
     if (kMfInp) kMfInp.addEventListener('change', () => {
@@ -18039,7 +18249,9 @@
       bumpKnitMatrixRev();
       state.knitStructure = 'custom'; state.activePreset = null;
       syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
-      showJqToast(edits > 0 ? `Inserted ${edits} tuck tie-in${edits > 1 ? 's' : ''} (≤${mf})` : `All knit floats already ≤${mf}`);
+      const kFixMsg = edits > 0 ? `Inserted ${edits} tuck tie-in${edits > 1 ? 's' : ''} (≤${mf})` : `All knit floats already ≤${mf}`;
+      _jqSetStatus(true, kFixMsg);
+      showJqToast(kFixMsg);
     });
 
     // Helper: create high-speed HTML5 <canvas> Point-Paper CAD Controller
@@ -18059,6 +18271,7 @@
       const ed = {
         tool: 'brush', sym: 'none', zoom: 0, panX: 0, panY: 0,
         lastRev: -1, lastColorRev: -1, lastRx: 0, lastRy: 0,
+        offImg: null, dirtyMinX: 1e9, dirtyMinY: 1e9, dirtyMaxX: -1, dirtyMaxY: -1,
         dragMode: null, startC: 0, startR: 0, curC: 0, curR: 0,
         lastScreenX: 0, lastScreenY: 0, toggleTarget: 1,
         spaceHeld: false, winDragOffX: 0, winDragOffY: 0
@@ -18081,9 +18294,11 @@
         const rev = getRev(), cRev = state.jacquardColorRev;
         if (ed.lastRev === rev && ed.lastColorRev === cRev && ed.lastRx === Rx && ed.lastRy === Ry) return;
         ed.lastRev = rev; ed.lastColorRev = cRev; ed.lastRx = Rx; ed.lastRy = Ry;
-        if (off.width !== Rx || off.height !== Ry) { off.width = Rx; off.height = Ry; }
-        const img = offCtx.createImageData(Rx, Ry);
-        const d = img.data;
+        if (off.width !== Rx || off.height !== Ry || !ed.offImg || ed.offImg.width !== Rx || ed.offImg.height !== Ry) {
+          off.width = Rx; off.height = Ry;
+          ed.offImg = offCtx.createImageData(Rx, Ry);
+        }
+        const d = ed.offImg.data;
         const wRgb = hexToRgb(state.warpColor), fRgb = hexToRgb(state.weftColor);
         const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
         const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
@@ -18101,7 +18316,18 @@
             d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
           }
         }
-        offCtx.putImageData(img, 0, 0);
+        offCtx.putImageData(ed.offImg, 0, 0);
+      }
+
+      function flushDirtyOffscreen() {
+        if (!ed.offImg || ed.dirtyMaxX < ed.dirtyMinX || ed.dirtyMaxY < ed.dirtyMinY) return;
+        const dx = Math.max(0, ed.dirtyMinX);
+        const dy = Math.max(0, ed.dirtyMinY);
+        const dw = Math.min(off.width - dx, ed.dirtyMaxX - dx + 1);
+        const dh = Math.min(off.height - dy, ed.dirtyMaxY - dy + 1);
+        if (dw > 0 && dh > 0) offCtx.putImageData(ed.offImg, 0, 0, dx, dy, dw, dh);
+        ed.dirtyMinX = 1e9; ed.dirtyMinY = 1e9; ed.dirtyMaxX = -1; ed.dirtyMaxY = -1;
+        ed.lastRev = getRev();
       }
 
       function getViewTransform() {
@@ -18132,9 +18358,28 @@
         const mat = getMat();
         const Ry = mat.length, Rx = mat[0].length;
         const half = Math.floor(brush / 2);
+        const wRgb = isKnit ? null : hexToRgb(state.warpColor);
+        const fRgb = isKnit ? null : hexToRgb(state.weftColor);
+        const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
+        const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
+        const hasCMap = cPal && cPal.length > 0 && cMap && cMap.length === Rx * Ry;
+        const d = (ed.offImg && ed.offImg.width === Rx && ed.offImg.height === Ry) ? ed.offImg.data : null;
         const put = (px, py) => {
           if (px < 0 || px >= Rx || py < 0 || py >= Ry) return;
           mat[py][px] = val;
+          if (d) {
+            let rgb;
+            if (hasCMap && cMap[py * Rx + px] < cPal.length) rgb = hexToRgb(cPal[cMap[py * Rx + px]]);
+            else if (isKnit) rgb = JQ_STITCH_RGB[val] || JQ_STITCH_RGB.K;
+            else rgb = val ? wRgb : fRgb;
+            const imgY = Ry - 1 - py;
+            const p = (imgY * Rx + px) * 4;
+            d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
+            if (px < ed.dirtyMinX) ed.dirtyMinX = px;
+            if (px > ed.dirtyMaxX) ed.dirtyMaxX = px;
+            if (imgY < ed.dirtyMinY) ed.dirtyMinY = imgY;
+            if (imgY > ed.dirtyMaxY) ed.dirtyMaxY = imgY;
+          }
         };
         for (let dy = -half; dy < brush - half; dy++) {
           for (let dx = -half; dx < brush - half; dx++) {
@@ -18268,8 +18513,11 @@
         if (ed.tool === 'brush') {
           ed.dragMode = 'brush';
           ed.toggleTarget = getDrawValue(pt.c, pt.r);
+          syncOffscreen();
           stampCell(pt.c, pt.r, ed.toggleTarget, Number(brushSel ? brushSel.value : 1) || 1);
-          bump(); draw();
+          bump();
+          flushDirtyOffscreen();
+          draw();
         } else {
           ed.dragMode = 'shape';
           draw();
@@ -18309,14 +18557,15 @@
           }
           clampJacquardWindow(isKnit);
           draw();
-          if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
           return;
         }
         if (ed.dragMode === 'brush') {
           const brush = Number(brushSel ? brushSel.value : 1) || 1;
           bresenhamLine(ed.curC, ed.curR, pt.c, pt.r, ed.toggleTarget, brush);
           ed.curC = pt.c; ed.curR = pt.r;
-          bump(); draw();
+          bump();
+          flushDirtyOffscreen();
+          draw();
           return;
         }
         if (ed.dragMode === 'shape') {
@@ -18340,6 +18589,10 @@
             for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) stampCell(c, r, val, 1);
           }
           bump();
+          flushDirtyOffscreen();
+        }
+        if (mode === 'win') {
+          if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
         }
         if (mode === 'brush' || mode === 'shape') {
           if (isKnit) state.knitStructure = 'custom';
@@ -18400,7 +18653,55 @@
 
     // ========== Woven Image-to-Jacquard Converter & Zone Controls ==========
     let wovenZoneCfg = JQ_DEFAULT_WOVEN_ZONES.map(z => ({ ...z }));
-    let lastWovenRgbBuf = null, lastWovenBufW = 0, lastWovenBufH = 0;
+    const wovenSrc = { kind: 'motif', img: null, name: '', hasGenerated: false };
+    const _jqSampleImageRgb = (img, w, h) => {
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const c2 = cv.getContext('2d');
+      c2.drawImage(img, 0, 0, w, h);
+      const id = c2.getImageData(0, 0, w, h).data;
+      const rgb = new Uint8Array(w * h * 3);
+      for (let i = 0; i < w * h; i++) {
+        rgb[i * 3] = id[i * 4]; rgb[i * 3 + 1] = id[i * 4 + 1]; rgb[i * 3 + 2] = id[i * 4 + 2];
+      }
+      return rgb;
+    };
+    const _jqUpsertUploadedOption = (sel, filename) => {
+      if (!sel) return;
+      let opt = sel.querySelector('option[value="__uploaded__"]');
+      if (!opt) {
+        opt = document.createElement('option');
+        opt.value = '__uploaded__';
+        sel.appendChild(opt);
+      }
+      const clean = String(filename || 'Uploaded').slice(0, 40);
+      opt.textContent = `Image: ${clean}`;
+      sel.value = '__uploaded__';
+    };
+    const isWovenConvLive = () => {
+      const Rx = (state.matrix && state.matrix[0] && state.matrix[0].length) || 0;
+      const Ry = (state.matrix && state.matrix.length) || 0;
+      return wovenSrc.hasGenerated || Rx > 32 || Ry > 32;
+    };
+    const runWovenConversionFromSrc = () => {
+      const w = clamp(Math.round(Number(document.getElementById('jqWovenTargetW').value) || 256), 8, JQ_MAX_DIM);
+      const h = clamp(Math.round(Number(document.getElementById('jqWovenTargetH').value) || 256), 8, JQ_MAX_DIM);
+      const motifSel = document.getElementById('jqWovenMotifSelect');
+      if (wovenSrc.kind === 'image' && wovenSrc.img) {
+        const rgb = _jqSampleImageRgb(wovenSrc.img, w, h);
+        applyWovenConverter(rgb, w, h, wovenSrc.name || 'Uploaded Image');
+        return;
+      }
+      const motifKey = (motifSel && motifSel.value !== '__uploaded__') ? motifSel.value : 'damask';
+      const motifName = (motifSel && motifSel.options[motifSel.selectedIndex]) ? motifSel.options[motifSel.selectedIndex].text : motifKey;
+      const luma = generateMotifLuma(motifKey, w, h);
+      const rgb = new Uint8Array(w * h * 3);
+      for (let i = 0; i < w * h; i++) {
+        const g = Math.round(luma[i] * 255);
+        rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
+      }
+      applyWovenConverter(rgb, w, h, motifName);
+    };
     const renderWovenZoneUI = () => {
       const box = document.getElementById('jqWovenZoneList');
       const n = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 4), 2, 6);
@@ -18417,6 +18718,10 @@
         col.type = 'color';
         col.value = normalizeHex(cfg.color, '#cbd5e1');
         col.addEventListener('input', () => { cfg.color = normalizeHex(col.value, cfg.color); });
+        col.addEventListener('change', () => {
+          cfg.color = normalizeHex(col.value, cfg.color);
+          if (isWovenConvLive()) runWovenConversionFromSrc();
+        });
         const sel = document.createElement('select');
         sel.className = 'ui-input';
         sel.style.cssText = 'font-size:0.65rem;padding:0.14rem 0.25rem;';
@@ -18426,16 +18731,32 @@
           if (k === cfg.weave) opt.selected = true;
           sel.appendChild(opt);
         });
-        sel.addEventListener('change', () => { cfg.weave = sel.value; });
+        sel.addEventListener('change', () => {
+          cfg.weave = sel.value;
+          if (isWovenConvLive()) runWovenConversionFromSrc();
+        });
         row.appendChild(lbl); row.appendChild(col); row.appendChild(sel);
         box.appendChild(row);
       }
     };
     const wZonesInp = document.getElementById('jqWovenZones');
-    if (wZonesInp) wZonesInp.addEventListener('change', renderWovenZoneUI);
+    if (wZonesInp) wZonesInp.addEventListener('change', () => {
+      renderWovenZoneUI();
+      if (isWovenConvLive()) runWovenConversionFromSrc();
+    });
     renderWovenZoneUI();
+    ['jqWovenBrocadeChk', 'jqWovenQuantMode', 'jqWovenMaxFloat'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => { if (isWovenConvLive()) runWovenConversionFromSrc(); });
+    });
+    const wMotifSelEl = document.getElementById('jqWovenMotifSelect');
+    if (wMotifSelEl) wMotifSelEl.addEventListener('change', () => {
+      if (wMotifSelEl.value === '__uploaded__' && wovenSrc.img) wovenSrc.kind = 'image';
+      else wovenSrc.kind = 'motif';
+    });
 
     const applyWovenConverter = (rgbBuf, w, h, labelName) => {
+      wovenSrc.hasGenerated = true;
       const nZones = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 4), 2, 6);
       const maxFloat = clamp(Math.round(Number(document.getElementById('jqWovenMaxFloat').value) || 8), 4, 15);
       const quantMode = document.getElementById('jqWovenQuantMode').value === 'luma' ? 'luma' : 'kmeans';
@@ -18443,7 +18764,7 @@
       const { zoneIds, palette } = quantizeZones(rgbBuf, w * h, nZones, quantMode);
       const mat = new Array(h);
       const cMap = brocade ? new Uint8Array(w * h) : null;
-      const cPal = brocade ? [] : [];
+      const cPal = [];
       if (brocade) {
         for (let z = 0; z < nZones; z++) {
           const cfg = wovenZoneCfg[z] || JQ_DEFAULT_WOVEN_ZONES[z];
@@ -18476,25 +18797,13 @@
       if (cb) cb.textContent = brocade ? `${cPal.length} Brocade Colors` : 'Weave Only';
       bumpMatrixRev(); bumpColorRev(); clampJacquardWindow(false);
       syncUI(); renderDraftGrid(); scheduleRender(null, true);
-      showJqToast(`Generated ${w}×${h} Jacquard (${fixes} float ties ≤${maxFloat})`);
+      const genMsg = `Generated ${w}×${h} ${state.jacquardName} (${fixes} float ties ≤${maxFloat})`;
+      _jqSetStatus(false, genMsg);
+      showJqToast(genMsg);
     };
 
     const wGenBtn = document.getElementById('jqWovenGenBtn');
-    if (wGenBtn) wGenBtn.addEventListener('click', () => {
-      const w = clamp(Math.round(Number(document.getElementById('jqWovenTargetW').value) || 256), 8, JQ_MAX_DIM);
-      const h = clamp(Math.round(Number(document.getElementById('jqWovenTargetH').value) || 256), 8, JQ_MAX_DIM);
-      const motifSel = document.getElementById('jqWovenMotifSelect');
-      const motifKey = motifSel.value;
-      const motifName = motifSel.options[motifSel.selectedIndex].text;
-      const luma = generateMotifLuma(motifKey, w, h);
-      const rgb = new Uint8Array(w * h * 3);
-      for (let i = 0; i < w * h; i++) {
-        const g = Math.round(luma[i] * 255);
-        rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
-      }
-      lastWovenRgbBuf = rgb; lastWovenBufW = w; lastWovenBufH = h;
-      applyWovenConverter(rgb, w, h, motifName);
-    });
+    if (wGenBtn) wGenBtn.addEventListener('click', runWovenConversionFromSrc);
 
     const wLoadBtn = document.getElementById('jqWovenLoadImgBtn');
     const wImgInp = document.getElementById('jqWovenImgInput');
@@ -18508,20 +18817,20 @@
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          const cv = document.createElement('canvas');
-          cv.width = w; cv.height = h;
-          const c2 = cv.getContext('2d');
-          c2.drawImage(img, 0, 0, w, h);
-          const id = c2.getImageData(0, 0, w, h).data;
-          const rgb = new Uint8Array(w * h * 3);
-          for (let i = 0; i < w * h; i++) {
-            rgb[i * 3] = id[i * 4]; rgb[i * 3 + 1] = id[i * 4 + 1]; rgb[i * 3 + 2] = id[i * 4 + 2];
-          }
           URL.revokeObjectURL(url);
-          lastWovenRgbBuf = rgb; lastWovenBufW = w; lastWovenBufH = h;
-          applyWovenConverter(rgb, w, h, file.name.replace(/\.[^.]+$/, ''));
+          const cleanName = file.name.replace(/\.[^.]+$/, '');
+          wovenSrc.kind = 'image';
+          wovenSrc.img = img;
+          wovenSrc.name = cleanName;
+          _jqUpsertUploadedOption(document.getElementById('jqWovenMotifSelect'), cleanName);
+          const rgb = _jqSampleImageRgb(img, w, h);
+          applyWovenConverter(rgb, w, h, cleanName);
         };
-        img.onerror = () => { URL.revokeObjectURL(url); showJqToast('Failed to load image file', true); };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          _jqSetStatus(false, 'Failed to load image file', true);
+          showJqToast('Failed to load image file', true);
+        };
         img.src = url;
         e.target.value = '';
       });
@@ -18533,6 +18842,7 @@
       const cb = document.getElementById('wovenJqColorBadge');
       if (cb) cb.textContent = 'Weave Only';
       renderDraftGrid(); scheduleRender(null, true);
+      _jqSetStatus(false, 'Cleared woven color map');
       showJqToast('Cleared woven color map');
     });
     const wExpBmp = document.getElementById('jqWovenExportBmpBtn');
@@ -18543,12 +18853,41 @@
     if (wExpWif) wExpWif.addEventListener('click', () => {
       const txt = buildWIFString();
       const Rx = state.matrix[0].length, Ry = state.matrix.length;
-      _jqDownloadBlob(new Blob([txt], { type: 'text/plain' }), `jacquard_woven_${Rx}x${Ry}.wif`);
-      showJqToast(`Exported WIF 1.1 (${Rx}×${Ry})`);
+      const fname = `jacquard_woven_${Rx}x${Ry}.wif`;
+      const blob = new Blob([txt], { type: 'text/plain' });
+      _jqDownloadBlob(blob, fname);
+      const msg = `Exported ${fname} (${_jqFmtSize(blob.size)})`;
+      _jqSetStatus(false, msg);
+      showJqToast(msg);
     });
 
     // ========== Knit Image-to-Jacquard Converter & Zone Controls ==========
     let knitZoneCfg = JQ_DEFAULT_KNIT_ZONES.map(z => ({ ...z }));
+    const knitSrc = { kind: 'motif', img: null, name: '', hasGenerated: false };
+    const isKnitConvLive = () => {
+      const Rx = (state.knitMatrix && state.knitMatrix[0] && state.knitMatrix[0].length) || 0;
+      const Ry = (state.knitMatrix && state.knitMatrix.length) || 0;
+      return knitSrc.hasGenerated || Rx > 32 || Ry > 32;
+    };
+    const runKnitConversionFromSrc = () => {
+      const w = clamp(Math.round(Number(document.getElementById('jqKnitTargetW').value) || 128), 8, JQ_MAX_DIM);
+      const h = clamp(Math.round(Number(document.getElementById('jqKnitTargetH').value) || 128), 8, JQ_MAX_DIM);
+      const motifSel = document.getElementById('jqKnitMotifSelect');
+      if (knitSrc.kind === 'image' && knitSrc.img) {
+        const rgb = _jqSampleImageRgb(knitSrc.img, w, h);
+        applyKnitConverter(rgb, w, h, knitSrc.name || 'Uploaded Image');
+        return;
+      }
+      const motifKey = (motifSel && motifSel.value !== '__uploaded__') ? motifSel.value : 'damask';
+      const motifName = (motifSel && motifSel.options[motifSel.selectedIndex]) ? motifSel.options[motifSel.selectedIndex].text : motifKey;
+      const luma = generateMotifLuma(motifKey, w, h);
+      const rgb = new Uint8Array(w * h * 3);
+      for (let i = 0; i < w * h; i++) {
+        const g = Math.round(luma[i] * 255);
+        rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
+      }
+      applyKnitConverter(rgb, w, h, motifName);
+    };
     const renderKnitZoneUI = () => {
       const box = document.getElementById('jqKnitZoneList');
       const n = clamp(Math.round(Number(document.getElementById('jqKnitZones').value) || 3), 2, 6);
@@ -18565,6 +18904,10 @@
         col.type = 'color';
         col.value = normalizeHex(cfg.color, '#cbd5e1');
         col.addEventListener('input', () => { cfg.color = normalizeHex(col.value, cfg.color); });
+        col.addEventListener('change', () => {
+          cfg.color = normalizeHex(col.value, cfg.color);
+          if (isKnitConvLive()) runKnitConversionFromSrc();
+        });
         const desc = document.createElement('span');
         desc.className = 'ui-muted';
         desc.textContent = z === 0 ? 'Ground Feeder' : `Jacquard Feeder ${z + 1}`;
@@ -18573,10 +18916,23 @@
       }
     };
     const kZonesInp = document.getElementById('jqKnitZones');
-    if (kZonesInp) kZonesInp.addEventListener('change', renderKnitZoneUI);
+    if (kZonesInp) kZonesInp.addEventListener('change', () => {
+      renderKnitZoneUI();
+      if (isKnitConvLive()) runKnitConversionFromSrc();
+    });
     renderKnitZoneUI();
+    ['jqKnitMode', 'jqKnitTieEvery'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('change', () => { if (isKnitConvLive()) runKnitConversionFromSrc(); });
+    });
+    const kMotifSelEl = document.getElementById('jqKnitMotifSelect');
+    if (kMotifSelEl) kMotifSelEl.addEventListener('change', () => {
+      if (kMotifSelEl.value === '__uploaded__' && knitSrc.img) knitSrc.kind = 'image';
+      else knitSrc.kind = 'motif';
+    });
 
     const applyKnitConverter = (rgbBuf, w, h, labelName) => {
+      knitSrc.hasGenerated = true;
       const nZones = clamp(Math.round(Number(document.getElementById('jqKnitZones').value) || 3), 2, 6);
       const tieEvery = clamp(Math.round(Number(document.getElementById('jqKnitTieEvery').value) || 4), 3, 6);
       const mode = document.getElementById('jqKnitMode').value;
@@ -18634,22 +18990,13 @@
       if (cb) cb.textContent = `${cPal.length} Feeders`;
       bumpKnitMatrixRev(); bumpColorRev(); clampJacquardWindow(true);
       syncUI(); renderKnitDraftGrid(); scheduleRender(null, true);
-      showJqToast(`Generated ${w}×${h} Knit Jacquard (${mode})`);
+      const genMsg = `Generated ${w}×${h} ${state.jacquardName} (${mode})`;
+      _jqSetStatus(true, genMsg);
+      showJqToast(genMsg);
     };
 
     const kGenBtn = document.getElementById('jqKnitGenBtn');
-    if (kGenBtn) kGenBtn.addEventListener('click', () => {
-      const w = clamp(Math.round(Number(document.getElementById('jqKnitTargetW').value) || 128), 8, JQ_MAX_DIM);
-      const h = clamp(Math.round(Number(document.getElementById('jqKnitTargetH').value) || 128), 8, JQ_MAX_DIM);
-      const motifSel = document.getElementById('jqKnitMotifSelect');
-      const luma = generateMotifLuma(motifSel.value, w, h);
-      const rgb = new Uint8Array(w * h * 3);
-      for (let i = 0; i < w * h; i++) {
-        const g = Math.round(luma[i] * 255);
-        rgb[i * 3] = g; rgb[i * 3 + 1] = g; rgb[i * 3 + 2] = g;
-      }
-      applyKnitConverter(rgb, w, h, motifSel.options[motifSel.selectedIndex].text);
-    });
+    if (kGenBtn) kGenBtn.addEventListener('click', runKnitConversionFromSrc);
 
     const kLoadBtn = document.getElementById('jqKnitLoadImgBtn');
     const kImgInp = document.getElementById('jqKnitImgInput');
@@ -18663,19 +19010,20 @@
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          const cv = document.createElement('canvas');
-          cv.width = w; cv.height = h;
-          const c2 = cv.getContext('2d');
-          c2.drawImage(img, 0, 0, w, h);
-          const id = c2.getImageData(0, 0, w, h).data;
-          const rgb = new Uint8Array(w * h * 3);
-          for (let i = 0; i < w * h; i++) {
-            rgb[i * 3] = id[i * 4]; rgb[i * 3 + 1] = id[i * 4 + 1]; rgb[i * 3 + 2] = id[i * 4 + 2];
-          }
           URL.revokeObjectURL(url);
-          applyKnitConverter(rgb, w, h, file.name.replace(/\.[^.]+$/, ''));
+          const cleanName = file.name.replace(/\.[^.]+$/, '');
+          knitSrc.kind = 'image';
+          knitSrc.img = img;
+          knitSrc.name = cleanName;
+          _jqUpsertUploadedOption(document.getElementById('jqKnitMotifSelect'), cleanName);
+          const rgb = _jqSampleImageRgb(img, w, h);
+          applyKnitConverter(rgb, w, h, cleanName);
         };
-        img.onerror = () => { URL.revokeObjectURL(url); showJqToast('Failed to load image file', true); };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          _jqSetStatus(true, 'Failed to load image file', true);
+          showJqToast('Failed to load image file', true);
+        };
         img.src = url;
         e.target.value = '';
       });
@@ -18687,6 +19035,7 @@
       const cb = document.getElementById('knitJqColorBadge');
       if (cb) cb.textContent = 'Stitch Only';
       renderKnitDraftGrid(); scheduleRender(null, true);
+      _jqSetStatus(true, 'Cleared knit feeder color map');
       showJqToast('Cleared knit feeder color map');
     });
     const kExpBmp = document.getElementById('jqKnitExportBmpBtn');
@@ -18697,8 +19046,12 @@
     if (kExpCsv) kExpCsv.addEventListener('click', () => {
       const csv = buildKnitCSVString();
       const Rx = state.knitMatrix[0].length, Ry = state.knitMatrix.length;
-      _jqDownloadBlob(new Blob([csv], { type: 'text/csv' }), `jacquard_knit_${Rx}x${Ry}.csv`);
-      showJqToast(`Exported Knit .CSV (${Rx}×${Ry})`);
+      const fname = `jacquard_knit_${Rx}x${Ry}.csv`;
+      const blob = new Blob([csv], { type: 'text/csv' });
+      _jqDownloadBlob(blob, fname);
+      const msg = `Exported ${fname} (${_jqFmtSize(blob.size)})`;
+      _jqSetStatus(true, msg);
+      showJqToast(msg);
     });
   }
 
@@ -18956,6 +19309,7 @@
       const yarnOffCtx = yarnOffscreen.getContext('2d', { willReadFrequently: true });
       let yarnImgBuf = null;
       let rafId = 0;
+      let yarnSettleTimer = 0;
 
       const $ = (id) => document.getElementById(id);
 
@@ -19618,7 +19972,7 @@
         ctx.stroke();
       }
 
-      function renderLongitudinal(phys) {
+      function renderLongitudinal(phys, isFast = false) {
         const canvas = $('canvas-longitudinal');
         if (!canvas || canvas.clientWidth < 2 || canvas.clientHeight < 2) return;
         const rect = canvas.getBoundingClientRect();
@@ -19626,8 +19980,8 @@
         const cssW = Math.max(320, Math.floor(rect.width));
         const cssH = Math.max(200, Math.floor(rect.height));
         const rawDpr = Math.min(window.devicePixelRatio || 1, 2);
-        const maxW = 2400;
-        const maxPixels = 2200000;
+        const maxW = isFast ? 900 : 1440;
+        const maxPixels = isFast ? 420000 : 1000000;
         const dpr = Math.min(
           rawDpr,
           maxW / cssW,
@@ -20838,25 +21192,36 @@
         return qa;
       }
 
-      function scheduleRender(immediate = false) {
+      function scheduleRender(immediate = false, isFast = false) {
         if (!isYarnViewActive()) return;
         const longEl = $('canvas-longitudinal');
         if (!longEl || longEl.clientWidth < 2) return;
+        if (isFast) {
+          if (yarnSettleTimer) clearTimeout(yarnSettleTimer);
+          yarnSettleTimer = setTimeout(() => {
+            yarnSettleTimer = 0;
+            scheduleRender(false, false);
+          }, 120);
+        } else if (yarnSettleTimer) {
+          clearTimeout(yarnSettleTimer);
+          yarnSettleTimer = 0;
+        }
         if (immediate) {
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           const phys = computePhysics(state);
-          renderLongitudinal(phys);
+          renderLongitudinal(phys, isFast);
           renderCrossSection(phys);
           return;
         }
         if (rafId) return;
+        const fastFlag = isFast;
         rafId = requestAnimationFrame(() => {
           rafId = 0;
           if (!isYarnViewActive()) return;
           const el = $('canvas-longitudinal');
           if (!el || el.clientWidth < 2) return;
           const p = computePhysics(state);
-          renderLongitudinal(p);
+          renderLongitudinal(p, fastFlag);
           renderCrossSection(p);
         });
       }
@@ -21083,7 +21448,7 @@
         });
       }
 
-      function syncUI(fromCode = false, immediate = true) {
+      function syncUI(fromCode = false, immediate = true, isFast = false) {
         const phys = computePhysics(state);
 
         // Sync main inputs
@@ -21274,7 +21639,7 @@
         }
 
         updateYarnQAUI(phys);
-        scheduleRender(immediate);
+        scheduleRender(immediate, isFast);
       }
 
       function initControls() {
@@ -21312,7 +21677,7 @@
         const bindRange = (id, key, transform = Number) => {
           $(id).addEventListener('input', (e) => {
             state[key] = transform(e.target.value);
-            syncUI(false, false);
+            syncUI(false, false, true);
           });
         };
 
@@ -21323,7 +21688,7 @@
             const raw = parseFloat(el.value);
             if (!Number.isFinite(raw)) return;
             state[key] = roundFn(clamp(raw, minVal, maxVal));
-            syncUI(false, false);
+            syncUI(false, false, true);
           });
           const commit = () => {
             const prev = state[key];
@@ -21486,8 +21851,8 @@
           syncUI();
         });
         bindRange('ctrl-melpct', 'melPct');
-        $('ctrl-color1').addEventListener('input', (e) => { state.color1 = e.target.value; syncUI(false, false); });
-        $('ctrl-color2').addEventListener('input', (e) => { state.color2 = e.target.value; syncUI(false, false); });
+        $('ctrl-color1').addEventListener('input', (e) => { state.color1 = e.target.value; syncUI(false, false, true); });
+        $('ctrl-color2').addEventListener('input', (e) => { state.color2 = e.target.value; syncUI(false, false, true); });
 
         // Drag-to-pan on Longitudinal View & double-click reset
         const longCanvas = $('canvas-longitudinal');
@@ -21505,7 +21870,7 @@
           if (dragStartX === null || e.pointerId !== activePointerId) return;
           const dx = e.clientX - dragStartX;
           state.panMm = dragStartPan - dx / state.zoom;
-          scheduleRender(false);
+          scheduleRender(false, true);
         });
         const endDrag = (e) => {
           if (activePointerId === null) return;

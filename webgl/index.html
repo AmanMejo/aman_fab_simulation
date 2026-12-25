@@ -2000,6 +2000,63 @@
   }, PRESETS[0].data);
 
   const HANDOFF_KEY = 'textile_cad_3d_handoff_v1';
+  const KNIT_CODE_CHARS = ['K', 'P', 'T', 'M', 'I'];
+  const KNIT_CHAR_TO_CODE = { K: 0, P: 1, T: 2, M: 3, I: 4, k: 0, p: 1, t: 2, m: 3, i: 4 };
+
+  function _toKnitCode(v) {
+    if (typeof v === 'number') return (v >= 0 && v <= 4) ? v : 0;
+    const c = KNIT_CHAR_TO_CODE[v];
+    return c !== undefined ? c : 0;
+  }
+
+  function _toKnitChar(v) {
+    if (typeof v === 'number') return KNIT_CODE_CHARS[(v >= 0 && v <= 4) ? v : 0];
+    const s = String(v || 'K').toUpperCase();
+    return KNIT_CHAR_TO_CODE[s] !== undefined ? s : 'K';
+  }
+
+  function _markJqNorm(arr) {
+    if (arr) {
+      try { arr._jqNorm = true; } catch (_) {}
+    }
+    return arr;
+  }
+
+  function _normalizeWovenU8(raw, expectedLen) {
+    if (!raw) return null;
+    if (raw instanceof Uint8Array && raw.length === expectedLen && raw._jqNorm === true) return raw;
+    const out = new Uint8Array(expectedLen);
+    const len = Math.min(expectedLen, raw.length || 0);
+    for (let i = 0; i < len; i++) {
+      const v = raw[i];
+      out[i] = (v === 1 || v === '1' || v === true) ? 1 : 0;
+    }
+    return _markJqNorm(out);
+  }
+
+  function _normalizeKnitU8(raw, expectedLen) {
+    if (!raw) return null;
+    if (raw instanceof Uint8Array && raw.length === expectedLen && raw._jqNorm === true) return raw;
+    const out = new Uint8Array(expectedLen);
+    const len = Math.min(expectedLen, raw.length || 0);
+    for (let i = 0; i < len; i++) {
+      out[i] = _toKnitCode(raw[i]);
+    }
+    return _markJqNorm(out);
+  }
+
+  function _normalizeCMapI8(raw, expectedLen) {
+    if (!raw) return null;
+    if (raw instanceof Int8Array && raw.length === expectedLen && raw._jqNorm === true) return raw;
+    const out = new Int8Array(expectedLen);
+    out.fill(-1);
+    const len = Math.min(expectedLen, raw.length || 0);
+    for (let i = 0; i < len; i++) {
+      const v = Number(raw[i]);
+      out[i] = (Number.isFinite(v) && v >= 0 && v <= 15) ? (v | 0) : -1;
+    }
+    return _markJqNorm(out);
+  }
 
   const JACQ_PRESETS = [
     { id: 'damask512',     name: 'Royal Damask',     sub: '512\u00d7512 \u00b7 Satin/Sateen', kind: 'woven', rx: 512,  ry: 512, hooks: 512 },
@@ -2043,7 +2100,7 @@
       for (let c = 0; c < jq.winW; c++) {
         const sx = (jq.winX + c) % jq.rxFull;
         const v = src[base + sx];
-        row[c] = jq.kind === 'knit' ? String(v || 'K') : ((v === 1 || v === '1' || v === true) ? 1 : 0);
+        row[c] = jq.kind === 'knit' ? _toKnitChar(v) : ((v === 1 || v === '1' || v === true) ? 1 : 0);
       }
       out[r] = row;
     }
@@ -2068,7 +2125,7 @@
     const rx = meta.rx, ry = meta.ry, n = rx * ry;
 
     if (presetId === 'damask512') {
-      const mat = new Array(n);
+      const mat = _markJqNorm(new Uint8Array(n));
       for (let y = 0; y < ry; y++) {
         const ny = (y / ry) * 2 - 1;
         const rowOff = y * rx;
@@ -2087,7 +2144,7 @@
           const vine = Math.abs(Math.sin((nx + ny) * Math.PI * 2) * Math.sin((nx - ny) * Math.PI * 2)) > 0.72 && r > 0.39 && r < 0.70;
           const isMotif = (rosette && !innerEye) || ogeeBand || diamond || cornerRos || vine;
           const isEdgeTrim = r >= 0.33 && r <= 0.36 && Math.cos(th * 16) > 0;
-          mat[rowOff + x] = isEdgeTrim ? (_twillBind(x, y) ? '1' : '0') : (isMotif ? (_satinBind8(x, y, 5, false) ? '1' : '0') : (_satinBind8(x, y, 3, true) ? '1' : '0'));
+          mat[rowOff + x] = isEdgeTrim ? _twillBind(x, y) : (isMotif ? _satinBind8(x, y, 5, false) : _satinBind8(x, y, 3, true));
         }
       }
       return {
@@ -2102,8 +2159,9 @@
 
     if (presetId === 'paisley672') {
       const cPal = ['#d9b15f', '#a62639', '#2b7a78', '#ede4d3'];
-      const mat = new Array(n);
-      const cMap = new Array(n);
+      const mat = _markJqNorm(new Uint8Array(n));
+      const cMap = _markJqNorm(new Int8Array(n));
+      cMap.fill(-1);
       for (let y = 0; y < ry; y++) {
         const rowOff = y * rx;
         const v = (y / ry);
@@ -2146,7 +2204,7 @@
             warpUp = _twillBind(x, y);
             colorIdx = 0;
           }
-          mat[rowOff + x] = warpUp ? '1' : '0';
+          mat[rowOff + x] = warpUp ? 1 : 0;
           cMap[rowOff + x] = colorIdx;
         }
       }
@@ -2162,8 +2220,9 @@
 
     if (presetId === 'medallion1344') {
       const cPal = ['#d9b86c', '#e6ebf2'];
-      const mat = new Array(n);
-      const cMap = new Array(n);
+      const mat = _markJqNorm(new Uint8Array(n));
+      const cMap = _markJqNorm(new Int8Array(n));
+      cMap.fill(-1);
       for (let y = 0; y < ry; y++) {
         const ny = (y / ry) * 2 - 1;
         const ay = Math.abs(ny);
@@ -2201,7 +2260,7 @@
             warpUp = _twillBind(x, y);
             colorIdx = 0;
           }
-          mat[rowOff + x] = warpUp ? '1' : '0';
+          mat[rowOff + x] = warpUp ? 1 : 0;
           cMap[rowOff + x] = colorIdx;
         }
       }
@@ -2217,8 +2276,9 @@
 
     if (presetId === 'knit256') {
       const cPal = ['#d95d39', '#f2e9d8', '#2a9d8f'];
-      const kMat = new Array(n);
-      const cMap = new Array(n);
+      const kMat = _markJqNorm(new Uint8Array(n));
+      const cMap = _markJqNorm(new Int8Array(n));
+      cMap.fill(-1);
       for (let y = 0; y < ry; y++) {
         const rowOff = y * rx;
         const band = y % 64;
@@ -2227,9 +2287,9 @@
           const cellY = band - 32;
           const md = Math.abs(cellX) + Math.abs(cellY);
           let cIdx = -1;
-          let st = 'K';
+          let st = 0; // K
           if (band < 6 || band >= 58) {
-            st = (x % 2 === 0) ? 'K' : 'P';
+            st = (x % 2 === 0) ? 0 : 1; // K : P
             cIdx = (band < 3 || band >= 61) ? 1 : 0;
           } else if (md < 10) {
             cIdx = 0;
@@ -2240,8 +2300,8 @@
           } else if (Math.abs(Math.abs(cellY) - Math.abs(cellX % 16) - 18) < 2.2) {
             cIdx = 1;
           }
-          if (st === 'K' && cIdx === -1 && (x + y) % 4 === 0 && md > 25) {
-            st = 'T';
+          if (st === 0 && cIdx === -1 && (x + y) % 4 === 0 && md > 25) {
+            st = 2; // T
           }
           kMat[rowOff + x] = st;
           cMap[rowOff + x] = cIdx;
@@ -2502,13 +2562,17 @@
     }
   }
 
-  function scheduleIdleSmoothAA(delayMs = 180) {
+  function scheduleIdleSmoothAA(delayMs = 380) {
     if (idleAaTimer) clearTimeout(idleAaTimer);
+    if ((isJacqActiveForCurrentView() && state.jacq.viewMode === 'surface') || state.view === 'drape') {
+      return;
+    }
     idleAaTimer = setTimeout(() => {
       idleAaTimer = null;
+      if ((isJacqActiveForCurrentView() && state.jacq.viewMode === 'surface') || state.view === 'drape') return;
       if (stillActive || hasConvergedStill || !engine || !engine.supported || typeof engine.renderPrintStill !== 'function') return;
       const myTok = stillRunToken;
-      engine.renderPrintStill({ samples: 10, dof: 0, areaSoftness: 0.06 }).then(res => {
+      engine.renderPrintStill({ samples: 4, dof: 0, areaSoftness: 0.06 }).then(res => {
         if (myTok === stillRunToken && res && !res.cancelled) {
           hasConvergedStill = true;
         }
@@ -3019,7 +3083,7 @@
       if (isJacqActiveForCurrentView()) renderJacqMiniMap();
       lastFrameTs = 0;
       requestDraw();
-      scheduleIdleSmoothAA(200);
+      scheduleIdleSmoothAA(380);
     } catch (err) {
       console.error('[WebGL2 Fiber Studio] Build failed:', err);
       setStatus('Build error: ' + (err && err.message ? err.message : String(err)), 'err');
@@ -3047,7 +3111,7 @@
       invalidateStill(true);
       engine.setTheme(state.isLight);
       requestDraw();
-      scheduleIdleSmoothAA(180);
+      scheduleIdleSmoothAA(380);
     }
     if (typeof renderJacqMiniMap === 'function') renderJacqMiniMap();
   }
@@ -3059,7 +3123,7 @@
       invalidateStill(true);
       engine.setLighting(state.lightAz, state.lightEl);
       requestDraw();
-      scheduleIdleSmoothAA(180);
+      scheduleIdleSmoothAA(380);
     }
   }
 
@@ -3470,7 +3534,7 @@
         if (ci >= 0 && ci < palRgb.length) {
           rgb = palRgb[ci];
         } else if (jq.kind === 'knit') {
-          const st = src ? src[srcIdx] : 'K';
+          const st = src ? _toKnitChar(src[srcIdx]) : 'K';
           if (st === 'P') rgb = [Math.min(255, c1[0] + 34), Math.min(255, c1[1] + 34), Math.min(255, c1[2] + 34)];
           else if (st === 'T') rgb = [Math.round(c1[0] * 0.72), Math.round(c1[1] * 0.72), Math.round(c1[2] * 0.72)];
           else if (st === 'M') rgb = [Math.round(c1[0] * 0.56), Math.round(c1[1] * 0.56), Math.round(c1[2] * 0.56)];
@@ -4140,7 +4204,7 @@
         invalidateStill(true);
         engine.setFiberParams(Object.assign(buildParamsBase(), { grain: state.filmGrain ? 0.008 : 0 }));
         requestDraw();
-        scheduleIdleSmoothAA(180);
+        scheduleIdleSmoothAA(380);
       }
     });
 
@@ -4726,8 +4790,16 @@
 
   function _toSafeFlatForRle(arr, kind) {
     if (!arr) return null;
-    if (kind === 'c') return arr;
+    if (kind === 'c') {
+      if (arr instanceof Int8Array || Array.isArray(arr)) return arr;
+      return arr;
+    }
     if (typeof arr === 'string') return arr.split('');
+    if (kind === 'k' && arr instanceof Uint8Array) {
+      const out = new Array(arr.length);
+      for (let i = 0; i < arr.length; i++) out[i] = KNIT_CODE_CHARS[arr[i] <= 4 ? arr[i] : 0];
+      return out;
+    }
     return arr;
   }
 
@@ -4790,17 +4862,17 @@
         if (!isKnit && typeof f.matRLE === 'string' && f.matRLE.length > 0) {
           const dec = fab.decodeJacquardRLE(f.matRLE, 'w');
           if (dec && dec.rx > 0 && dec.ry > 0 && dec.data && dec.data.length >= dec.rx * dec.ry) {
-            rxFull = dec.rx; ryFull = dec.ry; fullMatrix = dec.data;
+            rxFull = dec.rx; ryFull = dec.ry; fullMatrix = _normalizeWovenU8(dec.data, rxFull * ryFull);
           }
         } else if (isKnit && typeof f.kMatRLE === 'string' && f.kMatRLE.length > 0) {
           const dec = fab.decodeJacquardRLE(f.kMatRLE, 'k');
           if (dec && dec.rx > 0 && dec.ry > 0 && dec.data && dec.data.length >= dec.rx * dec.ry) {
-            rxFull = dec.rx; ryFull = dec.ry; fullKnitMatrix = dec.data;
+            rxFull = dec.rx; ryFull = dec.ry; fullKnitMatrix = _normalizeKnitU8(dec.data, rxFull * ryFull);
           }
         }
         if (typeof f.cMapRLE === 'string' && f.cMapRLE.length > 0) {
           const decC = fab.decodeJacquardRLE(f.cMapRLE, 'c');
-          if (decC && decC.data && decC.data.length >= rxFull * ryFull) cMap = decC.data;
+          if (decC && decC.data && decC.data.length >= rxFull * ryFull) cMap = _normalizeCMapI8(decC.data, rxFull * ryFull);
         }
       } catch (err) {
         console.warn('[WebGL2 Fiber Studio] Jacquard RLE decode failed:', err);
@@ -4812,11 +4884,11 @@
       if (Array.isArray(mat2d) && mat2d.length > 0 && Array.isArray(mat2d[0])) {
         ryFull = mat2d.length;
         rxFull = mat2d[0].length;
-        const flat = new Array(rxFull * ryFull);
+        const flat = _markJqNorm(new Uint8Array(rxFull * ryFull));
         for (let r = 0; r < ryFull; r++) {
           for (let c = 0; c < rxFull; c++) {
             const v = mat2d[r][c];
-            flat[r * rxFull + c] = isKnit ? String(v || 'K') : (v ? '1' : '0');
+            flat[r * rxFull + c] = isKnit ? _toKnitCode(v) : ((v === 1 || v === '1' || v === true) ? 1 : 0);
           }
         }
         if (isKnit) fullKnitMatrix = flat;
@@ -5356,7 +5428,7 @@
         if (cam && typeof cam === 'object') applyCamera(cam);
         else requestDraw();
       }, null, {
-        onSettle: () => scheduleIdleSmoothAA(140)
+        onSettle: () => scheduleIdleSmoothAA(380)
       });
     }
 

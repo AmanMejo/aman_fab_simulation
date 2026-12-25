@@ -1645,6 +1645,13 @@
 
   function resolveFullWovenMatrix(raw, rxHint, ryHint) {
     if (!raw) return null;
+    if (raw instanceof Uint8Array && raw._jqNorm === true) {
+      const rx = rxHint | 0;
+      const ry = ryHint | 0;
+      if (rx >= 1 && ry >= 1 && rx <= JACQUARD_MAX_DIM && ry <= JACQUARD_MAX_DIM && raw.length === rx * ry) {
+        return { data: raw, rx, ry };
+      }
+    }
     if (typeof raw === 'string') {
       if (raw.startsWith('RLE1:') || raw.startsWith('B64:')) {
         const dec = decodeJacquardRLE(raw, 'w');
@@ -1692,6 +1699,13 @@
 
   function resolveFullKnitMatrix(raw, rxHint, ryHint) {
     if (!raw) return null;
+    if (raw instanceof Uint8Array && raw._jqNorm === true) {
+      const rx = rxHint | 0;
+      const ry = ryHint | 0;
+      if (rx >= 1 && ry >= 1 && rx <= JACQUARD_MAX_DIM && ry <= JACQUARD_MAX_DIM && raw.length === rx * ry) {
+        return { data: raw, rx, ry };
+      }
+    }
     const toCode = (v) => {
       if (typeof v === 'number' && Number.isFinite(v)) return clamp(v | 0, 0, 4);
       const ch = String(v || 'K').trim().toUpperCase();
@@ -1739,6 +1753,13 @@
   function resolveCellColorOverride(rawIndices, rawPalette, rxHint, ryHint) {
     if (!rawIndices || !Array.isArray(rawPalette) || rawPalette.length === 0) return null;
     const palette = rawPalette.slice(0, 16).map(c => hexToRgb01(c, [0.5, 0.5, 0.6]));
+    if (rawIndices instanceof Int8Array && rawIndices._jqNorm === true) {
+      const rx = rxHint | 0;
+      const ry = ryHint | 0;
+      if (rx >= 1 && ry >= 1 && rx <= JACQUARD_MAX_DIM && ry <= JACQUARD_MAX_DIM && rawIndices.length === rx * ry) {
+        return { indices: rawIndices, palette, rx, ry };
+      }
+    }
     const palLen = palette.length;
     const parseCell = (v) => {
       if (v === null || v === undefined || v === '_' || v === -1 || v === 0xFF) return -1;
@@ -2517,6 +2538,7 @@
           const i4 = i * 4;
           const aMinX = bbA[i4] - target, aMaxX = bbA[i4 + 1] + target;
           const aMinY = bbA[i4 + 2] - target, aMaxY = bbA[i4 + 3] + target;
+          if (isLargeKnit && !sameCourse && (aMaxX < B.minX || aMinX > B.maxX)) continue;
           const a0 = pA[i], a1 = pA[i + 1];
           const jStart = sameCourse ? i + (isLargeKnit ? Math.max(2, Math.round(8 * (knitSegsSpan / 4))) : 8) : 0;
           for (let j = jStart; j < nB; j++) {
@@ -2599,9 +2621,9 @@
         return maxDef;
       };
 
-      const maxPasses = isLargeKnit ? 12 : 18;
+      const maxPasses = isLargeKnit ? 6 : 18;
       for (let pass = 0; pass < maxPasses; pass++) {
-        const directGS = pass >= 4;
+        const directGS = isLargeKnit ? (pass >= 2) : (pass >= 4);
         const omega = directGS ? 1.04 : 0.80;
         const recordAO = pass === 0 || pass === 3;
         if (!directGS) {
@@ -2611,7 +2633,9 @@
         for (let ci = 0; ci < nC; ci++) {
           const dSelf = resolvePair(ci, ci, omega, recordAO, directGS, pass);
           if (dSelf > maxDef) maxDef = dSelf;
+          const rCi = items[ci].rIdx;
           for (let cj = ci + 1; cj < nC; cj++) {
+            if (isLargeKnit && Math.abs(rCi - items[cj].rIdx) > 2) continue;
             const dPair = resolvePair(ci, cj, omega, recordAO, directGS, pass);
             if (dPair > maxDef) maxDef = dPair;
           }
@@ -3750,9 +3774,14 @@
     const physW = aspect >= 1 ? targetMax : targetMax * aspect;
     const physH = aspect >= 1 ? targetMax / aspect : targetMax;
 
-    // Texture dimensions: exact rxFull×ryFull when >= 512 (up to 2048), aspect-preserving integer upscale for smaller motifs
+    // Texture dimensions: exact rxFull×ryFull when >= 512 (up to 2048); cap upscaled area <= 524288 px when < 512
     const maxFullDim = Math.max(rxFull, ryFull);
-    const pxPerCell = maxFullDim >= 512 ? 1 : clamp(Math.floor(1024 / Math.max(1, maxFullDim)), 1, 32);
+    let pxPerCell = 1;
+    if (maxFullDim < 512) {
+      const dimCap = Math.max(1, Math.floor(1024 / Math.max(1, maxFullDim)));
+      const areaCap = Math.max(1, Math.floor(Math.sqrt(524288 / Math.max(1, rxFull * ryFull))));
+      pxPerCell = clamp(Math.min(dimCap, areaCap), 1, 32);
+    }
     const texW = Math.min(JACQUARD_MAX_DIM, rxFull * pxPerCell);
     const texH = Math.min(JACQUARD_MAX_DIM, ryFull * pxPerCell);
     const nPx = texW * texH;
@@ -4061,9 +4090,9 @@
       }
     }
 
-    // Build smooth 160×160 cloth mesh with subtle natural tension undulation so light sweeps across satin vs sateen
-    const nx = 160;
-    const ny = 160;
+    // Build smooth 88×88 cloth mesh (15,138 tris) with subtle natural tension undulation so light sweeps across satin vs sateen
+    const nx = 88;
+    const ny = 88;
     const waveAmp = clamp(Math.min(physW, physH) * 0.032, 3.0, 6.2);
     const gridPos = new Float32Array(nx * ny * 3);
     const gridAO = new Float32Array(nx * ny);
