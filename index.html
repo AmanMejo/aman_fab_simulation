@@ -1265,13 +1265,35 @@
       line-height: 1.6;
       color: var(--muted-foreground);
     }
+    .home-hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1rem;
+    }
+    .home-hero-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.24rem 0.62rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 6%, var(--content));
+      border: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
     .home-cta-grid {
       display: grid;
       grid-template-columns: repeat(1, minmax(0, 1fr));
       gap: 1rem;
     }
-    @media (min-width: 768px) {
+    @media (min-width: 640px) {
       .home-cta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 960px) {
+      .home-cta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .home-launch-card {
       display: flex;
@@ -1282,6 +1304,8 @@
       border-radius: 1.1rem;
       border: 1px solid var(--card-border);
       background: var(--card);
+      color: inherit;
+      text-decoration: none;
       text-align: left;
       cursor: pointer;
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -1290,6 +1314,40 @@
       transform: translateY(-2px);
       border-color: color-mix(in srgb, var(--primary) 55%, var(--card-border));
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--studio-accent-glow);
+    }
+    .home-launch-card-3d {
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+    .home-launch-card-3d:hover {
+      border-color: rgba(56, 189, 248, 0.72);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .home-launch-card-3d .home-launch-badge,
+    .home-launch-card-3d .home-launch-action {
+      color: #38bdf8;
+    }
+    :root.light .home-launch-card-3d .home-launch-badge,
+    :root.light .home-launch-card-3d .home-launch-action {
+      color: #0284c7;
+    }
+    .home-launch-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+    }
+    .home-launch-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.16rem 0.48rem;
+      border-radius: 0.4rem;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--foreground) 5%, var(--content));
+      border: 1px solid var(--card-border);
+      white-space: nowrap;
     }
     .home-launch-badge {
       display: inline-flex;
@@ -1340,7 +1398,15 @@
       background: var(--card);
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
+      gap: 0.38rem;
+    }
+    .home-bento-kicker {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
     }
     .home-bento-card h3 {
       margin: 0;
@@ -1869,22 +1935,36 @@
       <section id="view-home" class="studio-view" data-view="home" aria-label="Textile CAD Studio Home">
         <div class="home-wrap">
           <div class="home-hero">
-            <span class="home-kicker">BROWSER-BASED TEXTILE ENGINEERING SUITE</span>
+            <span class="home-kicker">BROWSER-BASED TEXTILE PHYSICS &amp; 3D CAD SUITE · EDITION 2.0</span>
             <h1 class="home-title">Textile CAD Studio</h1>
             <p class="home-subtitle">
-              A physics-driven digital lab combining 3D single-fiber helical yarn simulation with woven and knitted fabric architecture, 3D cloth drape, cross-section geometry, and portable <code class="font-mono">YRN1</code> yarn codes — running live in your browser with instant library sync.
+              A physics-driven engineering lab unifying woven and weft-knitted fabric CAD, single-fiber helical &amp; slub-on-slub yarn simulation, Ozkaya (2007) hairiness, 31-band spectral colorimetry, XPBD/Cusick drape, QA reporting, and real-time WebGL2 Marschner 3D fiber rendering — running 100% locally in your browser with instant library sync.
             </p>
+            <div class="home-hero-pills" aria-label="Core Physics and Rendering Capabilities">
+              <span class="home-hero-pill">Peirce–Kemp Racetrack</span>
+              <span class="home-hero-pill">Leaf–Glaskin &amp; Munden</span>
+              <span class="home-hero-pill">Ozkaya (2007) HDDP</span>
+              <span class="home-hero-pill">31-Band CIE + Kubelka–Munk</span>
+              <span class="home-hero-pill">XPBD &amp; ISO 9073-9 Drape</span>
+              <span class="home-hero-pill">WebGL2 Marschner PBR</span>
+              <span class="home-hero-pill">ASTM D5430 &amp; QA Export</span>
+            </div>
           </div>
 
           <!-- Quick Launch Studio Cards -->
           <div class="home-cta-grid">
             <button type="button" class="home-launch-card" data-nav-view="fabric">
               <div>
-                <span class="home-launch-badge">Workspace 01 · Woven &amp; Knitted CAD</span>
+                <span class="home-launch-badge">Workspace 01 · 2D Woven &amp; Knitted CAD</span>
                 <h2 class="home-launch-title">Launch Fabric Studio</h2>
                 <p class="home-launch-desc">
-                  Design woven drafts and weft-knitted stitch matrices with live Tex, cover factor, crimp balance, shrinkage, 3D studio drape, macro loupe, and cross-sectional analysis. Import any Yarn Studio yarn directly into Warp, Weft, or Knit slots.
+                  Design woven drafts (up to 26-color stripe orders) and weft-knitted stitch matrices with coupled Peirce–Kemp racetrack crimp, Leaf–Glaskin &amp; Munden relaxation, rounded 2D interlooping, XPBD &amp; ISO 9073-9 Cusick drape, 31-band CIE light booth, Export QA + Word <code class="font-mono">.doc</code> reports, and CSV lab validation.
                 </p>
+                <div class="home-launch-chips">
+                  <span class="home-launch-chip">Peirce–Kemp</span>
+                  <span class="home-launch-chip">XPBD / Cusick</span>
+                  <span class="home-launch-chip">Saved Fabrics</span>
+                </div>
               </div>
               <span class="home-launch-action">
                 Open Fabric Studio
@@ -1894,36 +1974,84 @@
 
             <button type="button" class="home-launch-card" data-nav-view="yarn">
               <div>
-                <span class="home-launch-badge">Workspace 02 · 3D Fiber &amp; Multi-Ply Lab</span>
+                <span class="home-launch-badge">Workspace 02 · Fiber &amp; Multi-Ply Lab</span>
                 <h2 class="home-launch-title">Launch Yarn Studio</h2>
                 <p class="home-launch-desc">
-                  Engineer ring, compact, rotor, air-jet, or filament yarns with helical twist angle, packing fraction φ, slub &amp; slub-on-slub modulation, discrete melange shading, hairiness, multi-ply construction, and live cross-section fiber dots.
+                  Engineer ring, compact, rotor, air-jet, or filament yarns with tangential multi-ply packing, Ozkaya (2007) bi-exponential HDDP hairiness, super-Gaussian slubs &amp; multi-pulse slub-on-slub profiles (notches &amp; peaks), pan-invariant twist lag, Rice IPI &amp; Huberty <em style="font-style:italic;">I</em> QA, and portable <code class="font-mono">YRN1</code> codes.
                 </p>
+                <div class="home-launch-chips">
+                  <span class="home-launch-chip">Ozkaya HDDP</span>
+                  <span class="home-launch-chip">Slub-on-Slub</span>
+                  <span class="home-launch-chip">YRN1 Codes</span>
+                </div>
               </div>
               <span class="home-launch-action">
                 Open Yarn Studio
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
               </span>
             </button>
+
+            <a id="homeLaunch3dLink" class="home-launch-card home-launch-card-3d" href="./webgl/index.html?view=woven">
+              <div>
+                <span class="home-launch-badge">Workspace 03 · Real-Time PBR Engine</span>
+                <h2 class="home-launch-title">Launch 3D WebGL2 Studio</h2>
+                <p class="home-launch-desc">
+                  Inspect true 3D yarns, woven interlacing, and collision-free interlooping knits with Marschner dual-lobe R+TRT fiber shading, Barry–Goldman centripetal Catmull–Rom loops, Ozkaya 3D hair ribbons, Halton Print-Still Bokeh DoF, and <code class="font-mono">.GLB</code> / <code class="font-mono">.OBJ</code> / Blender Cycles <code class="font-mono">.py</code> export.
+                </p>
+                <div class="home-launch-chips">
+                  <span class="home-launch-chip">Marschner R+TRT</span>
+                  <span class="home-launch-chip">3D Knit Interloop</span>
+                  <span class="home-launch-chip">GLB / Cycles</span>
+                </div>
+              </div>
+              <span class="home-launch-action">
+                Open 3D WebGL2 Studio
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </span>
+            </a>
           </div>
 
           <!-- Bento Feature Highlights -->
           <div class="home-bento-grid">
             <article class="home-bento-card">
-              <h3>Helical Fiber &amp; Slub Physics</h3>
-              <p>Real-time diameter, twist factor αe, Martindale CV_lim, spinnability checks, and multi-ply or custom multi-yarn ply geometry.</p>
+              <span class="home-bento-kicker">01 Woven Mechanics</span>
+              <h3>Peirce–Kemp Racetrack Solver</h3>
+              <p>Coupled flexural crimp balance, jam detection, pure shrinkage interchange, metric/imperial cover factors, generalized twill angle, and 26-color warp/weft stripes.</p>
             </article>
             <article class="home-bento-card">
-              <h3>3D Cloth Drape &amp; Macro Loupe</h3>
-              <p>Switch seamlessly between Studio Drape, Split View, and Flat Macro with illuminant profiles (D65, TL84, CWF, A) and cross-sections.</p>
+              <span class="home-bento-kicker">02 Knit Architecture</span>
+              <h3>Leaf–Glaskin &amp; Munden Loops</h3>
+              <p>Closed-form knit loop length, dry/wet/full relaxation shrinkage, tightness factor <em style="font-style:italic;">K</em>, ISO 16322 spirality, and rounded 2D/3D interlooping across rib, interlock, purl, piqué &amp; French terry.</p>
             </article>
             <article class="home-bento-card">
-              <h3>Portable YRN1 Yarn Codes</h3>
-              <p>22-field deterministic yarn specification strings transfer fiber blends, slubs, hairiness, twist, and coloration straight into Fabric Studio.</p>
+              <span class="home-bento-kicker">03 Hairiness &amp; Fancy Yarn</span>
+              <h3>Ozkaya HDDP &amp; Slub-on-Slub</h3>
+              <p>Unified bi-exponential hairiness (<code class="font-mono">THw</code>) calibrated by spin system, super-Gaussian slubs with neck dip &amp; sub-carrier notches/peaks, plus tangential circle-packed plies.</p>
             </article>
             <article class="home-bento-card">
-              <h3>Private Cloud &amp; Guest Library</h3>
-              <p>Save custom yarns locally in Guest Mode or sign in with Gmail for private Firestore sync across devices with instant studio-wide updates.</p>
+              <span class="home-bento-kicker">04 Spectral Colorimetry</span>
+              <h3>31-Band CIE &amp; Kubelka–Munk</h3>
+              <p>Full 400–700 nm CIE 1931 2° observer integration with Bradford adaptation (D65, TL84, CWF, A), two-flux subtractive dye mixing, and live <code class="font-mono">L*a*b*</code> / <code class="font-mono">ΔE*ab</code>.</p>
+            </article>
+            <article class="home-bento-card">
+              <span class="home-bento-kicker">05 Cloth Dynamics</span>
+              <h3>XPBD Hang &amp; ISO 9073-9 Cusick</h3>
+              <p>Compliant Extended Position Based Dynamics cloth solver driving hanging pleats and 30 cm / 18 cm pedestal orthographic shadow <code class="font-mono">DC%</code> projection.</p>
+            </article>
+            <article class="home-bento-card">
+              <span class="home-bento-kicker">06 Quality &amp; Validation</span>
+              <h3>Export QA, Yarn QA &amp; Lab CSV</h3>
+              <p>Exact ASTM D5430 4-Point grading, Rice level-crossing IPI &amp; Huberty <em style="font-style:italic;">I</em>, ISO-analog mechanical estimates, watermarked Word <code class="font-mono">.doc</code> export, and lab <code class="font-mono">MAE</code>/<code class="font-mono">RMSE</code>/<code class="font-mono">MAPE</code>/<code class="font-mono">R²</code> checks.</p>
+            </article>
+            <article class="home-bento-card">
+              <span class="home-bento-kicker">07 WebGL2 3D Rendering</span>
+              <h3>Marschner PBR &amp; 3D Exports</h3>
+              <p>Dual-lobe R+TRT anisotropic fiber shader, 12-tap Vogel-disk PCF shadows, ACES filmic tone curve, Halton progressive Print-Still AA/DoF, and <code class="font-mono">.GLB</code>/<code class="font-mono">.OBJ</code>/Cycles export.</p>
+            </article>
+            <article class="home-bento-card">
+              <span class="home-bento-kicker">08 Libraries &amp; Sync</span>
+              <h3>Saved Fabrics, Yarns &amp; Cloud</h3>
+              <p>Share <code class="font-mono">YRN1</code> codes and Saved Fabrics/Yarns seamlessly across 2D and 3D studios, export/import JSON locally in Guest Mode, or sync privately via Gmail Firestore.</p>
             </article>
           </div>
 
@@ -1937,7 +2065,7 @@
                 B.Tech in Textile Technology (Final Year), Government College of Engineering and Textile Technology, Serampore (GCETTS)
               </p>
               <p class="home-launch-desc">
-                Passionate about bridging classical textile engineering with modern web graphics, Aman built Textile CAD Studio to make yarn geometry, weave structures, and fabric physics interactive and accessible directly in the browser. From single-fiber helical melange shading to 3D fabric drape, the suite turns complex textile formulas into a live visual lab for students, engineers, and designers.
+                Passionate about bridging classical textile engineering with real-time web graphics, Aman built Textile CAD Studio as a unified browser-based lab — uniting Peirce–Kemp &amp; Leaf–Glaskin fabric mechanics, Ozkaya hairiness, 31-band Kubelka–Munk colorimetry, XPBD/Cusick drape, quality engineering, and WebGL2 Marschner 3D fiber rendering for students, engineers, and designers.
               </p>
             </div>
             <div>
@@ -4383,23 +4511,36 @@
     if (mobileThemeBtn) mobileThemeBtn.addEventListener('click', toggleTheme);
 
     const navWebgl3dLink = document.getElementById('navWebgl3dLink');
-    if (navWebgl3dLink) {
+    const homeLaunch3dLink = document.getElementById('homeLaunch3dLink');
+    if (navWebgl3dLink || homeLaunch3dLink) {
       const syncNav3dHref = () => {
-        if (activeView === 'fabric' && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
-          navWebgl3dLink.href = window.FabricStudio.build3dHref();
-          return;
-        }
         const theme = root.classList.contains('light') ? 'light' : 'dark';
         const yarnTa = document.getElementById('yarn-code-input');
         const code = (yarnTa && yarnTa.value && yarnTa.value.trim().startsWith('YRN1|')) ? `&code=${encodeURIComponent(yarnTa.value.trim())}` : '';
-        navWebgl3dLink.href = `./webgl/index.html?view=yarn&theme=${theme}${code}`;
+        if (navWebgl3dLink) {
+          if (activeView === 'fabric' && window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+            navWebgl3dLink.href = window.FabricStudio.build3dHref();
+          } else {
+            navWebgl3dLink.href = `./webgl/index.html?view=yarn&theme=${theme}${code}`;
+          }
+        }
+        if (homeLaunch3dLink) {
+          if (window.FabricStudio && typeof window.FabricStudio.build3dHref === 'function') {
+            homeLaunch3dLink.href = window.FabricStudio.build3dHref();
+          } else {
+            homeLaunch3dLink.href = `./webgl/index.html?view=woven&theme=${theme}${code}`;
+          }
+        }
       };
       window.syncNav3dHref = syncNav3dHref;
       syncNav3dHref();
-      navWebgl3dLink.addEventListener('pointerdown', syncNav3dHref);
-      navWebgl3dLink.addEventListener('mouseenter', syncNav3dHref);
-      navWebgl3dLink.addEventListener('focus', syncNav3dHref);
-      navWebgl3dLink.addEventListener('click', syncNav3dHref);
+      [navWebgl3dLink, homeLaunch3dLink].forEach((lnk) => {
+        if (!lnk) return;
+        lnk.addEventListener('pointerdown', syncNav3dHref);
+        lnk.addEventListener('mouseenter', syncNav3dHref);
+        lnk.addEventListener('focus', syncNav3dHref);
+        lnk.addEventListener('click', syncNav3dHref);
+      });
       window.addEventListener('themechange', syncNav3dHref);
     }
 
