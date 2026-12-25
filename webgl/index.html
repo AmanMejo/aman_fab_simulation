@@ -807,7 +807,6 @@
       <button class="view-tab active" role="tab" aria-selected="true" data-view="yarn" id="tabYarn">3D Yarn</button>
       <button class="view-tab" role="tab" aria-selected="false" data-view="woven" id="tabWoven">3D Woven</button>
       <button class="view-tab" role="tab" aria-selected="false" data-view="knit" id="tabKnit">3D Knit</button>
-      <button class="view-tab" role="tab" aria-selected="false" data-view="drape" id="tabDrape">3D Drape</button>
     </nav>
 
     <div class="top-actions">
@@ -1456,85 +1455,8 @@
         </div>
       </section>
 
-      <!-- DRAPE MODE CONTROLS -->
-      <section class="card hidden" data-modes="drape">
-        <div class="card-head">
-          <span class="card-title">Drape &amp; Fabric Physics</span>
-          <span class="note-mini mono" id="lblDrapeMode">Hanging</span>
-        </div>
-        <div class="field">
-          <span class="field-head">Drape Apparatus</span>
-          <div class="seg" id="segDrapeType">
-            <button type="button" data-val="hanging" class="active">Hanging</button>
-            <button type="button" data-val="cusick">Cusick 30cm</button>
-          </div>
-        </div>
-        <div class="field">
-          <span class="field-head">Fabric Base</span>
-          <div class="seg" id="segDrapeKind">
-            <button type="button" data-val="woven" class="active">Woven</button>
-            <button type="button" data-val="knit">Knitted</button>
-          </div>
-        </div>
-        <div class="field">
-          <div class="field-head"><span>Fabric Weight (GSM)</span><span class="field-val mono" id="lblDrapeOz">4.7 oz/yd&sup2;</span></div>
-          <div class="slider-row">
-            <input type="range" id="rngDrapeGsm" min="35" max="600" step="5" value="160">
-            <input type="number" id="numDrapeGsm" min="35" max="750" step="1" value="160" class="mono">
-          </div>
-        </div>
-        <div class="field">
-          <div class="field-head"><span>Drape Stiffness</span><span class="field-val mono" id="lblDrapeStiff">0.42</span></div>
-          <div class="slider-row">
-            <input type="range" id="rngDrapeStiff" min="0.08" max="0.95" step="0.01" value="0.42">
-            <input type="number" id="numDrapeStiff" min="0.08" max="0.95" step="0.01" value="0.42" class="mono">
-          </div>
-        </div>
-        <div class="grid-2">
-          <label class="field">
-            <span class="field-head">Fiber Optic</span>
-            <select id="selDrapeFiber">
-              <option value="cotton">Cotton (Matte)</option>
-              <option value="silk">Silk (Satin IBL)</option>
-              <option value="wool">Wool (Velvet)</option>
-              <option value="linen">Linen (Crisp)</option>
-              <option value="polyester">Polyester</option>
-              <option value="viscose">Viscose</option>
-              <option value="nylon">Nylon</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="field-head">Cloth Pattern</span>
-            <select id="selDrapePat">
-              <option value="solid">Solid Color</option>
-              <option value="two_tone">Two-Tone (Warp/Weft)</option>
-              <option value="melange">Melange</option>
-              <option value="gingham">Gingham Check</option>
-              <option value="stripe4">Stripe 4&times;4</option>
-              <option value="stripe2">Stripe 2&times;2</option>
-            </select>
-          </label>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <span class="field-head">Primary Color</span>
-            <div class="color-row">
-              <input type="color" id="colDrape1" value="#3b6e9c">
-              <input type="text" id="hexDrape1" value="#3b6e9c" maxlength="7" class="mono">
-            </div>
-          </div>
-          <div class="field">
-            <span class="field-head">Secondary / Weft</span>
-            <div class="color-row">
-              <input type="color" id="colDrape2" value="#f4f5f7">
-              <input type="text" id="hexDrape2" value="#f4f5f7" maxlength="7" class="mono">
-            </div>
-          </div>
-        </div>
-      </section>
-
       <!-- Saved Fabrics Library (shared with 2D Fabric Studio) -->
-      <section class="card hidden" data-modes="woven knit drape" id="fab3dLibCard">
+      <section class="card hidden" data-modes="woven knit" id="fab3dLibCard">
         <div class="card-head">
           <span class="card-title">Saved Fabrics</span>
           <span class="note-mini mono" id="fab3dLibCount">0 saved</span>
@@ -2530,13 +2452,13 @@
   }
 
   function updateHudBadges() {
-    const f1Key = state.view === 'woven' ? state.wovenCfg.warp.fiber1 : (state.view === 'knit' ? state.knitCfg.fiber1 : (state.view === 'drape' ? state.drapeCfg.fiber1 : state.fiber1));
-    const spKey = state.view === 'woven' ? state.wovenCfg.warp.spin : (state.view === 'knit' ? state.knitCfg.spin : (state.view === 'drape' ? (f1Key === 'silk' ? 'filament' : 'ring_combed') : state.spin));
+    const f1Key = state.view === 'woven' ? state.wovenCfg.warp.fiber1 : (state.view === 'knit' ? state.knitCfg.fiber1 : state.fiber1);
+    const spKey = state.view === 'woven' ? state.wovenCfg.warp.spin : (state.view === 'knit' ? state.knitCfg.spin : state.spin);
     const f1 = FIBERS[f1Key] ? FIBERS[f1Key].label : f1Key;
     const f2 = FIBERS[state.fiber2] ? FIBERS[state.fiber2].label : state.fiber2;
     const spin = SPIN_SYSTEMS[spKey] ? SPIN_SYSTEMS[spKey].label : spKey;
     const fiberTxt = (state.view === 'yarn' && state.blendPct < 100) ? `${state.blendPct}/${100 - state.blendPct} ${f1}/${f2}` : f1;
-    el('hudFiberPill').textContent = state.view === 'drape' ? `${fiberTxt} \u00b7 ${state.drapeCfg.gsm} g/m\u00b2` : `${fiberTxt} \u00b7 ${spin}`;
+    el('hudFiberPill').textContent = `${fiberTxt} \u00b7 ${spin}`;
     el('lblBlendSummary').textContent = state.blendPct < 100 ? `${state.blendPct}% ${f1} / ${100 - state.blendPct}% ${f2}` : `100% ${f1}`;
     el('lblCountNe').textContent = `Ne ${(590.5 / Math.max(1, state.tex)).toFixed(1)}`;
 
@@ -2627,7 +2549,6 @@
     let activeId = '';
     if (state.view === 'woven') { list = WOVEN_STRUCTURES; activeId = state.wovenStructure; }
     else if (state.view === 'knit') { list = KNIT_STRUCTURES; activeId = state.knitStructure; }
-    else if (state.view === 'drape') { list = DRAPE_TYPES; activeId = state.drapeType; }
 
     if (!list) {
       bar.classList.add('hidden');
@@ -2665,11 +2586,9 @@
           state.knitStructure = item.id;
           state.knitPresetId = '';
           if (f2 && f2.k === 'knit') f2.useCustomMat = false;
-        } else if (state.view === 'drape') {
-          state.drapeType = item.id;
         }
         syncUI();
-        rebuildScene(state.view === 'drape');
+        rebuildScene(false);
       });
       bar.appendChild(btn);
     });
@@ -2729,8 +2648,7 @@
     const modeMeta = {
       yarn:  ['Yarn Controls', 'Fiber, Twist, Slub & YRN1'],
       woven: ['Woven Fabric Controls', 'Weave, EPC/PPC, Warp & Weft'],
-      knit:  ['Knit Fabric Controls', 'Stitches, WPC/CPC & Feeders'],
-      drape: ['Drape & Cloth Controls', 'Weight, Stiffness & Pattern']
+      knit:  ['Knit Fabric Controls', 'Stitches, WPC/CPC & Feeders']
     };
     const [title, sub] = modeMeta[state.view] || modeMeta.yarn;
     if (el('sidebarModeTitle')) el('sidebarModeTitle').textContent = title;
@@ -3046,13 +2964,9 @@
   }
 
   function setView(viewId) {
-    if (!['yarn', 'woven', 'knit', 'drape'].includes(viewId)) return;
+    if (!['yarn', 'woven', 'knit'].includes(viewId)) return;
     if (state.view === viewId) return;
-    const prev = state.view;
     state.view = viewId;
-    if (viewId === 'drape' && (prev === 'woven' || prev === 'knit')) {
-      syncDrapeFromActiveFabric(prev);
-    }
     syncUI();
     rebuildScene(true);
   }
@@ -3565,33 +3479,6 @@
     bindObjColor('colKn1', 'hexKn1', () => state.knitCfg, 'color1', clearKnit2d);
     bindObjColor('colKn2', 'hexKn2', () => state.knitCfg, 'color2', clearKnit2d);
 
-    // Drape controls
-    el('segDrapeType').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.drapeType = b.getAttribute('data-val');
-      syncUI(); rebuildScene(true);
-    }));
-    el('segDrapeKind').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-      state.drapeCfg.kind = b.getAttribute('data-val');
-      state.drapeDirty = true;
-      if (state.fab2d) state.fab2d.useCustomSeq = false;
-      syncFabricControlsUI(); scheduleRebuild(false, 20);
-    }));
-    bindObjPaired('rngDrapeGsm', 'numDrapeGsm', () => state.drapeCfg, 'gsm', 35, 750, { isInt: true, onEdit: () => { state.drapeDirty = true; } });
-    bindObjPaired('rngDrapeStiff', 'numDrapeStiff', () => state.drapeCfg, 'stiff', 0.08, 0.95, { dec: 2, onEdit: () => { state.drapeDirty = true; } });
-    el('selDrapeFiber').addEventListener('change', e => {
-      state.drapeCfg.fiber1 = e.target.value;
-      state.drapeDirty = true;
-      updateHudBadges(); scheduleRebuild(false, 20);
-    });
-    el('selDrapePat').addEventListener('change', e => {
-      state.drapeCfg.pat = e.target.value;
-      state.drapeDirty = true;
-      if (state.fab2d) state.fab2d.useCustomSeq = false;
-      scheduleRebuild(false, 20);
-    });
-    bindObjColor('colDrape1', 'hexDrape1', () => state.drapeCfg, 'color1', () => { state.drapeDirty = true; if (state.fab2d) state.fab2d.useCustomSeq = false; });
-    bindObjColor('colDrape2', 'hexDrape2', () => state.drapeCfg, 'color2', () => { state.drapeDirty = true; if (state.fab2d) state.fab2d.useCustomSeq = false; });
-
     // Saved Fabrics Library events
     if (el('fab3dSaveBtn')) el('fab3dSaveBtn').addEventListener('click', saveCurrentFabricToLib);
     if (el('fab3dSaveName')) el('fab3dSaveName').addEventListener('keydown', e => {
@@ -3666,7 +3553,6 @@
       } else if (e.key === '1') setView('yarn');
       else if (e.key === '2') setView('woven');
       else if (e.key === '3') setView('knit');
-      else if (e.key === '4') setView('drape');
     });
 
     window.addEventListener('beforeunload', () => {
@@ -4048,7 +3934,8 @@
     a.addEventListener('click', () => { refresh(); });
   });
       const view = (sp.get('view') || '').toLowerCase();
-      if (['yarn', 'woven', 'knit', 'drape'].includes(view)) state.view = view;
+      if (['yarn', 'woven', 'knit'].includes(view)) state.view = view;
+      else if (view === 'drape') state.view = 'woven';
 
       const theme = (sp.get('theme') || '').toLowerCase();
       if (theme === 'light') state.isLight = true;
@@ -4195,6 +4082,7 @@
               };
               state.fab2d = fab;
               state.presetId = '';
+              if (state.view === 'drape' || (sp.get('view') || '').toLowerCase() === 'drape') state.view = 'knit';
               setStatus(`Synced 2D Knit: ${fab.lbl} (${fab.wpc}\u00d7${fab.cpc} /cm)`, 'ok');
             }
           }

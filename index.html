@@ -10639,11 +10639,13 @@
         pgSx[idx] = cX + wx * fitPx * pScale - viewX;
         pgSy[idx] = cY - yRot * fitPx * pScale - viewY;
         pgZ[idx] = zRot;
-        pgUTex[idx] = (wx + CUSICK_R_SPEC_MM) * texScale;
-        pgVTex[idx] = (wy + CUSICK_R_SPEC_MM) * texScale;
         const ang = (t / nTheta) * Math.PI * 2;
+        const rFlat = r === 0 ? CUSICK_R_DISC_MM : (CUSICK_R_DISC_MM + (r / nRad) * (CUSICK_R_SPEC_MM - CUSICK_R_DISC_MM));
         const rr = r === 0 ? CUSICK_R_DISC_MM : Math.hypot(wx, wy);
-        pgAO[idx] = clamp(0.76 + 0.24 * (rr - CUSICK_R_DISC_MM * 0.85) / (CUSICK_R_SPEC_MM - CUSICK_R_DISC_MM * 0.85), 0.48, 1.05);
+        // Use flat un-contracted polar coordinates so knit/weave structure never warps across flutes
+        pgUTex[idx] = (rFlat * Math.cos(ang) + CUSICK_R_SPEC_MM) * texScale;
+        pgVTex[idx] = (rFlat * Math.sin(ang) + CUSICK_R_SPEC_MM) * texScale;
+        pgAO[idx] = r === 0 ? 1.0 : clamp(0.68 + 0.34 * ((rr - CUSICK_R_DISC_MM * 0.85) / Math.max(1, rFlat - CUSICK_R_DISC_MM * 0.85)), 0.50, 1.04);
         // Compute radial & tangent normal via finite differences
         const tP = r * nTheta + ((t + 1) % nTheta);
         const tM = r * nTheta + ((t + nTheta - 1) % nTheta);
@@ -10657,8 +10659,8 @@
         pgNx[idx] = nx0 / nl;
         pgNy[idx] = ny0 / nl;
         pgNz[idx] = nz0 / nl;
-        // Slight wave-driven AO along skirt flutes
-        if (r > 0) pgAO[idx] *= clamp(0.78 + 0.26 * ((Math.hypot(wx, wy) - (CUSICK_R_DISC_MM + r * (CUSICK_R_SPEC_MM - CUSICK_R_DISC_MM) / nRad) + 4) / 8), 0.54, 1.08);
+        // Authentic flute valley occlusion matching Studio Drape / XPBD Hang
+        if (r > 0) pgAO[idx] = clamp(0.56 + 0.48 * ((rr - (rFlat - 18)) / 24), 0.46, 1.04);
         pgU[idx] = Math.cos(ang);
         pgV[idx] = Math.sin(ang);
       }
@@ -15135,7 +15137,7 @@
 
     const buildFabric3dHref = () => {
       const isKnit = state.construction === 'knit';
-      const view = (state.viewMode === 'drape' && state.drapeMode === 'cusick') ? 'drape' : (isKnit ? 'knit' : 'woven');
+      const view = isKnit ? 'knit' : 'woven';
       const theme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
       const primaryCode = buildSlotYrn1Code(isKnit ? 'knit' : 'warp');
       const fab = buildFabric3dObj(null, false);
