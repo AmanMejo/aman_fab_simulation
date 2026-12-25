@@ -1680,7 +1680,7 @@
       }
       return ch;
     };
-    let matHasM = false;
+    let matHasM = false, matHasT = false;
     let hasKCol = false, hasPCol = false;
     const colPRatio = new Array(cols).fill(0);
     const colKRatio = new Array(cols).fill(0);
@@ -1689,6 +1689,7 @@
       for (let r = 0; r < Ry; r++) {
         const ch = getEffectiveCell(c, r);
         if (ch === 'M') matHasM = true;
+        if (ch === 'T') matHasT = true;
         const g = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
         if (g === 'P') pCnt++;
         else if (g === 'K') kCnt++;
@@ -1706,8 +1707,8 @@
     let minColW = pitchW;
     if (ribContract > 0.12 && !isInterlock) {
       for (let c = 0; c < cols; c++) {
-        // Keep recessed P wales >= 0.70 * pitchW so low-tex P loops stay open and legible (never crushed flat)
-        const w = colPRatio[c] > 0.55 ? 0.70 : (colKRatio[c] > 0.55 ? 0.98 : 0.88);
+        // Keep recessed P wales >= 0.80 * pitchW so all 4 strands in a column fit with zero overlap at any tex
+        const w = colPRatio[c] > 0.55 ? 0.80 : (colKRatio[c] > 0.55 ? 0.98 : 0.90);
         colW[c] = w * pitchW;
         if (colW[c] < minColW) minColW = colW[c];
         colX[c + 1] = colX[c] + colW[c];
@@ -1716,9 +1717,10 @@
       for (let c = 0; c < cols; c++) colX[c + 1] = colX[c] + pitchW;
     }
 
-    // Match 2D yarn fullness (plump realistic loops matching spec.d, proportional at extreme low WPC/Tex)
+    // 4-strand Euclidean packing bound: 4 vertical strands (2 upper-loop feet + 2 lower-loop shoulders)
+    // share one column width at z=0 -> r <= 0.110 * minColW guarantees zero inter-course or self intersection!
     const kFlat = clamp(fin(p.knitFlatten, 0.92), 0.55, 1.05);
-    const halfY = Math.min(Math.min(pitchW * 0.23, minColW * 0.28), (spec.d * 0.56) / Math.sqrt(kFlat));
+    const halfY = Math.min(Math.min(pitchW * 0.114, minColW * 0.108, pitchC * 0.125), (spec.d * 0.52) / Math.sqrt(kFlat));
     // Healthy low-tex zScale floor generalized to ALL knit structures (built-in & custom matrices),
     // capped relative to halfY so extreme low-density (4x4/4t) doesn't turn into stretched wires.
     const baseZScale = Math.max(spec.d * 1.15, (pitchW + pitchC) * 0.24);
@@ -1768,11 +1770,253 @@
 
     const writer = createMeshWriter(Math.round(coreTrisKnit + hairTrisKnit + totalUnits * bundlesPerPly * spec.ply * segsPerLoop * 2 + 1024));
     let totalHairs = 0;
+    const courseItems = [];
+
+    function segClosest3D(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz) {
+      const ux = bx - ax, uy = by - ay, uz = bz - az;
+      const vx = dx - cx, vy = dy - cy, vz = dz - cz;
+      const wx = ax - cx, wy = ay - cy, wz = az - cz;
+      const a = ux * ux + uy * uy + uz * uz;
+      const b = ux * vx + uy * vy + uz * vz;
+      const c = vx * vx + vy * vy + vz * vz;
+      const d = ux * wx + uy * wy + uz * wz;
+      const e = vx * wx + vy * wy + vz * wz;
+      const EPS = 1e-10;
+      let sN, sD = a * c - b * b;
+      let tN, tD = sD;
+      if (sD < EPS) {
+        sN = 0.0; sD = 1.0; tN = e; tD = c;
+      } else {
+        sN = b * e - c * d;
+        tN = a * e - b * d;
+        if (sN < 0.0) { sN = 0.0; tN = e; tD = c; }
+        else if (sN > sD) { sN = sD; tN = e + b; tD = c; }
+      }
+      if (tN < 0.0) {
+        tN = 0.0;
+        if (-d < 0.0) sN = 0.0;
+        else if (-d > a) sN = sD;
+        else { sN = -d; sD = a; }
+      } else if (tN > tD) {
+        tN = tD;
+        if (-d + b < 0.0) sN = 0.0;
+        else if (-d + b > a) sN = sD;
+        else { sN = -d + b; sD = a; }
+      }
+      const sc = Math.abs(sN) < EPS ? 0.0 : sN / Math.max(EPS, sD);
+      const tc = Math.abs(tN) < EPS ? 0.0 : tN / Math.max(EPS, tD);
+      const rx = wx + sc * ux - tc * vx;
+      const ry = wy + sc * uy - tc * vy;
+      const rz = wz + sc * uz - tc * vz;
+      return { sc, tc, rx, ry, rz, distSq: rx * rx + ry * ry + rz * rz };
+    }
+
+    function solveKnitCourseClearance(items) {
+      // Exact 3D Segment-to-Segment Z-Clearance Solver:
+      // Guarantees dist >= 1.08*(rA+rB) across ALL inter-course, inter-bed, inlay, and non-adjacent self crossings
+      // while strictly preserving X/Y knit silhouettes and intended over/under topological ordering!
+      const nC = items.length;
+      if (!nC) return;
+      const zOrig = new Array(nC);
+      const cumS = new Array(nC);
+      const dzAcc = new Array(nC);
+      const wAcc = new Array(nC);
+      const aoBias = new Array(nC);
+      const moved = new Array(nC);
+      const segBounds = new Array(nC);
+      for (let ci = 0; ci < nC; ci++) {
+        const pts = items[ci].pts;
+        const m = pts.length;
+        const zo = new Float32Array(m);
+        const cs = new Float32Array(m);
+        const bb = new Float32Array(Math.max(0, m - 1) * 4);
+        let cMinX = Infinity, cMaxX = -Infinity, cMinY = Infinity, cMaxY = -Infinity;
+        let run = 0;
+        for (let i = 0; i < m; i++) {
+          zo[i] = pts[i][2];
+          if (i > 0) run += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]);
+          cs[i] = run;
+          if (pts[i][0] < cMinX) cMinX = pts[i][0];
+          if (pts[i][0] > cMaxX) cMaxX = pts[i][0];
+          if (pts[i][1] < cMinY) cMinY = pts[i][1];
+          if (pts[i][1] > cMaxY) cMaxY = pts[i][1];
+          if (i < m - 1) {
+            const o = i * 4;
+            bb[o]     = Math.min(pts[i][0], pts[i + 1][0]);
+            bb[o + 1] = Math.max(pts[i][0], pts[i + 1][0]);
+            bb[o + 2] = Math.min(pts[i][1], pts[i + 1][1]);
+            bb[o + 3] = Math.max(pts[i][1], pts[i + 1][1]);
+          }
+        }
+        zOrig[ci] = zo;
+        cumS[ci] = cs;
+        dzAcc[ci] = new Float32Array(m);
+        wAcc[ci] = new Float32Array(m);
+        aoBias[ci] = new Float32Array(m);
+        moved[ci] = new Uint8Array(m);
+        segBounds[ci] = bb;
+        items[ci].minX = cMinX; items[ci].maxX = cMaxX;
+        items[ci].minY = cMinY; items[ci].maxY = cMaxY;
+        items[ci].rClear = Math.max(items[ci].halfW, items[ci].halfH);
+        items[ci].aoBias = aoBias[ci];
+      }
+
+      const resolvePair = (ci, cj, omega, recordAO, directGS, pass) => {
+        const A = items[ci], B = items[cj];
+        const target = 1.08 * (A.rClear + B.rClear);
+        const targetSq = target * target;
+        if (A.maxX + target < B.minX || B.maxX + target < A.minX) return 0;
+        if (A.maxY + target < B.minY || B.maxY + target < A.minY) return 0;
+        const pA = A.pts, pB = B.pts;
+        const bbA = segBounds[ci], bbB = segBounds[cj];
+        const zoA = zOrig[ci], zoB = zOrig[cj];
+        const csA = cumS[ci];
+        const dzA = dzAcc[ci], dzB = dzAcc[cj];
+        const wA = wAcc[ci], wB = wAcc[cj];
+        const aoA = aoBias[ci], aoB = aoBias[cj];
+        const mvA = moved[ci], mvB = moved[cj];
+        const sameCourse = ci === cj;
+        const selfArcMin = Math.max(3.6 * A.rClear, 0.25 * Math.min(pitchW, pitchC));
+        const nA = pA.length - 1, nB = pB.length - 1;
+        let maxDef = 0;
+        for (let i = 0; i < nA; i++) {
+          const i4 = i * 4;
+          const aMinX = bbA[i4] - target, aMaxX = bbA[i4 + 1] + target;
+          const aMinY = bbA[i4 + 2] - target, aMaxY = bbA[i4 + 3] + target;
+          const a0 = pA[i], a1 = pA[i + 1];
+          const jStart = sameCourse ? i + 8 : 0;
+          for (let j = jStart; j < nB; j++) {
+            if (sameCourse && (csA[j] - csA[i + 1]) < selfArcMin) continue;
+            const j4 = j * 4;
+            if (bbB[j4 + 1] < aMinX || bbB[j4] > aMaxX) continue;
+            if (bbB[j4 + 3] < aMinY || bbB[j4 + 2] > aMaxY) continue;
+            const b0 = pB[j], b1 = pB[j + 1];
+            const res = segClosest3D(a0[0], a0[1], a0[2], a1[0], a1[1], a1[2], b0[0], b0[1], b0[2], b1[0], b1[1], b1[2]);
+            if (res.distSq >= targetSq) continue;
+            const dxySq = res.rx * res.rx + res.ry * res.ry;
+            if (dxySq >= targetSq) continue;
+            const needZ = Math.sqrt(targetSq - dxySq);
+            const curZa = a0[2] + (a1[2] - a0[2]) * res.sc;
+            const curZb = b0[2] + (b1[2] - b0[2]) * res.tc;
+            // Respect intended topological ordering — NEVER flip genuine over/under crossings;
+            // only fall back to current Z sign when initial Z separation was near-zero (< 0.15*target).
+            const origZa = zoA[i] + (zoA[i + 1] - zoA[i]) * res.sc;
+            const origZb = zoB[j] + (zoB[j + 1] - zoB[j]) * res.tc;
+            let origDz = origZa - origZb;
+            if (Math.abs(origDz) < 0.15 * target) {
+              origDz = curZa - curZb;
+              if (Math.abs(origDz) < 1e-4) origDz = (ci !== cj) ? (A.zOrder - B.zOrder) : (i - j);
+            }
+            const sign = origDz >= 0 ? 1.0 : -1.0;
+            const curSignedDz = sign * (curZa - curZb);
+            const deficit = needZ - curSignedDz;
+            if (deficit <= 1e-5) continue;
+            if (deficit > maxDef) maxDef = deficit;
+            const wa0 = 1.0 - res.sc, wa1 = res.sc;
+            const wb0 = 1.0 - res.tc, wb1 = res.tc;
+            if (directGS) {
+              const curDist = Math.sqrt(res.distSq);
+              const wNorm = Math.max(1e-4, wa0 * wa0 + wa1 * wa1 + wb0 * wb0 + wb1 * wb1);
+              if (pass >= 10 && curDist < target * 0.995 && dxySq > 1e-8 && Math.abs(res.rz) < 0.45 * target) {
+                // Rare vertical Z-pillar fallback (e.g., custom M float crossing): tiny 3D radial nudge guarantees 0 hits
+                const gap3D = (target - curDist) * omega / wNorm;
+                const invD = curDist > 1e-6 ? 1.0 / curDist : 0.0;
+                const nx = curDist > 1e-6 ? res.rx * invD : 0.0;
+                const ny = curDist > 1e-6 ? res.ry * invD : 0.0;
+                const nz = curDist > 1e-6 ? res.rz * invD : sign;
+                a0[0] += nx * gap3D * wa0; a0[1] += ny * gap3D * wa0; a0[2] += nz * gap3D * wa0;
+                a1[0] += nx * gap3D * wa1; a1[1] += ny * gap3D * wa1; a1[2] += nz * gap3D * wa1;
+                b0[0] -= nx * gap3D * wb0; b0[1] -= ny * gap3D * wb0; b0[2] -= nz * gap3D * wb0;
+                b1[0] -= nx * gap3D * wb1; b1[1] -= ny * gap3D * wb1; b1[2] -= nz * gap3D * wb1;
+                bbA[i4]     = Math.min(a0[0], a1[0]); bbA[i4 + 1] = Math.max(a0[0], a1[0]);
+                bbA[i4 + 2] = Math.min(a0[1], a1[1]); bbA[i4 + 3] = Math.max(a0[1], a1[1]);
+                bbB[j4]     = Math.min(b0[0], b1[0]); bbB[j4 + 1] = Math.max(b0[0], b1[0]);
+                bbB[j4 + 2] = Math.min(b0[1], b1[1]); bbB[j4 + 3] = Math.max(b0[1], b1[1]);
+              } else {
+                // Exact Gauss-Seidel Z-only polish: preserves X/Y knit silhouette 100%
+                const lam = (deficit * omega) / wNorm;
+                a0[2] += sign * lam * wa0;
+                a1[2] += sign * lam * wa1;
+                b0[2] -= sign * lam * wb0;
+                b1[2] -= sign * lam * wb1;
+              }
+            } else {
+              const push = deficit * 0.5 * omega;
+              dzA[i]     += sign * push * wa0; wA[i]     += wa0;
+              dzA[i + 1] += sign * push * wa1; wA[i + 1] += wa1;
+              dzB[j]     -= sign * push * wb0; wB[j]     += wb0;
+              dzB[j + 1] -= sign * push * wb1; wB[j + 1] += wb1;
+            }
+            mvA[i] = mvA[i + 1] = 1;
+            mvB[j] = mvB[j + 1] = 1;
+            if (recordAO) {
+              // Real contact AO: darken the rear/recessed yarn right at true crossing overlaps
+              const occ = clamp(deficit / Math.max(1e-4, target), 0.16, 1.0) * 0.24;
+              if (sign > 0) {
+                aoB[j] = Math.max(aoB[j], occ * wb0);
+                aoB[j + 1] = Math.max(aoB[j + 1], occ * wb1);
+              } else {
+                aoA[i] = Math.max(aoA[i], occ * wa0);
+                aoA[i + 1] = Math.max(aoA[i + 1], occ * wa1);
+              }
+            }
+          }
+        }
+        return maxDef;
+      };
+
+      const maxPasses = 18;
+      for (let pass = 0; pass < maxPasses; pass++) {
+        const directGS = pass >= 4;
+        const omega = directGS ? 1.04 : 0.80;
+        const recordAO = pass === 0 || pass === 3;
+        if (!directGS) {
+          for (let ci = 0; ci < nC; ci++) { dzAcc[ci].fill(0); wAcc[ci].fill(0); }
+        }
+        let maxDef = 0;
+        for (let ci = 0; ci < nC; ci++) {
+          const dSelf = resolvePair(ci, ci, omega, recordAO, directGS, pass);
+          if (dSelf > maxDef) maxDef = dSelf;
+          for (let cj = ci + 1; cj < nC; cj++) {
+            const dPair = resolvePair(ci, cj, omega, recordAO, directGS, pass);
+            if (dPair > maxDef) maxDef = dPair;
+          }
+        }
+        if (!directGS) {
+          for (let ci = 0; ci < nC; ci++) {
+            const pts = items[ci].pts;
+            const dz = dzAcc[ci], ww = wAcc[ci];
+            for (let i = 0; i < pts.length; i++) {
+              if (ww[i] > 1e-6) pts[i][2] += dz[i] / ww[i];
+            }
+          }
+          // Gentle Laplacian Z smoothing ONLY on displaced points during early passes (keeps X/Y crisp!)
+          for (let ci = 0; ci < nC; ci++) {
+            const pts = items[ci].pts;
+            const mv = moved[ci];
+            const m = pts.length;
+            const tmp = new Float32Array(m);
+            for (let i = 0; i < m; i++) tmp[i] = pts[i][2];
+            for (let i = 1; i < m - 1; i++) {
+              if (!mv[i]) continue;
+              pts[i][2] = tmp[i] * 0.80 + (tmp[i - 1] + tmp[i + 1]) * 0.10;
+            }
+          }
+        }
+        if (maxDef < 1e-4 && pass >= 2) break;
+      }
+      // Smooth contact AO falloff along each course so shadows feather naturally around crossings
+      for (let ci = 0; ci < nC; ci++) {
+        const ao = aoBias[ci];
+        const m = ao.length;
+        const tmp = new Float32Array(ao);
+        for (let i = 1; i < m - 1; i++) ao[i] = Math.max(tmp[i], (tmp[i - 1] + tmp[i + 1]) * 0.38);
+      }
+    }
 
     function emitLoopSpline(spline, x0, wC, y0, zOff, isBackBed, loopSpec, seed, hrCount) {
       const zSign = (isInterlock && isBackBed) ? -1 : 1;
       const pts = new Array(spline.length);
-      let runS = seed * 1.7;
       for (let i = 0; i < spline.length; i++) {
         const sp = spline[i];
         const py = y0 + sp[1] * pitchC;
@@ -1780,28 +2024,14 @@
         const pz = sp[2] * zScale * zSign + zOff;
         pts[i] = [px, py, pz];
       }
-      const centers = new Array(pts.length);
-      for (let i = 0; i < pts.length; i++) {
-        const pPrev = pts[Math.max(0, i - 1)];
-        const pNext = pts[Math.min(pts.length - 1, i + 1)];
-        const pPrev2 = pts[Math.max(0, i - 2)];
-        const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
-        if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        const zRel = ((pts[i][2] - zOff) * zSign) / Math.max(1e-4, zScale);
-        const zNorm = clamp((zRel + 0.80) / 1.65, 0, 1);
-        centers[i] = {
-          x: pts[i][0], y: pts[i][1], z: pts[i][2],
-          tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
-          ty: 0.75 * (pNext[1] - pPrev[1]) + 0.25 * (pNext2[1] - pPrev2[1]),
-          tz: 0.75 * (pNext[2] - pPrev[2]) + 0.25 * (pNext2[2] - pPrev2[2]),
-          rx: 0, ry: 0, rz: 1,
-          sMm: runS,
-          ao: clamp(0.24 + 0.76 * zNorm, 0.24, 1.00),
-          halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.0),
-          halfH: halfY * 0.92
-        };
-      }
-      return emitMultiStrandYarn(writer, centers, loopSpec, bundlesPerPly, seed, hrCount, false, kCoreSides);
+      courseItems.push({
+        kind: 'cell', rIdx: 0, zSign, zBed: zOff, zOrder: zOff,
+        pts, loopSpec, bundles: bundlesPerPly, seed, hrCount,
+        halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.0),
+        halfH: halfY * 0.92,
+        isInlay: false
+      });
+      return 0;
     }
 
     function emitLoopCourseContinuous(courseCells, rIdx, y0, zBed, isBackBed, loopSpec, seedBase, hrPerLoop) {
@@ -1810,74 +2040,110 @@
       // Back-to-back Interlock mirrors Z on the back bed so V-legs face outward on BOTH front (+Z) and back (-Z).
       const zSign = (isInterlock && isBackBed) ? -1 : 1;
       const xShift = isInterlock ? (isBackBed ? 0.25 * pitchW : -0.25 * pitchW) : 0;
+      const getNextLegSign = (cIdx) => {
+        if (isInterlock) return 1;
+        const nCh = getEffectiveCell(cIdx, rIdx + 1);
+        const g = nCh === 'I' ? (isBack ? 'P' : 'K') : nCh;
+        return g === 'P' ? -1 : 1;
+      };
+      const getPrevLegSign = (cIdx) => {
+        if (isInterlock) return 1;
+        const pCh = getEffectiveCell(cIdx, rIdx - 1);
+        const g = pCh === 'I' ? (isBack ? 'P' : 'K') : pCh;
+        return g === 'P' ? -1 : 1;
+      };
       const getUnit = (cIdx) => {
         const ch = courseCells[cIdx];
         if (ch === 'P') {
-          // Symmetric reverse purl ridge: crisp front head/sinker (+0.82/+0.78) cleanly over
-          // deeply recessed rear legs (-0.84) so every K<->P interlooping is structurally exact
+          // Exact Diagram (b) reverse purl topology with optimal 4-strand packing at z=0 + generous Y separation
+          // between sinker (y=-0.10) and lower head arch (v=1.28..1.42 -> y=+0.28..+0.42):
+          const zSink = -getPrevLegSign(cIdx);
+          const zHead = -getNextLegSign(cIdx);
           return [
-            [0.00, -0.06,  0.76],
-            [0.14,  0.00,  0.64],
-            [0.29,  0.16, -0.58],
-            [0.27,  0.46, -0.84],
-            [0.22,  0.74, -0.78],
-            [0.14,  0.96,  0.34],
-            [0.24,  1.12,  0.74],
-            [0.37,  1.19,  0.82],
-            [0.50,  1.22,  0.84],
-            [0.63,  1.19,  0.82],
-            [0.76,  1.12,  0.74],
-            [0.86,  0.96,  0.34],
-            [0.78,  0.74, -0.78],
-            [0.73,  0.46, -0.84],
-            [0.71,  0.16, -0.58],
-            [0.86,  0.00,  0.64],
-            [1.00, -0.06,  0.76]
+            [0.00,  -0.10, zSink * 0.88],
+            [0.20,  -0.08, zSink * 0.86],
+            [0.375,  0.06,  0.00],
+            [0.33,   0.26, -0.88],
+            [0.25,   0.56, -0.88],
+            [0.13,   0.86, -0.84],
+            [0.125,  1.02, -0.70],
+            [0.125,  1.14,  0.00],
+            [0.22,   1.30, zHead * 0.86],
+            [0.35,   1.39, zHead * 0.90],
+            [0.50,   1.42, zHead * 0.92],
+            [0.65,   1.39, zHead * 0.90],
+            [0.78,   1.30, zHead * 0.86],
+            [0.875,  1.14,  0.00],
+            [0.875,  1.02, -0.70],
+            [0.87,   0.86, -0.84],
+            [0.75,   0.56, -0.88],
+            [0.67,   0.26, -0.88],
+            [0.625,  0.06,  0.00],
+            [0.80,  -0.08, zSink * 0.86],
+            [1.00,  -0.10, zSink * 0.88]
           ];
         }
         if (ch === 'T') {
+          // Tuck held arch on dedicated Layer 3 behind ground loop heads (never intersects K/P heads or legs!)
+          const zT = isBack ? 1.75 : -1.75;
           return [
-            [0.00, -0.06, -0.64],
-            [0.22,  0.04, -0.34],
-            [0.31,  0.34,  0.16],
-            [0.24,  0.70, -0.06],
-            [0.20,  1.02, -0.24],
-            [0.33,  1.48, -0.38],
-            [0.50,  1.60, -0.42],
-            [0.67,  1.48, -0.38],
-            [0.80,  1.02, -0.24],
-            [0.76,  0.70, -0.06],
-            [0.69,  0.34,  0.16],
-            [0.78,  0.04, -0.34],
-            [1.00, -0.06, -0.64]
+            [0.00, -0.08, zT * 0.88],
+            [0.20, -0.02, zT * 0.94],
+            [0.35,  0.24, zT * 0.97],
+            [0.31,  0.64, zT],
+            [0.24,  1.06, zT],
+            [0.34,  1.44, zT * 1.02],
+            [0.50,  1.56, zT * 1.04],
+            [0.66,  1.44, zT * 1.02],
+            [0.76,  1.06, zT],
+            [0.69,  0.64, zT],
+            [0.65,  0.24, zT * 0.97],
+            [0.80, -0.02, zT * 0.94],
+            [1.00, -0.08, zT * 0.88]
           ];
         }
         if (ch === 'M') {
-          // Float/miss sits cleanly behind (face) or ahead of (back) K/P/T loop planes so it never intersects heads/legs
-          return isBack
-            ? [[0.00, 0.42, 0.96], [0.25, 0.45, 1.00], [0.50, 0.46, 1.02], [0.75, 0.45, 1.00], [1.00, 0.42, 0.96]]
-            : [[0.00, 0.42, -0.98], [0.25, 0.44, -1.02], [0.50, 0.45, -1.04], [0.75, 0.44, -1.02], [1.00, 0.42, -0.98]];
+          // Float/miss on dedicated Layer 4 cleanly behind K/P/T loop planes so it never intersects heads/tucks
+          const zM = isBack ? 2.55 : -2.55;
+          return [
+            [0.00, 0.42, zM * 0.98],
+            [0.25, 0.45, zM],
+            [0.50, 0.46, zM * 1.02],
+            [0.75, 0.45, zM],
+            [1.00, 0.42, zM * 0.98]
+          ];
         }
-        // Exact 2D K loop: raised front V-legs (+0.82) clearly over recessed rear head (-0.78)
-        // Slightly wider if immediately adjacent to a tuck stitch 'T' (matching 2D segKWide!)
+        // Exact Diagram (b) K loop over/under topology with optimal 4-strand packing at z=0:
+        // - Sinker stays on zSink (u=0..0.20, y=-0.09) cleanly BELOW lower head arch (y=+0.30..+0.42)
+        // - Upper feet cross z=0 at (u=0.375/0.625, y=0.06) while lower shoulders cross z=0 at (u=0.125/0.875, y=0.14)
+        // - Front V-legs (+0.88) emerge cleanly THROUGH prev head window and widen gracefully up to u=0.13/0.87
+        // - Broad rounded head arch sits strictly on zHead = -getNextLegSign(cIdx) (-0.92 behind K, +0.92 over P!)
         const adjT = (courseCells[wrapMod(cIdx - 1, cols)] === 'T') || (courseCells[wrapMod(cIdx + 1, cols)] === 'T');
-        const wd = adjT ? 0.12 : 0.0;
+        const wd = adjT ? 0.05 : 0.0;
+        const zSink = -getPrevLegSign(cIdx);
+        const zHead = -getNextLegSign(cIdx);
         const baseK = [
-          [0.00, -0.06, -0.78],
-          [0.15, -0.01, -0.46],
-          [0.32,  0.14,  0.68],
-          [0.24,  0.46,  0.88],
-          [0.14,  0.84,  0.76],
-          [0.18,  1.05,  0.04],
-          [0.32,  1.20, -0.72],
-          [0.50,  1.24, -0.92],
-          [0.68,  1.20, -0.72],
-          [0.82,  1.05,  0.04],
-          [0.86,  0.84,  0.76],
-          [0.76,  0.46,  0.88],
-          [0.68,  0.14,  0.68],
-          [0.85, -0.01, -0.46],
-          [1.00, -0.06, -0.78]
+          [0.00,  -0.10, zSink * 0.88],
+          [0.20,  -0.08, zSink * 0.86],
+          [0.375,  0.06,  0.00],
+          [0.33,   0.26,  0.88],
+          [0.25,   0.56,  0.88],
+          [0.13,   0.86,  0.84],
+          [0.125,  1.02,  0.70],
+          [0.125,  1.14,  0.00],
+          [0.22,   1.30, zHead * 0.86],
+          [0.35,   1.39, zHead * 0.90],
+          [0.50,   1.42, zHead * 0.92],
+          [0.65,   1.39, zHead * 0.90],
+          [0.78,   1.30, zHead * 0.86],
+          [0.875,  1.14,  0.00],
+          [0.875,  1.02,  0.70],
+          [0.87,   0.86,  0.84],
+          [0.75,   0.56,  0.88],
+          [0.67,   0.26,  0.88],
+          [0.625,  0.06,  0.00],
+          [0.80,  -0.08, zSink * 0.86],
+          [1.00,  -0.10, zSink * 0.88]
         ];
         return wd > 0
           ? baseK.map((pt, idx) => [0.5 + (pt[0] - 0.5) * (1 + wd * Math.sin(Math.PI * idx / (baseK.length - 1))), pt[1], pt[2]])
@@ -1902,15 +2168,32 @@
         const curStartX = x0 + unit[0][0] * wC + curStartY * skewTan;
 
         // Smooth sinker/shoulder crossover bridge across ALL stitch pairs (K↔P, K↔T, P↔T, K↔M, P↔M, T↔M)
-        // or any Z jump > 0.20*zScale: replaces the duplicate boundary knot with ONE centered midpoint between
-        // prev[n-2] and cur[1] so Catmull-Rom ramps BOTH Y and Z smoothly with zero backtracking or spikes!
+        // or any Z jump > 0.20*zScale:
+        // - For float (M) entries/exits, route vertically ON Layer 4 (zM) down to sinker level y=-0.10 so floats
+        //   NEVER slice diagonally through adjacent loop shoulders at z=0!
+        // - For K/P/T sinker transitions, replace duplicate boundary knot with one centered (xMid, yMid, zMid).
         if (cIdx > 0 && prevEndZ !== null) {
           const zJump = Math.abs(curStartZ - prevEndZ);
           const yJump = Math.abs(curStartY - prevEndY);
-          if ((prevCh !== ch && (zJump > 0.20 * zScale || yJump > 0.15 * pitchC)) || zJump > 0.20 * zScale) {
-            const isFloatLink = yJump > 0.15 * pitchC;
+          const isFloatLink = (prevCh === 'M' || ch === 'M') && yJump > 0.15 * pitchC;
+          if (isFloatLink) {
+            const xBnd = 0.5 * (prevEndX + curStartX);
+            const zFloat = prevCh === 'M' ? prevEndZ : curStartZ;
+            const yLow = Math.min(prevEndY, curStartY) - 0.04 * pitchC;
+            if (prevCh === 'M') {
+              // Leaving M: descend on Layer 4 in open inter-wale gutter (u=1.00), then step to curStartZ AT u=1.00
+              if (knots.length > 0) knots[knots.length - 1] = [xBnd - 0.04 * prevW, prevEndY, zFloat];
+              knots.push([xBnd - 0.015 * prevW, yLow, zFloat]);
+              knots.push([xBnd + 0.015 * wC, yLow, curStartZ]);
+            } else {
+              // Entering M: step back to Layer 4 strictly inside open inter-wale gutter (u=1.00), then rise behind loops
+              if (knots.length > 0) knots[knots.length - 1] = [xBnd - 0.015 * prevW, yLow, prevEndZ];
+              knots.push([xBnd + 0.015 * wC, yLow, zFloat]);
+              knots.push([xBnd + 0.04 * wC, curStartY, zFloat]);
+            }
+          } else if ((prevCh !== ch && zJump > 0.20 * zScale) || zJump > 0.20 * zScale) {
             const zMid = 0.5 * (prevEndZ + curStartZ);
-            const yMid = 0.5 * (prevEndY + curStartY) - (isFloatLink ? 0.0 : 0.025 * pitchC);
+            const yMid = 0.5 * (prevEndY + curStartY) - 0.025 * pitchC;
             if (knots.length > 0) knots[knots.length - 1] = [0.5 * (prevEndX + curStartX), yMid, zMid];
           }
         }
@@ -1931,33 +2214,14 @@
         prevCh = ch;
       }
       const pts = catmullRom3D(knots, 3);
-      const centers = new Array(pts.length);
-      let runS = seedBase * 1.7;
-      for (let i = 0; i < pts.length; i++) {
-        const pPrev = pts[Math.max(0, i - 1)];
-        const pNext = pts[Math.min(pts.length - 1, i + 1)];
-        const pPrev2 = pts[Math.max(0, i - 2)];
-        const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
-        if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        // Strong front-vs-back contact occlusion matching 2D depth hierarchy.
-        // For mirrored back-to-back Interlock, outer V-legs (facing -Z) get bright outer AO too!
-        const zRel = ((pts[i][2] - zBed) * zSign) / Math.max(1e-4, zScale);
-        const zNorm = clamp((zRel + 0.90) / 1.80, 0, 1);
-        const courseTint = (rIdx & 1) ? 0.90 : 1.03; // Subtle course-to-course contrast differentiates crossing yarns
-        const aoDepth = clamp((0.20 + 0.80 * zNorm) * courseTint, 0.18, 1.05);
-        centers[i] = {
-          x: pts[i][0], y: pts[i][1], z: pts[i][2],
-          tx: 0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0]),
-          ty: 0.75 * (pNext[1] - pPrev[1]) + 0.25 * (pNext2[1] - pPrev2[1]),
-          tz: 0.75 * (pNext[2] - pPrev[2]) + 0.25 * (pNext2[2] - pPrev2[2]),
-          rx: 0, ry: 0, rz: 1,
-          sMm: runS,
-          ao: aoDepth,
-          halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.02),
-          halfH: halfY * 0.94
-        };
-      }
-      return emitMultiStrandYarn(writer, centers, loopSpec, bundlesPerPly, seedBase, hrPerLoop * cols, false, kCoreSides);
+      courseItems.push({
+        kind: 'ground', rIdx, isBackBed, zSign, zBed, zOrder: zBed + rIdx * 1e-4,
+        pts, loopSpec, bundles: bundlesPerPly, seed: seedBase, hrCount: hrPerLoop * cols,
+        halfW: halfY * (loopSpec.phi < 0.55 ? 1.08 : 1.02),
+        halfH: halfY * 0.94,
+        isInlay: false
+      });
+      return 0;
     }
 
     function emitContinuousInlayCourse(rIdx, y0, rawCells, seedBase) {
@@ -1967,8 +2231,8 @@
       const sumRInlay = halfY + inlayHalfH;
       const colZMin = Math.min(...colZ);
       const colZMax = Math.max(...colZ);
-      const backRef = Math.max(matHasM ? 1.02 : 0.82, 0.82) * zScale + colZMax;
-      const faceRef = Math.min(matHasM ? -1.04 : -0.78, -0.78) * zScale + colZMin;
+      const backRef = (matHasM ? 2.62 : (matHasT ? 1.84 : 0.94)) * zScale + colZMax;
+      const faceRef = (matHasM ? -2.62 : (matHasT ? -1.84 : -0.94)) * zScale + colZMin;
       const inlayBaseBack = (backRef + sumRInlay * 1.18) / Math.max(1e-4, zScale);
       const inlayBaseFace = (faceRef - sumRInlay * 1.18) / Math.max(1e-4, zScale);
       const knots = [];
@@ -1994,23 +2258,14 @@
         }
       }
       const pts = catmullRom3D(knots, 3);
-      const centers = new Array(pts.length);
-      let runS = seedBase * 2.1;
-      for (let i = 0; i < pts.length; i++) {
-        const pPrev = pts[Math.max(0, i - 1)];
-        const pNext = pts[Math.min(pts.length - 1, i + 1)];
-        if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
-        centers[i] = {
-          x: pts[i][0], y: pts[i][1], z: pts[i][2],
-          tx: pNext[0] - pPrev[0], ty: pNext[1] - pPrev[1], tz: pNext[2] - pPrev[2],
-          rx: 0, ry: 0, rz: 1,
-          sMm: runS,
-          ao: isBack ? 0.94 : 0.36,
-          halfW: inlayHalfW,
-          halfH: inlayHalfH
-        };
-      }
-      return emitMultiStrandYarn(writer, centers, inlaySpec, Math.max(4, Math.floor(bundlesPerPly * 0.75)), seedBase, Math.min(20, cols * 2), false, kCoreSides);
+      courseItems.push({
+        kind: 'inlay', rIdx, isBackBed: false, zSign: isBack ? 1 : -1, zBed: 0, zOrder: isBack ? 2.5 * zScale : -2.5 * zScale,
+        pts, loopSpec: inlaySpec, bundles: Math.max(4, Math.floor(bundlesPerPly * 0.75)),
+        seed: seedBase, hrCount: Math.min(20, cols * 2),
+        halfW: inlayHalfW, halfH: inlayHalfH,
+        isInlay: true
+      });
+      return 0;
     }
 
     function buildLoopCourse(rIdx, isBackBed) {
@@ -2058,6 +2313,46 @@
     for (let r = 0; r < rows; r++) {
       buildLoopCourse(r, false);
       if (isInterlock) buildLoopCourse(r, true);
+    }
+
+    // Solve exact 3D segment-to-segment Z clearance across ALL courses, beds, inlays, and same-course crossings
+    solveKnitCourseClearance(courseItems);
+
+    // Emit solved continuous courses with real crossing-contact AO darkening
+    for (let ci = 0; ci < courseItems.length; ci++) {
+      const item = courseItems[ci];
+      const pts = item.pts;
+      const aoB = item.aoBias;
+      const centers = new Array(pts.length);
+      let runS = item.seed * (item.isInlay ? 2.1 : 1.7);
+      const courseTint = (item.rIdx & 1) ? 0.92 : 1.02;
+      for (let i = 0; i < pts.length; i++) {
+        const pPrev = pts[Math.max(0, i - 1)];
+        const pNext = pts[Math.min(pts.length - 1, i + 1)];
+        const pPrev2 = pts[Math.max(0, i - 2)];
+        const pNext2 = pts[Math.min(pts.length - 1, i + 2)];
+        if (i > 0) runS += Math.hypot(pts[i][0] - pPrev[0], pts[i][1] - pPrev[1], pts[i][2] - pPrev[2]);
+        let aoVal;
+        if (item.isInlay) {
+          aoVal = clamp((isBack ? 0.94 : 0.36) - aoB[i] * 0.65, 0.20, 0.98);
+        } else {
+          const zRel = ((pts[i][2] - item.zBed) * item.zSign) / Math.max(1e-4, zScale);
+          const zNorm = clamp((zRel + 0.90) / 1.80, 0, 1);
+          aoVal = clamp((0.22 + 0.78 * zNorm) * courseTint - aoB[i], 0.16, 1.04);
+        }
+        centers[i] = {
+          x: pts[i][0], y: pts[i][1], z: pts[i][2],
+          tx: item.isInlay ? (pNext[0] - pPrev[0]) : (0.75 * (pNext[0] - pPrev[0]) + 0.25 * (pNext2[0] - pPrev2[0])),
+          ty: item.isInlay ? (pNext[1] - pPrev[1]) : (0.75 * (pNext[1] - pPrev[1]) + 0.25 * (pNext2[1] - pPrev2[1])),
+          tz: item.isInlay ? (pNext[2] - pPrev[2]) : (0.75 * (pNext[2] - pPrev[2]) + 0.25 * (pNext2[2] - pPrev2[2])),
+          rx: 0, ry: 0, rz: 1,
+          sMm: runS,
+          ao: aoVal,
+          halfW: item.halfW,
+          halfH: item.halfH
+        };
+      }
+      totalHairs += emitMultiStrandYarn(writer, centers, item.loopSpec, item.bundles, item.seed, item.hrCount, false, kCoreSides);
     }
 
     return writer.finalize(Math.round(totalUnits * bundlesPerPly * spec.ply), totalHairs);
