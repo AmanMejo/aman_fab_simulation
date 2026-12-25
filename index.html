@@ -3895,8 +3895,8 @@
           <div class="text-[11px] uppercase tracking-wider text-sky-400 font-medium">Evenness &amp; Coloration</div>
           <div class="grid grid-cols-12 gap-2 items-center">
             <label for="ctrl-cvm" class="col-span-4 text-xs text-slate-300">Evenness CV_m%</label>
-            <input id="ctrl-cvm" type="range" min="8" max="25" step="0.1" class="col-span-5 h-1.5 cursor-pointer" />
-            <input id="num-cvm" type="number" min="8" max="25" step="0.1" aria-label="Evenness CVm Percent" class="col-span-3 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-right text-slate-100" />
+            <input id="ctrl-cvm" type="range" min="0.5" max="25" step="0.1" class="col-span-5 h-1.5 cursor-pointer" />
+            <input id="num-cvm" type="number" min="0.5" max="25" step="0.1" aria-label="Evenness CVm Percent" class="col-span-3 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-right text-slate-100" />
             <span id="val-cvm" class="hidden">11.5%</span>
           </div>
           <div class="grid grid-cols-12 gap-2 items-center">
@@ -16221,6 +16221,79 @@
         filament:     { name: 'Filament',      phi: 0.82, hair: 0.0, wrapper: false, defaultTpm: 120 }
       };
 
+      const FIBER_ALLOWED_SPINS = {
+        cotton:    ['ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet'],
+        wool:      ['ring_combed', 'ring_carded', 'compact_ring'],
+        linen:     ['ring_combed', 'ring_carded', 'compact_ring'],
+        silk:      ['filament', 'ring_combed', 'compact_ring'],
+        polyester: ['filament', 'ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet'],
+        viscose:   ['filament', 'ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet'],
+        nylon:     ['filament', 'ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet']
+      };
+      const FIBER_DEFAULTS = {
+        cotton:    { dtex: 1.50, staple: 30, hair: 4.5, cvm: 11.5 },
+        polyester: { dtex: 1.40, staple: 38, hair: 1.8, cvm: 9.5 },
+        wool:      { dtex: 3.60, staple: 65, hair: 7.2, cvm: 14.5 },
+        linen:     { dtex: 2.60, staple: 45, hair: 3.4, cvm: 16.0 },
+        silk:      { dtex: 1.20, staple: 60, hair: 0.0, cvm: 2.2 },
+        viscose:   { dtex: 1.50, staple: 38, hair: 2.2, cvm: 10.0 },
+        nylon:     { dtex: 1.80, staple: 42, hair: 0.8, cvm: 7.5 }
+      };
+      function getAllowedSpins(fiber1, fiber2, blendPct) {
+        const bp = clamp(Number.isFinite(Number(blendPct)) ? Number(blendPct) : 100, 0, 100);
+        const a1 = FIBER_ALLOWED_SPINS[fiber1] || FIBER_ALLOWED_SPINS.cotton;
+        if (bp >= 99.5 || !fiber2 || fiber2 === fiber1) return a1.slice();
+        const a2 = FIBER_ALLOWED_SPINS[fiber2] || FIBER_ALLOWED_SPINS.polyester;
+        if (bp <= 0.5) return a2.slice();
+        const inter = a1.filter(k => a2.includes(k));
+        return inter.length > 0 ? inter : ['ring_combed', 'compact_ring'];
+      }
+      function sanitizeFiberSpin(fiber1, fiber2, blendPct, spinKey) {
+        const allowed = getAllowedSpins(fiber1, fiber2, blendPct);
+        return allowed.includes(spinKey) ? spinKey : allowed[0];
+      }
+      function syncSpinSelectOptions(selEl, fiber1, fiber2, blendPct) {
+        if (!selEl) return;
+        const allowed = getAllowedSpins(fiber1, fiber2, blendPct);
+        Array.from(selEl.options).forEach(opt => {
+          const ok = allowed.includes(opt.value);
+          opt.disabled = !ok;
+          const base = (SPIN_SYSTEMS[opt.value] && SPIN_SYSTEMS[opt.value].name) || opt.value;
+          opt.textContent = ok ? base : `${base} (N/A)`;
+        });
+      }
+      function enforceYarnRules(target, prevSpin) {
+        if (!target) return;
+        const f1 = target.fiber1 || 'cotton';
+        const f2 = target.fiber2 || 'polyester';
+        const bp = target.blendPct !== undefined ? target.blendPct : 100;
+        const nextSpin = sanitizeFiberSpin(f1, f2, bp, target.spin);
+        if (nextSpin !== target.spin) {
+          target.spin = nextSpin;
+          if (SPIN_SYSTEMS[nextSpin]) target.phi = SPIN_SYSTEMS[nextSpin].phi;
+        }
+        const isFil = target.spin === 'filament';
+        if (isFil) {
+          target.hair = 0;
+          target.slub = false;
+          target.slubOnSlub = false;
+          if (prevSpin !== 'filament') {
+            if (target.cvm > 3.5) target.cvm = 2.2;
+            if (target.singleTpm > 500) target.singleTpm = 120;
+          }
+        } else if (prevSpin === 'filament') {
+          const fd = FIBER_DEFAULTS[f1];
+          const sys = SPIN_SYSTEMS[target.spin];
+          if (target.hair === 0) target.hair = sys ? sys.hair : (fd ? fd.hair : 4.2);
+          if (target.cvm < 5.0) target.cvm = fd ? fd.cvm : 11.5;
+          if (target.singleTpm < 250) target.singleTpm = sys ? sys.defaultTpm : 820;
+        }
+        if ((target.spin === 'rotor' || target.spin === 'air_jet') && target.staple > 45) {
+          target.staple = 45;
+        }
+        if (target.ply <= 1 && target.colorMode === 'marled') target.colorMode = 'solid';
+      }
+
       const PRESETS = [
         {
           label: '30s Combed Cotton',
@@ -16240,7 +16313,7 @@
         },
         {
           label: '150D Poly Filament',
-          patch: { fiber1: 'polyester', fiber2: 'nylon', blendPct: 100, dtex: 2.00, staple: 60, tex: 16.67, spin: 'filament', phi: 0.82, hair: 0.0, singleTpm: 120, singleDir: 'Z', plyTpm: 90, plyDir: 'S', ply: 1, customPly: false, cvm: 8.2, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false, colorMode: 'solid', melPct: 0, color1: '#38bdf8', color2: '#0f172a' }
+          patch: { fiber1: 'polyester', fiber2: 'nylon', blendPct: 100, dtex: 2.00, staple: 60, tex: 16.67, spin: 'filament', phi: 0.82, hair: 0.0, singleTpm: 120, singleDir: 'Z', plyTpm: 90, plyDir: 'S', ply: 1, customPly: false, cvm: 2.2, slub: false, slubDia: 1.8, slubLen: 1.6, slubOnSlub: false, colorMode: 'solid', melPct: 0, color1: '#38bdf8', color2: '#0f172a' }
         }
       ];
 
@@ -16564,14 +16637,24 @@
         if (s.customPly && ply > 1) {
           const bad = plies.find(p =>
             ((p.spin === 'ring_carded' || p.spin === 'ring_combed' || p.spin === 'compact_ring') && p.nf < 35) ||
-            (p.spin === 'rotor' && p.nf < 100)
+            (p.spin === 'rotor' && p.nf < 100) ||
+            (p.spin === 'air_jet' && p.nf < 65) ||
+            (p.spin !== 'filament' && (p.singleTpm || 0) < 80)
           );
-          if (bad) spinnability = { ok: false, msg: `Ply low Nf (${bad.nf.toFixed(1)})` };
+          if (bad) {
+            if (bad.spin === 'air_jet' && bad.nf < 65) spinnability = { ok: false, msg: `Ply low Nf (${bad.nf.toFixed(1)} < 65 Air-Jet)` };
+            else if (bad.spin !== 'filament' && (bad.singleTpm || 0) < 80) spinnability = { ok: false, msg: `Low ply twist (${Math.round(bad.singleTpm || 0)} < 80 TPM)` };
+            else spinnability = { ok: false, msg: `Ply low Nf (${bad.nf.toFixed(1)})` };
+          }
         } else {
           if ((s.spin === 'ring_carded' || s.spin === 'ring_combed' || s.spin === 'compact_ring') && nfTotal < 35) {
             spinnability = { ok: false, msg: `Low Nf (${nfTotal.toFixed(1)} < 35 Ring min)` };
           } else if (s.spin === 'rotor' && nfTotal < 100) {
             spinnability = { ok: false, msg: `Low Nf (${nfTotal.toFixed(1)} < 100 Rotor min)` };
+          } else if (s.spin === 'air_jet' && nfTotal < 65) {
+            spinnability = { ok: false, msg: `Low Nf (${nfTotal.toFixed(1)} < 65 Air-Jet min)` };
+          } else if (s.spin !== 'filament' && singleTpm < 80) {
+            spinnability = { ok: false, msg: `Low staple twist (${Math.round(singleTpm)} < 80 TPM)` };
           }
         }
 
@@ -16909,6 +16992,7 @@
           patch.sosShift = clamp(pVals[7], -50, 50);
         }
 
+        enforceYarnRules(patch, patch.spin);
         return { patch };
       }
 
@@ -18450,12 +18534,22 @@
         };
         $('ctrl-tex').value = state.tex;
         setNum('num-tex', Number(state.tex).toFixed(2).replace(/\.?0+$/, ''));
+        syncSpinSelectOptions($('ctrl-spin'), state.fiber1, state.fiber2, state.blendPct);
+        state.spin = sanitizeFiberSpin(state.fiber1, state.fiber2, state.blendPct, state.spin);
         $('ctrl-spin').value = state.spin;
+        const isFilUI = state.spin === 'filament';
+        if (isFilUI) {
+          state.hair = 0;
+          state.slub = false;
+          state.slubOnSlub = false;
+        }
 
         $('ctrl-phi').value = state.phi;
         setNum('num-phi', state.phi.toFixed(2));
         $('val-phi').textContent = state.phi.toFixed(2);
         $('ctrl-hair').value = state.hair;
+        $('ctrl-hair').disabled = isFilUI;
+        if ($('num-hair')) $('num-hair').disabled = isFilUI;
         setNum('num-hair', state.hair.toFixed(1));
         $('val-hair').textContent = state.hair.toFixed(1);
 
@@ -18467,9 +18561,18 @@
         $('ctrl-dtex').value = state.dtex;
         setNum('num-dtex', state.dtex.toFixed(2));
         $('val-dtex').textContent = state.dtex.toFixed(2);
+        const stpMax = (state.spin === 'rotor' || state.spin === 'air_jet') ? '45' : '80';
+        $('ctrl-staple').max = stpMax;
+        $('ctrl-staple').disabled = isFilUI;
         $('ctrl-staple').value = state.staple;
-        setNum('num-staple', Math.round(state.staple));
-        $('val-staple').textContent = `${Math.round(state.staple)} mm`;
+        if ($('num-staple')) {
+          $('num-staple').max = stpMax;
+          $('num-staple').disabled = isFilUI;
+          $('num-staple').placeholder = isFilUI ? '∞' : '30';
+          if (isFilUI) $('num-staple').value = '';
+          else setNum('num-staple', Math.round(state.staple));
+        }
+        $('val-staple').textContent = isFilUI ? '∞ (Cont.)' : `${Math.round(state.staple)} mm`;
 
         $('ctrl-single-tpm').value = state.singleTpm;
         setNum('num-single-tpm', Math.round(state.singleTpm));
@@ -18480,6 +18583,9 @@
         setNum('num-cvm', state.cvm.toFixed(1));
         $('val-cvm').textContent = `${state.cvm.toFixed(1)}%`;
         $('ctrl-slub').checked = state.slub;
+        $('ctrl-slub').disabled = isFilUI;
+        const slubLblEl = $('ctrl-slub').closest('label');
+        if (slubLblEl) slubLblEl.title = isFilUI ? 'Draft-zone slubs apply to staple-spun yarns' : '';
         $('slub-subpanel').classList.toggle('hidden', !state.slub);
         $('slub-subpanel').classList.toggle('block', state.slub);
         $('ctrl-slub-dia').value = state.slubDia;
@@ -18690,26 +18796,64 @@
         bindNum('num-blend', 'blendPct', 0, 100, Math.round);
         bindNum('num-dtex', 'dtex', 0.8, 6.0, v => +v.toFixed(2));
         bindNum('num-staple', 'staple', 15, 80, Math.round);
-        bindNum('num-cvm', 'cvm', 8, 25, v => +v.toFixed(1));
+        bindNum('num-cvm', 'cvm', 0.5, 35, v => +v.toFixed(1));
         bindNum('num-melpct', 'melPct', 0, 100, Math.round);
 
         bindRange('ctrl-tex', 'tex');
         bindNum('num-tex', 'tex', 2, 300, v => +v.toFixed(2));
 
         $('ctrl-spin').addEventListener('change', (e) => {
-          const sys = SPIN_SYSTEMS[e.target.value];
-          state.spin = e.target.value;
+          const prevSpin = state.spin;
+          const validSpin = sanitizeFiberSpin(state.fiber1, state.fiber2, state.blendPct, e.target.value);
+          const sys = SPIN_SYSTEMS[validSpin];
+          state.spin = validSpin;
           state.phi = sys.phi;
-          state.hair = sys.hair;
-          if (e.target.value === 'filament') state.singleTpm = sys.defaultTpm;
+          if (validSpin !== 'filament') state.hair = sys.hair;
+          enforceYarnRules(state, prevSpin);
           syncUI();
         });
 
         bindRange('ctrl-phi', 'phi');
         bindRange('ctrl-hair', 'hair');
-        $('ctrl-fiber1').addEventListener('change', (e) => { state.fiber1 = e.target.value; syncUI(); });
-        $('ctrl-fiber2').addEventListener('change', (e) => { state.fiber2 = e.target.value; syncUI(); });
+        $('ctrl-fiber1').addEventListener('change', (e) => {
+          const prevSpin = state.spin;
+          state.fiber1 = e.target.value;
+          const fd = FIBER_DEFAULTS[state.fiber1];
+          if (fd) {
+            state.dtex = fd.dtex;
+            state.staple = fd.staple;
+            if (state.fiber1 === 'silk') {
+              state.spin = 'filament';
+              state.phi = SPIN_SYSTEMS.filament.phi;
+              state.hair = 0;
+              state.cvm = 2.2;
+              if (state.singleTpm > 500) state.singleTpm = 180;
+            } else {
+              state.spin = sanitizeFiberSpin(state.fiber1, state.fiber2, state.blendPct, state.spin);
+              if (state.spin !== 'filament') {
+                state.hair = fd.hair;
+                if (prevSpin === 'filament') state.cvm = fd.cvm;
+              }
+            }
+          }
+          enforceYarnRules(state, prevSpin);
+          syncUI();
+        });
+        $('ctrl-fiber2').addEventListener('change', (e) => {
+          const prevSpin = state.spin;
+          state.fiber2 = e.target.value;
+          enforceYarnRules(state, prevSpin);
+          syncUI();
+        });
         bindRange('ctrl-blend', 'blendPct');
+        ['ctrl-blend', 'num-blend'].forEach(id => {
+          const node = $(id);
+          if (node) node.addEventListener('change', () => {
+            const prevSpin = state.spin;
+            enforceYarnRules(state, prevSpin);
+            syncUI();
+          });
+        });
         bindRange('ctrl-dtex', 'dtex');
         bindRange('ctrl-staple', 'staple');
 
@@ -18735,6 +18879,7 @@
               state.plyDir = state.singleDir === 'Z' ? 'S' : 'Z';
               state.plyTpm = clamp(Math.round(state.singleTpm * 0.7), 0, 2000);
             }
+            if (nextPly <= 1 && state.colorMode === 'marled') state.colorMode = 'solid';
             syncUI();
           });
         });
@@ -18754,7 +18899,11 @@
         });
 
         bindRange('ctrl-cvm', 'cvm');
-        $('ctrl-slub').addEventListener('change', (e) => { state.slub = e.target.checked; syncUI(); });
+        $('ctrl-slub').addEventListener('change', (e) => {
+          if (state.spin === 'filament') { state.slub = false; state.slubOnSlub = false; syncUI(); return; }
+          state.slub = e.target.checked;
+          syncUI();
+        });
         bindRange('ctrl-slub-dia', 'slubDia');
         bindRange('ctrl-slub-len', 'slubLen');
         bindRange('ctrl-slub-pause', 'slubPause');
@@ -18768,7 +18917,15 @@
         bindRange('ctrl-sos-shift', 'sosShift');
 
         bindRange('ctrl-zoom', 'zoom');
-        $('ctrl-colormode').addEventListener('change', (e) => { state.colorMode = e.target.value; syncUI(); });
+        $('ctrl-colormode').addEventListener('change', (e) => {
+          state.colorMode = e.target.value;
+          if (state.colorMode === 'marled' && state.ply <= 1) {
+            state.ply = 2;
+            state.plyDir = state.singleDir === 'Z' ? 'S' : 'Z';
+            if (state.plyTpm <= 0) state.plyTpm = clamp(Math.round(state.singleTpm * 0.7), 0, 2000);
+          }
+          syncUI();
+        });
         bindRange('ctrl-melpct', 'melPct');
         $('ctrl-color1').addEventListener('input', (e) => { state.color1 = e.target.value; syncUI(false, false); });
         $('ctrl-color2').addEventListener('input', (e) => { state.color2 = e.target.value; syncUI(false, false); });

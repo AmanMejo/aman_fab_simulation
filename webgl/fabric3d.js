@@ -521,15 +521,40 @@
     return localComputeOzkayaHddp(params);
   }
 
+  const FIBER_ALLOWED_SPINS = {
+    cotton:    ['ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet'],
+    wool:      ['ring_combed', 'ring_carded', 'compact_ring'],
+    linen:     ['ring_combed', 'ring_carded', 'compact_ring'],
+    silk:      ['filament', 'ring_combed', 'compact_ring'],
+    polyester: ['filament', 'ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet'],
+    viscose:   ['filament', 'ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet'],
+    nylon:     ['filament', 'ring_combed', 'ring_carded', 'compact_ring', 'rotor', 'air_jet']
+  };
+  function sanitizeFiberSpinLocal(fiber1, fiber2, blendPct, spinKey) {
+    if (root && root.TextileWebGL2 && typeof root.TextileWebGL2.sanitizeFiberSpin === 'function') {
+      return root.TextileWebGL2.sanitizeFiberSpin(fiber1, fiber2, blendPct, spinKey);
+    }
+    const bp = clamp(fin(blendPct, 100), 0, 100);
+    const a1 = FIBER_ALLOWED_SPINS[fiber1] || FIBER_ALLOWED_SPINS.cotton;
+    let allowed = a1;
+    if (bp < 99.5 && fiber2 && fiber2 !== fiber1) {
+      const a2 = FIBER_ALLOWED_SPINS[fiber2] || FIBER_ALLOWED_SPINS.polyester;
+      allowed = bp <= 0.5 ? a2 : a1.filter(s => a2.includes(s));
+      if (!allowed.length) allowed = ['ring_combed', 'compact_ring'];
+    }
+    return allowed.includes(spinKey) ? spinKey : allowed[0];
+  }
+
   function normalizeYarnSpec(raw, defaults) {
     const def = defaults || {};
     const fiber1 = String(raw.fiber1 || def.fiber1 || 'cotton');
     const fiber2 = String(raw.fiber2 || def.fiber2 || 'polyester');
-    const spin = String(raw.spin || def.spin || 'ring_combed');
+    const blendPct = clamp(fin(raw.blendPct, fin(def.blendPct, 100)), 0, 100);
+    const spinRaw = String(raw.spin || def.spin || 'ring_combed');
+    const spin = sanitizeFiberSpinLocal(fiber1, fiber2, blendPct, spinRaw);
     const sp = getSpinProfile(spin);
     const f1 = getFiberOptic(fiber1);
     const f2 = getFiberOptic(fiber2);
-    const blendPct = clamp(fin(raw.blendPct, fin(def.blendPct, 100)), 0, 100);
     const w1 = blendPct / 100;
     const rhoF = 1 / ((w1 / f1.rho) + ((1 - w1) / f2.rho));
     const phi = clamp(fin(raw.phi, fin(def.phi, sp.phi)), 0.35, 0.85);
@@ -549,10 +574,12 @@
     const color1 = hexToRgb01(raw.color1 !== undefined ? raw.color1 : def.color1, [0.16, 0.28, 0.46]);
     const color2 = hexToRgb01(raw.color2 !== undefined ? raw.color2 : def.color2, [0.85, 0.82, 0.75]);
     const color3 = thirdMarledColor01(color1, color2);
-    const colorMode = (raw.colorMode || def.colorMode || 'solid');
+    const colorModeRaw = (raw.colorMode || def.colorMode || 'solid');
+    const colorMode = (ply <= 1 && colorModeRaw === 'marled') ? 'solid' : colorModeRaw;
     const melangePct = clamp(fin(raw.melangePct, fin(def.melangePct, 25)), 0, 100);
     const dtex = clamp(fin(raw.dtex, fin(def.dtex, 1.5)), 0.8, 6.0);
-    const staple = clamp(fin(raw.staple, fin(def.staple, fiber1 === 'wool' ? 42 : 30)), 15, 80);
+    const stapleRaw = clamp(fin(raw.staple, fin(def.staple, fiber1 === 'wool' ? 42 : 30)), 15, 80);
+    const staple = (spin === 'rotor' || spin === 'air_jet') ? Math.min(45, stapleRaw) : stapleRaw;
 
     const spec = {
       fiber1, fiber2, blendPct, spin, sp, f1, f2,
@@ -561,7 +588,7 @@
       plyTpm, plyDir, plyDirSign: plyDir === 'S' ? -1 : 1,
       hair, cvm, dtex, staple,
       color1, color2, color3, colorMode, melangePct,
-      slub: !!(raw.slub !== undefined ? raw.slub : def.slub),
+      slub: spin === 'filament' ? false : !!(raw.slub !== undefined ? raw.slub : def.slub),
       slubDia: clamp(fin(raw.slubDia, fin(def.slubDia, 1.8)), 1.2, 4.0),
       slubLen: clamp(fin(raw.slubLen, fin(def.slubLen, 1.6)), 0.4, 40.0),
       slubPause: clamp(fin(raw.slubPause, fin(def.slubPause, 2.8)), 0.6, 60.0),
