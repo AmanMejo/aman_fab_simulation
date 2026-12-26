@@ -1265,21 +1265,41 @@
     });
   }
 
+  function srgbChanToLin(c) {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  function linChanToSrgb(c) {
+    return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(Math.max(0, c), 1 / 2.4) - 0.055;
+  }
+
   function sanitizeColorSeq(arr) {
     if (!Array.isArray(arr) || arr.length === 0) return null;
-    const out = arr.slice(0, 64).map(c => hexToRgb01(c, null)).filter(Boolean);
+    const out = arr.slice(0, 1344).map(c => hexToRgb01(c, null)).filter(Boolean);
     return out.length > 0 ? out : null;
   }
 
   function sanitizeColorGrid(grid) {
     if (!Array.isArray(grid) || grid.length === 0) return null;
     const out = [];
-    for (let r = 0; r < Math.min(64, grid.length); r++) {
+    for (let r = 0; r < Math.min(1344, grid.length); r++) {
       const row = grid[r];
       if (!Array.isArray(row) || row.length === 0) continue;
       out.push(row.slice(0, 16).map(c => hexToRgb01(c, [0.5, 0.5, 0.6])));
     }
     return out.length > 0 ? out : null;
+  }
+
+  function sanitizeFeederAssign(raw, ryHint) {
+    if (!raw || (!Array.isArray(raw) && !ArrayBuffer.isView(raw))) return null;
+    const n = raw.length | 0;
+    if (n <= 0) return null;
+    const len = Math.min(1344, ryHint > 0 ? Math.min(n, ryHint) : n);
+    const out = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      const v = raw[i];
+      out[i] = Number.isFinite(v) ? clamp(v | 0, 0, 15) : 0;
+    }
+    return out;
   }
 
   function sanitizeWovenMatrix(rawMat) {
@@ -1431,8 +1451,23 @@
     const m = String(mode || '').trim().toLowerCase();
     if (m === 'w' || m === 'woven' || m === 'weave') return 'w';
     if (m === 'k' || m === 'knit' || m === 'knitted') return 'k';
+    if (m === 'c8') return 'c8';
+    if (m === 'c16') return 'c16';
     if (m === 'c' || m === 'color' || m === 'color-grid' || m === 'palette' || m === 'col') return 'c';
     return null;
+  }
+
+  function toPaletteIndex(val, maxIdx, unsetVal) {
+    if (val === null || val === undefined || val === '' || val === '_' || val === -1 || val === unsetVal || val === 0xFFFF) return unsetVal;
+    if (typeof val === 'number') {
+      if (!Number.isFinite(val) || val < 0 || val > maxIdx) return unsetVal;
+      return val | 0;
+    }
+    const s = String(val).trim().toLowerCase();
+    if (s === '_' || s === '-1' || !s) return unsetVal;
+    const n = maxIdx <= 15 && /^[0-9a-f]$/.test(s) ? parseInt(s, 16) : parseInt(s, 10);
+    if (Number.isFinite(n) && n >= 0 && n <= maxIdx) return n | 0;
+    return unsetVal;
   }
 
   function toJacquardChar(val, modeTag) {
@@ -1487,6 +1522,23 @@
       return typeof data === 'string' ? data.charAt(idx) : data[idx];
     };
     if (!is2D && data.length !== undefined && data.length < total) return null;
+
+    // c8 (1 byte/cell, 0..254, 0xFF unset) and c16 (2 bytes LE/cell, 0..4095, 0xFFFF unset)
+    if (modeTag === 'c8') {
+      const bytes = new Uint8Array(total);
+      for (let i = 0; i < total; i++) bytes[i] = toPaletteIndex(getAt(i), 254, 0xFF);
+      return 'B64:' + width + 'x' + height + ':c8:' + base64EncodeBytes(bytes);
+    }
+    if (modeTag === 'c16') {
+      const bytes = new Uint8Array(total * 2);
+      for (let i = 0; i < total; i++) {
+        const v = toPaletteIndex(getAt(i), 4095, 0xFFFF);
+        const o = i << 1;
+        bytes[o] = v & 0xFF;
+        bytes[o + 1] = (v >>> 8) & 0xFF;
+      }
+      return 'B64:' + width + 'x' + height + ':c16:' + base64EncodeBytes(bytes);
+    }
 
     // Try RLE1 first; fallback to B64: immediately when length exceeds 300000 chars
     const runs = [];
@@ -1548,7 +1600,7 @@
     if (!s) return null;
 
     if (s.startsWith('B64:')) {
-      const m = /^B64:(\d+)x(\d+):([wkc]):([A-Za-z0-9+/=\s]*)$/.exec(s);
+      const m = /^B64:(\d+)x(\d+):(c16|c8|w|k|c):([A-Za-z0-9+/=\s]*)$/.exec(s);
       if (!m) return null;
       const rx = Number(m[1]);
       const ry = Number(m[2]);
@@ -1557,6 +1609,27 @@
       const total = rx * ry;
       const bytes = base64DecodeBytes(m[4]);
       if (!bytes) return null;
+      if (modeTag === 'c8') {
+        if (bytes.length < total) return null;
+        const out = new Uint8Array(total);
+        for (let i = 0; i < total; i++) {
+          const v = bytes[i];
+          out[i] = v <= 254 ? v : 0xFF;
+        }
+        out._jqNorm = true;
+        return { rx, ry, data: out };
+      }
+      if (modeTag === 'c16') {
+        if (bytes.length < total * 2) return null;
+        const out = new Uint16Array(total);
+        for (let i = 0; i < total; i++) {
+          const o = i << 1;
+          const v = bytes[o] | (bytes[o + 1] << 8);
+          out[i] = v <= 4095 ? v : 0xFFFF;
+        }
+        out._jqNorm = true;
+        return { rx, ry, data: out };
+      }
       const out = new Array(total);
       if (modeTag === 'w') {
         if (bytes.length < ((total + 7) >> 3)) return null;
@@ -1600,7 +1673,9 @@
         else modeTag = 'w';
       }
       const tokens = body.split(',');
-      const out = new Array(total);
+      const isC8 = modeTag === 'c8';
+      const isC16 = modeTag === 'c16';
+      const out = isC16 ? new Uint16Array(total) : (isC8 ? new Uint8Array(total) : new Array(total));
       let pos = 0;
       for (let ti = 0; ti < tokens.length; ti++) {
         const tok = tokens[ti];
@@ -1615,28 +1690,48 @@
           if (!Number.isInteger(count) || count < 1 || count > total) return null;
           chRaw = tok.slice(star + 1);
         }
-        if (chRaw.length !== 1) return null;
         if (pos + count > total) return null;
         let val;
-        if (modeTag === 'w') {
-          if (chRaw !== '0' && chRaw !== '1') return null;
-          val = chRaw;
-        } else if (modeTag === 'k') {
-          const up = chRaw.toUpperCase();
-          if (!Object.prototype.hasOwnProperty.call(KNIT_CHAR_TO_CODE, up)) return null;
-          val = up;
-        } else {
+        if (isC8 || isC16) {
           if (chRaw === '_') {
-            val = -1;
+            val = isC16 ? 0xFFFF : 0xFF;
           } else {
-            const lc = chRaw.toLowerCase();
-            if (!/^[0-9a-f]$/.test(lc)) return null;
-            val = parseInt(lc, 16);
+            if (!/^\d+$/.test(chRaw)) return null;
+            const n = Number(chRaw);
+            if (!Number.isInteger(n) || n < 0) return null;
+            if (isC8) {
+              if (n === 0xFF) val = 0xFF;
+              else if (n <= 254) val = n;
+              else return null;
+            } else {
+              if (n === 0xFFFF) val = 0xFFFF;
+              else if (n <= 4095) val = n;
+              else return null;
+            }
+          }
+        } else {
+          if (chRaw.length !== 1) return null;
+          if (modeTag === 'w') {
+            if (chRaw !== '0' && chRaw !== '1') return null;
+            val = chRaw;
+          } else if (modeTag === 'k') {
+            const up = chRaw.toUpperCase();
+            if (!Object.prototype.hasOwnProperty.call(KNIT_CHAR_TO_CODE, up)) return null;
+            val = up;
+          } else {
+            if (chRaw === '_') {
+              val = -1;
+            } else {
+              const lc = chRaw.toLowerCase();
+              if (!/^[0-9a-f]$/.test(lc)) return null;
+              val = parseInt(lc, 16);
+            }
           }
         }
         for (let k = 0; k < count; k++) out[pos++] = val;
       }
       if (pos !== total) return null;
+      if (isC8 || isC16) out._jqNorm = true;
       return { rx, ry, data: out };
     }
 
@@ -1750,71 +1845,90 @@
     return null;
   }
 
+  function ccIdxAt(cc, off) {
+    if (!cc) return -1;
+    const raw = cc.indices[off];
+    if (raw === cc.unsetVal || raw < 0 || raw >= cc.palette.length) return -1;
+    return raw;
+  }
+
   function resolveCellColorOverride(rawIndices, rawPalette, rxHint, ryHint) {
     if (!rawIndices || !Array.isArray(rawPalette) || rawPalette.length === 0) return null;
-    const palette = rawPalette.slice(0, 16).map(c => hexToRgb01(c, [0.5, 0.5, 0.6]));
-    if (rawIndices instanceof Int8Array && rawIndices._jqNorm === true) {
-      const rx = rxHint | 0;
-      const ry = ryHint | 0;
-      if (rx >= 1 && ry >= 1 && rx <= JACQUARD_MAX_DIM && ry <= JACQUARD_MAX_DIM && rawIndices.length === rx * ry) {
-        return { indices: rawIndices, palette, rx, ry };
-      }
+    const palette = rawPalette.slice(0, 4096).map(c => hexToRgb01(c, [0.5, 0.5, 0.6]));
+    const rxH = rxHint | 0;
+    const ryH = ryHint | 0;
+    if (rxH >= 1 && ryH >= 1 && rxH <= JACQUARD_MAX_DIM && ryH <= JACQUARD_MAX_DIM && rawIndices._jqNorm === true && rawIndices.length === rxH * ryH) {
+      if (rawIndices instanceof Uint16Array) return { indices: rawIndices, palette, rx: rxH, ry: ryH, unsetVal: 0xFFFF };
+      if (rawIndices instanceof Uint8Array) return { indices: rawIndices, palette, rx: rxH, ry: ryH, unsetVal: 0xFF };
+      if (rawIndices instanceof Int8Array) return { indices: rawIndices, palette, rx: rxH, ry: ryH, unsetVal: -1 };
     }
     const palLen = palette.length;
+    const isLegacy16 = palLen <= 16;
     const parseCell = (v) => {
-      if (v === null || v === undefined || v === '_' || v === -1 || v === 0xFF) return -1;
+      if (v === null || v === undefined || v === '_' || v === -1 || v === 0xFFFF) return 0xFFFF;
       if (typeof v === 'number') {
-        if (!Number.isFinite(v) || v < 0 || v >= 128) return -1;
+        if (!Number.isFinite(v) || v < 0) return 0xFFFF;
         const k = v | 0;
-        return k < palLen ? k : -1;
+        if (k === 0xFF && palLen <= 255) return 0xFFFF;
+        return k < palLen ? k : 0xFFFF;
       }
       const s = String(v).trim().toLowerCase();
-      if (s === '_' || s === '-1' || !s) return -1;
-      if (/^[0-9a-f]$/.test(s)) {
+      if (s === '_' || s === '-1' || !s) return 0xFFFF;
+      if (isLegacy16 && /^[0-9a-f]$/.test(s)) {
         const k = parseInt(s, 16);
-        return k < palLen ? k : -1;
+        return k < palLen ? k : 0xFFFF;
       }
       const n = parseInt(s, 10);
-      return (Number.isFinite(n) && n >= 0 && n < palLen) ? n : -1;
+      return (Number.isFinite(n) && n >= 0 && n < palLen) ? n : 0xFFFF;
     };
     if (typeof rawIndices === 'string') {
       if (rawIndices.startsWith('RLE1:') || rawIndices.startsWith('B64:')) {
-        const dec = decodeJacquardRLE(rawIndices, 'c');
+        const tagMatch = /^B64:\d+x\d+:(c16|c8|c):/.exec(rawIndices);
+        const tag = tagMatch ? tagMatch[1] : (palLen > 255 ? 'c16' : (palLen > 16 ? 'c8' : 'c'));
+        const dec = decodeJacquardRLE(rawIndices, tag);
         if (!dec) return null;
-        const idx = new Int8Array(dec.rx * dec.ry);
+        if (dec.data instanceof Uint16Array) return { indices: dec.data, palette, rx: dec.rx, ry: dec.ry, unsetVal: 0xFFFF };
+        if (dec.data instanceof Uint8Array) return { indices: dec.data, palette, rx: dec.rx, ry: dec.ry, unsetVal: 0xFF };
+        const idx = new Uint16Array(dec.rx * dec.ry);
         for (let i = 0; i < idx.length; i++) {
           const v = dec.data[i];
-          idx[i] = (v >= 0 && v < palLen) ? v : -1;
+          idx[i] = (v >= 0 && v < palLen) ? v : 0xFFFF;
         }
-        return { indices: idx, palette, rx: dec.rx, ry: dec.ry };
+        idx._jqNorm = true;
+        return { indices: idx, palette, rx: dec.rx, ry: dec.ry, unsetVal: 0xFFFF };
       }
-      const rx = rxHint | 0;
-      const ry = ryHint | 0;
-      if (rx < 1 || ry < 1 || rx > JACQUARD_MAX_DIM || ry > JACQUARD_MAX_DIM || rawIndices.length < rx * ry) return null;
-      const idx = new Int8Array(rx * ry);
+      if (rxH < 1 || ryH < 1 || rxH > JACQUARD_MAX_DIM || ryH > JACQUARD_MAX_DIM || rawIndices.length < rxH * ryH) return null;
+      const idx = new Uint16Array(rxH * ryH);
       for (let i = 0; i < idx.length; i++) idx[i] = parseCell(rawIndices.charAt(i));
-      return { indices: idx, palette, rx, ry };
+      idx._jqNorm = true;
+      return { indices: idx, palette, rx: rxH, ry: ryH, unsetVal: 0xFFFF };
     }
     if (Array.isArray(rawIndices) && Array.isArray(rawIndices[0])) {
       const ry = rawIndices.length;
       const rx = rawIndices[0].length;
       if (rx < 1 || ry < 1 || rx > JACQUARD_MAX_DIM || ry > JACQUARD_MAX_DIM) return null;
-      const idx = new Int8Array(rx * ry);
+      const idx = new Uint16Array(rx * ry);
       for (let y = 0; y < ry; y++) {
         const row = rawIndices[y];
         if (!Array.isArray(row) || row.length < rx) return null;
         const off = y * rx;
         for (let x = 0; x < rx; x++) idx[off + x] = parseCell(row[x]);
       }
-      return { indices: idx, palette, rx, ry };
+      idx._jqNorm = true;
+      return { indices: idx, palette, rx, ry, unsetVal: 0xFFFF };
     }
     if (Array.isArray(rawIndices) || ArrayBuffer.isView(rawIndices)) {
-      const rx = rxHint | 0;
-      const ry = ryHint | 0;
-      if (rx < 1 || ry < 1 || rx > JACQUARD_MAX_DIM || ry > JACQUARD_MAX_DIM || rawIndices.length < rx * ry) return null;
-      const idx = new Int8Array(rx * ry);
-      for (let i = 0; i < idx.length; i++) idx[i] = parseCell(rawIndices[i]);
-      return { indices: idx, palette, rx, ry };
+      if (rxH < 1 || ryH < 1 || rxH > JACQUARD_MAX_DIM || ryH > JACQUARD_MAX_DIM || rawIndices.length < rxH * ryH) return null;
+      const isU8 = rawIndices instanceof Uint8Array;
+      const isU16 = rawIndices instanceof Uint16Array;
+      const idx = new Uint16Array(rxH * ryH);
+      for (let i = 0; i < idx.length; i++) {
+        const v = rawIndices[i];
+        if ((isU8 && v === 0xFF) || (isU16 && v === 0xFFFF)) idx[i] = 0xFFFF;
+        else idx[i] = parseCell(v);
+      }
+      idx._jqNorm = true;
+      return { indices: idx, palette, rx: rxH, ry: ryH, unsetVal: 0xFFFF };
     }
     return null;
   }
@@ -1842,7 +1956,7 @@
     const winX = Math.round(fin(p.winX, 0));
     const winY = Math.round(fin(p.winY, 0));
 
-    const colorRenderMode = String(p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
+    const colorRenderMode = String(p.wovenColorRenderMode || p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
     const isYarnDyed = colorRenderMode === 'yarn_dyed';
     const ccOverride = isYarnDyed
       ? null
@@ -1938,7 +2052,7 @@
       if (!ccOverride) return null;
       const gx = wrapMod(hasWinSpec ? (winX + c) : c, ccOverride.rx);
       const gy = wrapMod(hasWinSpec ? (winY + r) : r, ccOverride.ry);
-      const idx = ccOverride.indices[gy * ccOverride.rx + gx];
+      const idx = ccIdxAt(ccOverride, gy * ccOverride.rx + gx);
       return idx >= 0 ? ccOverride.palette[idx] : null;
     };
 
@@ -2293,8 +2407,17 @@
       cvm: spec.cvm, colorMode: 'solid',
       color1: p.inlayColor || spec.color2, color2: p.inlayColor || spec.color2
     }, spec);
+    const knitBedMode = String(p.knitBedMode || (isDoubleBed ? 'double' : 'single')).toLowerCase();
+    const knitColorMode = String(p.knitColorMode || '').toLowerCase();
+    const isBirdseye = knitColorMode === 'birdseye' || (knitBedMode === 'double' && knitColorMode !== 'jacquard_float' && knitColorMode !== 'feeder_stripes');
+    const knitColorRenderMode = String(p.knitColorRenderMode || p.colorRenderMode || '').trim().toLowerCase() === 'printed' ? 'printed' : 'yarn_dyed';
+    const isMultiFeederKnit = knitColorMode === 'jacquard_float' || knitColorMode === 'birdseye' || knitColorMode === 'blister';
+    const feederColorsRgb = sanitizeColorSeq(p.knitFeederColors);
+    const feederAssign = sanitizeFeederAssign(p.knitFeederAssign, srcRy);
     const colorGrid = sanitizeColorGrid(p.colorGrid) || (Array.isArray(p.courseColors) ? sanitizeColorSeq(p.courseColors)?.map(c => [c]) : null);
-    const ccOverride = resolveCellColorOverride(p.cellColorIndices, p.cellPalette, fullKnit ? fullKnit.rx : fin(p.rxFull, srcRx), fullKnit ? fullKnit.ry : fin(p.ryFull, srcRy));
+    const ccOverride = (knitColorRenderMode === 'printed' || isMultiFeederKnit)
+      ? resolveCellColorOverride(p.cellColorIndices, p.cellPalette, fullKnit ? fullKnit.rx : fin(p.rxFull, srcRx), fullKnit ? fullKnit.ry : fin(p.ryFull, srcRy))
+      : null;
 
     const wpc = clamp(fin(p.wpc, 17), 4, 50);
     const cpc = clamp(fin(p.cpc, 22), 4, 60);
@@ -2716,12 +2839,13 @@
       return 0;
     }
 
-    function emitLoopCourseContinuous(courseCells, rIdx, y0, zBed, isBackBed, loopSpec, seedBase, hrPerLoop) {
+    function emitLoopCourseContinuous(courseCells, rIdx, y0, zBed, isBackBed, loopSpec, seedBase, hrPerLoop, floatDepthBias, backingCells) {
       // Exact 2D KNIT_SPLINE_RAW geometry from index.html rendered as one continuous C2 3D yarn course
       // (classic V-legs, broad rounded heads, purl ridges, tuck Vs, floats — clear UP vs DOWN interlooping)
       // Back-to-back Interlock mirrors Z on the back bed so V-legs face outward on BOTH front (+Z) and back (-Z).
       const zSign = (isInterlock && isBackBed) ? -1 : 1;
       const xShift = isInterlock ? (isBackBed ? 0.25 * pitchW : -0.25 * pitchW) : 0;
+      const mDepth = floatDepthBias !== undefined ? floatDepthBias : 2.55;
       const getNextLegSign = (cIdx) => {
         if (isInterlock) return 1;
         const nCh = getEffectiveCell(cIdx, rIdx + 1);
@@ -2736,6 +2860,24 @@
       };
       const getUnit = (cIdx) => {
         const ch = courseCells[cIdx];
+        const isBacking = backingCells && backingCells[cIdx];
+        if (isBacking && ch === 'P') {
+          // Real double-bed birdseye backing stitch on rear bed (offset cleanly behind face loop plane)
+          const zB = isBack ? mDepth : -mDepth;
+          return [
+            [0.00,  0.12, zB * 0.90],
+            [0.18,  0.16, zB * 0.95],
+            [0.32,  0.34, zB * 1.00],
+            [0.24,  0.72, zB * 1.04],
+            [0.36,  1.02, zB * 1.00],
+            [0.50,  1.12, zB * 0.98],
+            [0.64,  1.02, zB * 1.00],
+            [0.76,  0.72, zB * 1.04],
+            [0.68,  0.34, zB * 1.00],
+            [0.82,  0.16, zB * 0.95],
+            [1.00,  0.12, zB * 0.90]
+          ];
+        }
         if (ch === 'P') {
           // Smoothly rounded Diagram (b) reverse purl loop:
           // organic U-shaped sinker valleys, fluid S-curved legs, semicircular head arch, 4-strand packing at z=0
@@ -2794,8 +2936,8 @@
           ];
         }
         if (ch === 'M') {
-          // Smooth gently arched float/miss on dedicated Layer 4 cleanly behind K/P/T loop planes
-          const zM = isBack ? 2.55 : -2.55;
+          // Smooth gently arched float/miss on dedicated Layer 4 (per-feeder Z offset cleanly separates multi-feeder floats)
+          const zM = isBack ? mDepth : -mDepth;
           return [
             [0.00, 0.40, zM * 0.98],
             [0.25, 0.45, zM],
@@ -2980,6 +3122,7 @@
         if (ch === 'I') hasInlay = true;
         courseCells[cIdx] = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
       }
+      const gyCourse = wrapMod(hasKnitWin ? (winY + rIdx) : rIdx, srcRy);
       let rowColors = colorGrid ? colorGrid[wrapMod(hasKnitWin ? (winY + rIdx) : rIdx, colorGrid.length)] : null;
       if (ccOverride) {
         const merged = new Array(cols);
@@ -2987,11 +3130,14 @@
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const mc = isBack ? (cols - 1 - cIdx) : cIdx;
           const gxC = wrapMod(hasKnitWin ? (winX + mc) : mc, ccOverride.rx);
-          const pIdx = ccOverride.indices[gyC * ccOverride.rx + gxC];
+          const pIdx = ccIdxAt(ccOverride, gyC * ccOverride.rx + gxC);
           if (pIdx >= 0) merged[cIdx] = ccOverride.palette[pIdx];
           else merged[cIdx] = rowColors ? rowColors[wrapMod(mc, rowColors.length)] : spec.color1;
         }
         rowColors = merged;
+      } else if (!rowColors && feederColorsRgb && feederColorsRgb.length > 0) {
+        const fIdx = feederAssign ? feederAssign[wrapMod(gyCourse, feederAssign.length)] : wrapMod(gyCourse, feederColorsRgb.length);
+        rowColors = [feederColorsRgb[wrapMod(fIdx, feederColorsRgb.length)]];
       }
       const singleCourseColor = rowColors ? rowColors[0] : null;
       const uniformCourse = !rowColors || rowColors.every(rgb => Math.abs(rgb[0] - singleCourseColor[0]) + Math.abs(rgb[1] - singleCourseColor[1]) + Math.abs(rgb[2] - singleCourseColor[2]) < 0.01);
@@ -2999,18 +3145,48 @@
         const cSpec = singleCourseColor ? withThreadColor(spec, singleCourseColor) : spec;
         totalHairs += emitLoopCourseContinuous(courseCells, rIdx, y0, zBed, isBackBed, cSpec, rIdx * 31 + (isBackBed ? 300 : 17), hairsPerLoop);
       } else {
-        // Multi-color jacquard/intarsia course falls back to per-column color segments
+        // Multi-color knit course: emit ONE continuous tubular yarn per feeder (NO disconnected per-column loop cuts!)
+        // Active feeder knits/tucks its cells; inactive feeders float behind (M) or knit double-bed birdseye backing.
+        const feederList = [];
+        const cellFeeder = new Uint8Array(cols);
         for (let cIdx = 0; cIdx < cols; cIdx++) {
-          const groundCh = courseCells[cIdx];
-          const x0 = colX[cIdx] - spanX * 0.5 + xShiftSpline;
-          const wC = colW[cIdx];
-          const zOff = (isInterlock ? 0 : colZ[cIdx]) + zBed;
-          const cellSpec = withThreadColor(spec, rowColors[wrapMod(ccOverride ? cIdx : (hasKnitWin ? (winX + cIdx) : cIdx), rowColors.length)]);
-          let spline = effLoopK;
-          if (groundCh === 'P') spline = effLoopP;
-          else if (groundCh === 'T') spline = effLoopT;
-          else if (groundCh === 'M') spline = isBack ? effLoopMB : effLoopMF;
-          totalHairs += emitLoopSpline(spline, x0, wC, y0, zOff, isBackBed, cellSpec, rIdx * 31 + cIdx + (isBackBed ? 300 : 17), hairsPerLoop);
+          const rgb = rowColors[wrapMod(ccOverride ? cIdx : (hasKnitWin ? (winX + cIdx) : cIdx), rowColors.length)];
+          let found = -1;
+          for (let f = 0; f < feederList.length; f++) {
+            const fc = feederList[f];
+            if (Math.abs(fc[0] - rgb[0]) + Math.abs(fc[1] - rgb[1]) + Math.abs(fc[2] - rgb[2]) < 0.015) {
+              found = f;
+              break;
+            }
+          }
+          if (found < 0 && feederList.length < 16) {
+            found = feederList.length;
+            feederList.push(rgb);
+          } else if (found < 0) {
+            found = 0;
+          }
+          cellFeeder[cIdx] = found;
+        }
+        const fCount = feederList.length;
+        const baseFloatZ = matHasM ? 2.55 : (matHasT ? 1.85 : 1.72);
+        const fHair = Math.max(0, Math.floor(hairsPerLoop / Math.max(1, fCount)));
+        for (let f = 0; f < fCount; f++) {
+          const fCells = new Array(cols);
+          const fBacking = isBirdseye ? new Uint8Array(cols) : null;
+          for (let cIdx = 0; cIdx < cols; cIdx++) {
+            if (cellFeeder[cIdx] === f) {
+              fCells[cIdx] = courseCells[cIdx];
+            } else if (isBirdseye) {
+              // Authentic double-bed birdseye backing: rear purl/tuck stitch at alternating columns
+              fCells[cIdx] = ((cIdx + f + rIdx) & 1) === 0 ? 'P' : 'M';
+              fBacking[cIdx] = fCells[cIdx] === 'P' ? 1 : 0;
+            } else {
+              fCells[cIdx] = 'M';
+            }
+          }
+          const fSpec = withThreadColor(spec, feederList[f]);
+          const fDepth = baseFloatZ + f * 0.62;
+          totalHairs += emitLoopCourseContinuous(fCells, rIdx, y0, zBed, isBackBed, fSpec, rIdx * 31 + f * 97 + (isBackBed ? 300 : 17), fHair, fDepth, fBacking);
         }
       }
       if (hasInlay && !isBackBed) {
@@ -3158,10 +3334,18 @@
         : (weftSpec.colorMode === 'marled' ? mixLin(weftSpec.color1, weftSpec.color2, 0.32) : weftSpec.color1))
       : baseRgb;
 
-    const wSeq = !isKnit ? sanitizeColorSeq(p.warpThreadColors) : null;
-    const fSeq = !isKnit ? sanitizeColorSeq(p.weftThreadColors) : null;
+    const wSeq = !isKnit ? sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors) : null;
+    const fSeq = !isKnit ? sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors) : null;
     const kGrid = isKnit ? sanitizeColorGrid(p.colorGrid) : null;
-    const kCourseSeq = kGrid ? kGrid.map(row => row[0]) : null;
+    const kFeederCols = isKnit ? sanitizeColorSeq(p.knitFeederColors) : null;
+    const kFeederAssign = isKnit ? sanitizeFeederAssign(p.knitFeederAssign, kMat ? kMat.length : 0) : null;
+    const kCourseSeq = kGrid
+      ? kGrid.map(row => row[0])
+      : (kFeederCols && kFeederCols.length > 0
+          ? (kFeederAssign
+              ? Array.from(kFeederAssign, fi => kFeederCols[wrapMod(fi, kFeederCols.length)])
+              : kFeederCols)
+          : null);
     const p1Mm = 10 / clamp(fin(p.warpEpc, 30), 4, 90);
     const p2Mm = 10 / clamp(fin(p.weftPpc, 24), 4, 90);
     const pitchWMm = 10 / clamp(fin(p.wpc, 18), 4, 50);
@@ -3729,7 +3913,7 @@
   // --------------------------------------------------------------------------
   function buildJacquardSurface3DGeometry(params) {
     const p = params || {};
-    const modeRaw = String(p.mode || p.construction || '').trim().toLowerCase();
+    const modeRaw = String(p.mode || p.k || p.construction || '').trim().toLowerCase();
     const isKnit = modeRaw === 'knit'
       || (!modeRaw && (p.kMat !== undefined || p.fullKnitMatrix !== undefined));
 
@@ -3766,10 +3950,15 @@
       color1: p.weftColor || p.color2 || '#e4dcc9'
     }, spec) : null;
 
-    const colorRenderMode = String(p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
-    const ccOverride = resolveCellColorOverride(p.cellColorIndices, p.cellPalette, rxFull, ryFull);
+    const colorRenderMode = String((isKnit ? p.knitColorRenderMode : p.wovenColorRenderMode) || p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
+    const isYarnDyed = colorRenderMode === 'yarn_dyed';
+    const kColorMode = isKnit ? String(p.knitColorMode || '').toLowerCase() : '';
+    const isMultiFeederKnitSurf = isKnit && (kColorMode === 'jacquard_float' || kColorMode === 'birdseye' || kColorMode === 'blister');
+    const ccOverride = (!isYarnDyed || isMultiFeederKnitSurf) ? resolveCellColorOverride(p.cellColorIndices, p.cellPalette, rxFull, ryFull) : null;
     const wSeq = !isKnit ? sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors) : null;
     const fSeq = !isKnit ? sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors) : null;
+    const kFeederCols = isKnit ? sanitizeColorSeq(p.knitFeederColors) : null;
+    const kFeederAssign = isKnit ? sanitizeFeederAssign(p.knitFeederAssign, ryFull) : null;
 
     const warpRgb = hexToRgb01(p.warpColor !== undefined ? p.warpColor : spec.color1, spec.color1);
     const weftRgb = hexToRgb01(p.weftColor !== undefined ? p.weftColor : (weftSpec ? weftSpec.color1 : spec.color2), spec.color2);
@@ -3815,6 +4004,8 @@
     const hasCC = ccOverride !== null;
     const ccIdxArr = hasCC ? ccOverride.indices : null;
     const ccPalArr = hasCC ? ccOverride.palette : null;
+    const ccUnset = hasCC ? ccOverride.unsetVal : -1;
+    const ccPalLen = hasCC ? ccOverride.palette.length : 0;
     const ccRx = hasCC ? ccOverride.rx : 1;
     const ccRy = hasCC ? ccOverride.ry : 1;
     const ccMatch = hasCC && ccRx === rxFull && ccRy === ryFull;
@@ -3866,13 +4057,14 @@
             anisoBuf[oIdx] = (diffCount >= 3) ? 128 : (val === 1 ? 0 : 255);
 
             let c0, c1, c2;
-            const pIdx = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? xSrc : (xSrc % ccRx))] : -1;
+            const rawP = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? xSrc : (xSrc % ccRx))] : ccUnset;
+            const pIdx = (hasCC && rawP !== ccUnset && rawP >= 0 && rawP < ccPalLen) ? rawP : -1;
             if (pIdx >= 0) {
               const pal = ccPalArr[pIdx];
               c0 = pal[0] * 255; c1 = pal[1] * 255; c2 = pal[2] * 255;
             } else if (val === 1) {
               if (wSeqLen) {
-                const ws = wSeq[x % wSeqLen];
+                const ws = wSeq[xSrc % wSeqLen];
                 c0 = ws[0] * 255; c1 = ws[1] * 255; c2 = ws[2] * 255;
               } else { c0 = wr0; c1 = wr1; c2 = wr2; }
             } else {
@@ -3928,7 +4120,8 @@
             const oIdx = yOff + x;
             const o4 = oIdx << 2;
             const cSrc = isBack ? (rxM1 - c) : c;
-            const pIdx = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? cSrc : (cSrc % ccRx))] : -1;
+            const rawP = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? cSrc : (cSrc % ccRx))] : ccUnset;
+            const pIdx = (hasCC && rawP !== ccUnset && rawP >= 0 && rawP < ccPalLen) ? rawP : -1;
             const pal = pIdx >= 0 ? ccPalArr[pIdx] : null;
 
             if (!hasW && !hasF) {
@@ -3957,7 +4150,7 @@
             const diffCross = hW > hF ? (hW - hF) : (hF - hW);
             anisoBuf[oIdx] = (hasW && hasF && diffCross < 0.08) ? 128 : (warpWins ? 0 : 255);
 
-            const wCol = wSeq ? wSeq[c % wSeq.length] : warpRgb;
+            const wCol = wSeq ? wSeq[cSrc % wSeq.length] : warpRgb;
             const srcC = pal || (warpWins ? wCol : fBase);
             const prof = warpWins ? profW : profF;
             const bias = warpWins ? (val === 1 ? 1.0 : 0.80) : (val === 0 ? 1.0 : 0.80);
@@ -3988,6 +4181,12 @@
       const stitchAniso = [0, 255, 128, 255, 128];
       const stitchAO = [0.96, 0.82, 0.88, 0.68, 0.78];
       const rxM1 = rxFull - 1;
+      const kFCount = kFeederCols ? kFeederCols.length : 0;
+      const getKnitRowCol = (ryIdx) => {
+        if (!kFCount) return null;
+        const fi = kFeederAssign ? kFeederAssign[ryIdx % kFeederAssign.length] : (ryIdx % kFCount);
+        return kFeederCols[fi % kFCount];
+      };
       if (pxPerCell === 1) {
         const kData = fullKnit.data;
         for (let y = 0; y < texH; y++) {
@@ -3995,6 +4194,7 @@
           const wy = y * rxFull;
           const yPar = y & 1;
           const ccRowOff = ccMatch ? wy : ((y % ccRy) * ccRx);
+          const rowFeederC = getKnitRowCol(y);
           for (let x = 0; x < texW; x++) {
             const xSrc = isBack ? (rxM1 - x) : x;
             let st = kData[wy + xSrc];
@@ -4003,8 +4203,9 @@
             const wave = st === 0 ? ((x & 1) ? 0.08 : -0.08) : (st === 1 ? (yPar ? 0.09 : -0.09) : 0);
             hBuf[oIdx] = stitchH[st] + wave;
             anisoBuf[oIdx] = stitchAniso[st];
-            const pIdx = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? xSrc : (xSrc % ccRx))] : -1;
-            const baseC = pIdx >= 0 ? ccPalArr[pIdx] : (st === 4 ? knitAltRgb : knitRgb);
+            const rawP = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? xSrc : (xSrc % ccRx))] : ccUnset;
+            const pIdx = (hasCC && rawP !== ccUnset && rawP >= 0 && rawP < ccPalLen) ? rawP : -1;
+            const baseC = pIdx >= 0 ? ccPalArr[pIdx] : (rowFeederC || (st === 4 ? knitAltRgb : knitRgb));
             const sh = Math.min(1.08, stitchGain[st] + wave * 0.45) * 255;
             const o4 = oIdx << 2;
             const rOut = (baseC[0] * sh + 0.5) | 0;
@@ -4078,6 +4279,7 @@
           const wy = r * rxFull;
           const yOff = y * texW;
           const ccRowOff = ccMatch ? wy : ((r % ccRy) * ccRx);
+          const rowFeederC = getKnitRowCol(r);
           for (let x = 0; x < texW; x++) {
             const c = (x / pxPerCell) | 0;
             const mx = x - c * pxPerCell;
@@ -4088,8 +4290,9 @@
             const oIdx = yOff + x;
             hBuf[oIdx] = hLut[lIdx];
             anisoBuf[oIdx] = aLut[lIdx];
-            const pIdx = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? cSrc : (cSrc % ccRx))] : -1;
-            const baseC = pIdx >= 0 ? ccPalArr[pIdx] : (st === 4 ? knitAltRgb : knitRgb);
+            const rawP = hasCC ? ccIdxArr[ccRowOff + (ccMatch ? cSrc : (cSrc % ccRx))] : ccUnset;
+            const pIdx = (hasCC && rawP !== ccUnset && rawP >= 0 && rawP < ccPalLen) ? rawP : -1;
+            const baseC = pIdx >= 0 ? ccPalArr[pIdx] : (rowFeederC || (st === 4 ? knitAltRgb : knitRgb));
             const sh = shLut[lIdx];
             const o4 = oIdx << 2;
             const rOut = (baseC[0] * sh + 0.5) | 0;

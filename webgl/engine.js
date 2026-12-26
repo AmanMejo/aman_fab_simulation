@@ -1133,6 +1133,7 @@
   uniform float uUseAnisoMap;
   uniform float uColorRenderMode;
   uniform float uUseWeaveMask;
+  uniform float uNeutralD65;
   uniform sampler2D uWeaveMaskTex;
   uniform sampler2D uWarpColorTex;
   uniform sampler2D uWeftColorTex;
@@ -1141,7 +1142,16 @@
   out vec4 fragColor;
 
   vec3 toLin(vec3 srgb) {
-    return pow(max(srgb, vec3(0.0)), vec3(2.2));
+    vec3 c = clamp(srgb, vec3(0.0), vec3(1.0));
+    vec3 lo = c / 12.92;
+    vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
+    return mix(lo, hi, step(vec3(0.04045), c));
+  }
+  vec3 toSrgb(vec3 lin) {
+    vec3 c = clamp(lin, vec3(0.0), vec3(1.0));
+    vec3 lo = c * 12.92;
+    vec3 hi = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
+    return mix(lo, hi, step(vec3(0.0031308), c));
   }
   vec3 sampleYarnStripLinAA(sampler2D tex, float uvCoord, float uvDeriv) {
     int tw = textureSize(tex, 0).x;
@@ -1411,15 +1421,25 @@
     vec3 rimCol = (isSilk > 0.5 ? (isJacqSurf ? mix(albedo, vec3(0.98, 0.96, 0.92), 0.20) : mix(albedo + vec3(0.10), vec3(0.98, 0.95, 0.92), 0.55)) : albedo * 1.15) * fresnel * (isJacqSurf ? (isSilk > 0.5 ? 0.03 : 0.015) : (isSilk > 0.5 ? 0.46 : velvet * 0.75)) * (0.35 + 0.65 * ao);
     vec3 sssCol = albedo * uLightTint * backTrans * (0.35 + 0.65 * isHair);
 
-    vec3 color = (diffCol + rimCol + sssCol) * ao + (specRCol + specTRTCol) * shadow * clamp(vAO, 0.35, 1.05) + iblCol * clamp(vAO, 0.35, 1.05);
-    if (isJacqSurf) {
-      color = clamp(mix(acesTone(color * 1.02), color, 0.55), 0.0, 1.0);
-    } else if (isCloth && isSilk < 0.5 && !isProp) {
-      color = mix(acesTone(color * 0.94), clamp(color * 0.92, 0.0, 1.0), 0.45);
+    vec3 color;
+    if (uNeutralD65 > 0.5) {
+      // Exact un-tinted flat D65 linear albedo output for ΔE color-fidelity verification (spec=0, amb=0, rim=0, no ACES)
+      vec3 baseLin = albedo;
+      if (useYarnDyedCloth) {
+        baseLin = clamp(mix(linWeft, linWarp, clamp(wmSample.r, 0.0, 1.0)), 0.0, 1.0);
+      }
+      color = toSrgb(baseLin);
     } else {
-      color = acesTone(color * (isSilk > 0.5 ? 0.96 : 0.90));
+      color = (diffCol + rimCol + sssCol) * ao + (specRCol + specTRTCol) * shadow * clamp(vAO, 0.35, 1.05) + iblCol * clamp(vAO, 0.35, 1.05);
+      if (isJacqSurf) {
+        color = clamp(mix(acesTone(color * 1.02), color, 0.55), 0.0, 1.0);
+      } else if (isCloth && isSilk < 0.5 && !isProp) {
+        color = mix(acesTone(color * 0.94), clamp(color * 0.92, 0.0, 1.0), 0.45);
+      } else {
+        color = acesTone(color * (isSilk > 0.5 ? 0.96 : 0.90));
+      }
+      color = toSrgb(color);
     }
-    color = pow(color, vec3(1.0 / 2.2));
 
     // Optional subtle photographic film grain
     if (uGrain > 0.001) {
@@ -1586,6 +1606,32 @@
     let dampingRaf = 0, lastTickTs = 0;
     const activePtrs = new Map();
     let pinchStartDist = 0, pinchStartGoalDist = orbit.distance;
+    let pinchStartMid = null;
+    const FOV_TAN = Math.tan(20 * PI / 180);
+
+    const getCamBasis = (yaw, pitch) => {
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const sy = Math.sin(yaw), cy = Math.cos(yaw);
+      // forward from eye -> target
+      const fx = -cp * sy, fy = -sp, fz = -cp * cy;
+      // right = normalize(cross(forward, worldUp(0,1,0))) = (cy, 0, -sy)
+      const rx = cy, ry = 0, rz = -sy;
+      // up = cross(right, forward)
+      const ux = ry * fz - rz * fy;
+      const uy = rz * fx - rx * fz;
+      const uz = rx * fy - ry * fx;
+      const ul = Math.hypot(ux, uy, uz) || 1;
+      return { fx, fy, fz, rx, ry, rz, ux: ux / ul, uy: uy / ul, uz: uz / ul };
+    };
+
+    const panByPixels = (dx, dy, refDist) => {
+      const h = Math.max(1, (canvas.getBoundingClientRect ? canvas.getBoundingClientRect().height : canvas.height) || 400);
+      const worldPerPx = (2 * Math.max(0.05, refDist) * FOV_TAN) / h;
+      const b = getCamBasis(goal.yaw, goal.pitch);
+      goal.target[0] += (-b.rx * dx + b.ux * dy) * worldPerPx;
+      goal.target[1] += (-b.ry * dx + b.uy * dy) * worldPerPx;
+      goal.target[2] += (-b.rz * dx + b.uz * dy) * worldPerPx;
+    };
 
     const raf = typeof root.requestAnimationFrame === 'function' ? root.requestAnimationFrame.bind(root) : (fn => setTimeout(() => fn(Date.now()), 16));
     const caf = typeof root.cancelAnimationFrame === 'function' ? root.cancelAnimationFrame.bind(root) : clearTimeout;
@@ -1646,11 +1692,12 @@
         const pts = Array.from(activePtrs.values());
         pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         pinchStartGoalDist = goal.distance;
+        pinchStartMid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
         dragging = false;
         return;
       }
       dragging = true;
-      panMode = e.button === 2 || e.shiftKey;
+      panMode = e.button === 1 || e.button === 2 || e.shiftKey;
       lastX = e.clientX; lastY = e.clientY;
       if (canvas.setPointerCapture) {
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1661,10 +1708,15 @@
       if (activePtrs.size === 2 && pinchStartDist > 4) {
         const pts = Array.from(activePtrs.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const mid = { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
         if (dist > 4) {
           goal.distance = clamp(pinchStartGoalDist * (pinchStartDist / dist), orbit.minDist, orbit.maxDist);
-          kickDamping();
         }
+        if (pinchStartMid) {
+          panByPixels(mid.x - pinchStartMid.x, mid.y - pinchStartMid.y, goal.distance);
+        }
+        pinchStartMid = mid;
+        kickDamping();
         return;
       }
       if (!dragging) return;
@@ -1672,19 +1724,16 @@
       const dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       if (panMode) {
-        const panScale = goal.distance * 0.0018;
-        goal.target[0] -= (Math.cos(goal.yaw) * dx) * panScale;
-        goal.target[1] += dy * panScale;
-        goal.target[2] += (Math.sin(goal.yaw) * dx) * panScale;
+        panByPixels(dx, dy, goal.distance);
       } else {
         goal.yaw -= dx * 0.0075;
-        goal.pitch = clamp(goal.pitch + dy * 0.0075, -1.48, 1.48);
+        goal.pitch = clamp(goal.pitch + dy * 0.0075, -1.52, 1.52);
       }
       kickDamping();
     };
     const onUp = (e) => {
       if (e && e.pointerId !== undefined) activePtrs.delete(e.pointerId);
-      if (activePtrs.size < 2) pinchStartDist = 0;
+      if (activePtrs.size < 2) { pinchStartDist = 0; pinchStartMid = null; }
       if (activePtrs.size === 0) dragging = false;
       else if (activePtrs.size === 1) {
         const rem = activePtrs.values().next().value;
@@ -1694,9 +1743,37 @@
     };
     const onWheel = (e) => {
       e.preventDefault();
+      const prevDist = goal.distance;
       const factor = Math.exp(clamp(e.deltaY, -120, 120) * 0.0016);
-      goal.distance = clamp(goal.distance * factor, orbit.minDist, orbit.maxDist);
+      const nextDist = clamp(prevDist * factor, orbit.minDist, orbit.maxDist);
+      const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+      if (rect && rect.width > 4 && rect.height > 4 && Math.abs(nextDist - prevDist) > 1e-5) {
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
+        const aspect = rect.width / rect.height;
+        const b = getCamBasis(goal.yaw, goal.pitch);
+        const shift = prevDist - nextDist;
+        const ox = nx * aspect * FOV_TAN;
+        const oy = ny * FOV_TAN;
+        goal.target[0] += (b.rx * ox + b.ux * oy) * shift;
+        goal.target[1] += (b.ry * ox + b.uy * oy) * shift;
+        goal.target[2] += (b.rz * ox + b.uz * oy) * shift;
+      }
+      goal.distance = nextDist;
       kickDamping();
+    };
+    const onDblClick = (e) => {
+      if (typeof options.onPickPivot === 'function') {
+        const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+        if (!rect || rect.width < 2 || rect.height < 2) return;
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
+        const pt = options.onPickPivot(nx, ny, rect.width / rect.height);
+        if (Array.isArray(pt) && pt.length === 3 && pt.every(Number.isFinite)) {
+          goal.target[0] = pt[0]; goal.target[1] = pt[1]; goal.target[2] = pt[2];
+          kickDamping();
+        }
+      }
     };
     const onCtx = (e) => e.preventDefault();
 
@@ -1706,10 +1783,12 @@
     canvas.addEventListener('pointercancel', onUp);
     canvas.addEventListener('lostpointercapture', onUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('dblclick', onDblClick);
     canvas.addEventListener('contextmenu', onCtx);
 
     return {
       orbit,
+      goal,
       set(patch, immediate = true) {
         if (immediate !== false) cancelDamping();
         const t = patch && Array.isArray(patch.target) ? patch.target.slice() : null;
@@ -1732,6 +1811,7 @@
         canvas.removeEventListener('pointercancel', onUp);
         canvas.removeEventListener('lostpointercapture', onUp);
         canvas.removeEventListener('wheel', onWheel);
+        canvas.removeEventListener('dblclick', onDblClick);
         canvas.removeEventListener('contextmenu', onCtx);
       }
     };
@@ -1798,6 +1878,7 @@
       useAnisoMap: gl.getUniformLocation(fiberProg, 'uUseAnisoMap'),
       colorRenderMode: gl.getUniformLocation(fiberProg, 'uColorRenderMode'),
       useWeaveMask: gl.getUniformLocation(fiberProg, 'uUseWeaveMask'),
+      neutralD65: gl.getUniformLocation(fiberProg, 'uNeutralD65'),
       weaveMaskTex: gl.getUniformLocation(fiberProg, 'uWeaveMaskTex'),
       warpColorTex: gl.getUniformLocation(fiberProg, 'uWarpColorTex'),
       weftColorTex: gl.getUniformLocation(fiberProg, 'uWeftColorTex'),
@@ -1875,6 +1956,8 @@
     let weftColorGlTex = null;
     let weftColorTexW = 0;
     let colorRenderMode = 0.0; // 0.0=printed, 1.0=yarn_dyed
+    let neutralD65 = 0.0;      // 0.0=studio, 1.0=neutral_d65
+    let cachedPos = null;
     let patternRepeatMm = [10, 10];
 
     // Progressive Print-Still FBOs (created lazily on demand)
@@ -2048,6 +2131,7 @@
         gl.bufferData(gl.ARRAY_BUFFER, mesh[name], gl.STATIC_DRAW);
       });
       vertCount = mesh.vertCount || Math.floor(mesh.pos.length / 3);
+      cachedPos = mesh.pos;
       triCount = mesh.triCount || Math.floor(vertCount / 3);
       strandCount = mesh.strandCount || 0;
       hairCount = mesh.hairCount || 0;
@@ -2212,6 +2296,91 @@
       }
     }
 
+    function setFidelityMode(mode) {
+      const next = mode === 'neutral_d65' ? 1.0 : 0.0;
+      if (next !== neutralD65) {
+        neutralD65 = next;
+        cancelPrintStill();
+      }
+    }
+
+    function pickSurfacePoint(ndcX, ndcY, aspect) {
+      const c = currentBounds.center;
+      if (!cachedPos || cachedPos.length < 9) return c.slice();
+      const cp = Math.cos(orbit.pitch), sp = Math.sin(orbit.pitch);
+      const sy = Math.sin(orbit.yaw), cy = Math.cos(orbit.yaw);
+      const eyeX = orbit.target[0] + orbit.distance * cp * sy;
+      const eyeY = orbit.target[1] + orbit.distance * sp;
+      const eyeZ = orbit.target[2] + orbit.distance * cp * cy;
+      const fx = -cp * sy, fy = -sp, fz = -cp * cy;
+      const rx = cy, ry = 0, rz = -sy;
+      let ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
+      const ul = Math.hypot(ux, uy, uz) || 1;
+      ux /= ul; uy /= ul; uz /= ul;
+      const ft = Math.tan(20 * PI / 180);
+      let dx = fx + rx * ndcX * aspect * ft + ux * ndcY * ft;
+      let dy = fy + ry * ndcX * aspect * ft + uy * ndcY * ft;
+      let dz = fz + rz * ndcX * aspect * ft + uz * ndcY * ft;
+      const dl = Math.hypot(dx, dy, dz) || 1;
+      dx /= dl; dy /= dl; dz /= dl;
+
+      // Fast strided ray-triangle hit test (Moller-Trumbore) with fallback to center-plane ray intersection
+      const nTris = Math.floor(cachedPos.length / 9);
+      const step = nTris > 24000 ? Math.max(1, Math.floor(nTris / 16000)) : 1;
+      let bestT = Infinity;
+      for (let t = 0; t < nTris; t += step) {
+        const o = t * 9;
+        const ax = cachedPos[o], ay = cachedPos[o + 1], az = cachedPos[o + 2];
+        const e1x = cachedPos[o + 3] - ax, e1y = cachedPos[o + 4] - ay, e1z = cachedPos[o + 5] - az;
+        const e2x = cachedPos[o + 6] - ax, e2y = cachedPos[o + 7] - ay, e2z = cachedPos[o + 8] - az;
+        const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
+        const det = e1x * px + e1y * py + e1z * pz;
+        if (Math.abs(det) < 1e-7) continue;
+        const inv = 1 / det;
+        const tx = eyeX - ax, ty = eyeY - ay, tz = eyeZ - az;
+        const u = (tx * px + ty * py + tz * pz) * inv;
+        if (u < -0.02 || u > 1.02) continue;
+        const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+        const v = (dx * qx + dy * qy + dz * qz) * inv;
+        if (v < -0.02 || u + v > 1.04) continue;
+        const hitT = (e2x * qx + e2y * qy + e2z * qz) * inv;
+        if (hitT > 0.01 && hitT < bestT) bestT = hitT;
+      }
+      if (Number.isFinite(bestT)) {
+        return [eyeX + dx * bestT, eyeY + dy * bestT, eyeZ + dz * bestT];
+      }
+      // Fallback: intersect plane through current orbit target facing camera
+      const denom = dx * fx + dy * fy + dz * fz;
+      if (Math.abs(denom) > 1e-5) {
+        const pt = ((orbit.target[0] - eyeX) * fx + (orbit.target[1] - eyeY) * fy + (orbit.target[2] - eyeZ) * fz) / denom;
+        if (pt > 0.05) return [eyeX + dx * pt, eyeY + dy * pt, eyeZ + dz * pt];
+      }
+      return c.slice();
+    }
+
+    function getCameraView(name, boundsOverride) {
+      const b = boundsOverride || currentBounds;
+      const tgt = (b && Array.isArray(b.center)) ? b.center.slice() : [0, 0, 0];
+      const rad = Math.max(0.25, (b && Number(b.radius)) || 2.0);
+      const fitDist = clamp(rad * 1.95, 0.5, Math.max(250, rad * 12));
+      const v = String(name || 'fit').toLowerCase();
+      if (v === 'front') return { yaw: 0.0, pitch: 0.0, distance: fitDist, target: tgt };
+      if (v === 'back')  return { yaw: PI, pitch: 0.0, distance: fitDist, target: tgt };
+      if (v === 'top')   return { yaw: 0.0, pitch: 1.50, distance: fitDist, target: tgt };
+      if (v === 'side')  return { yaw: PI * 0.5, pitch: 0.08, distance: fitDist, target: tgt };
+      if (v === 'reset') return { yaw: 0.24, pitch: 0.30, distance: fitDist, target: tgt };
+      return { yaw: orbit.yaw, pitch: orbit.pitch, distance: fitDist, target: tgt };
+    }
+
+    function setCameraView(name) {
+      const patch = getCameraView(name, currentBounds);
+      setCamera(Object.assign({}, patch, {
+        minDist: Math.max(0.08, currentBounds.radius * 0.015),
+        maxDist: Math.max(250, currentBounds.radius * 18)
+      }));
+      return patch;
+    }
+
     function updateYarnColors(opts) {
       const o = opts || {};
       let updated = false;
@@ -2356,7 +2525,9 @@
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
       if (vertCount > 0) {
-        mat4Perspective(40 * PI / 180, w / Math.max(1, h), Math.max(0.05, orbit.distance * 0.02), Math.max(200, orbit.distance * 8), matProj);
+        const nearP = clamp(orbit.distance * 0.004, 0.002, 0.5);
+        const farP = Math.max(250, orbit.distance * 12, currentBounds.radius * 24);
+        mat4Perspective(40 * PI / 180, w / Math.max(1, h), nearP, farP, matProj);
         if (jitX || jitY) {
           matProj[8] += (2 * jitX) / Math.max(1, w);
           matProj[9] += (2 * jitY) / Math.max(1, h);
@@ -2439,6 +2610,7 @@
         gl.uniform1i(uFiber.weftColorTex, 5);
         gl.uniform1f(uFiber.useWeaveMask, wmReady ? 1.0 : 0.0);
         gl.uniform1f(uFiber.colorRenderMode, colorRenderMode);
+        gl.uniform1f(uFiber.neutralD65, neutralD65);
         gl.uniform2f(uFiber.patternRepeatMm, patternRepeatMm[0], patternRepeatMm[1]);
         gl.drawArrays(gl.TRIANGLES, 0, vertCount);
       }
@@ -2686,6 +2858,10 @@
       setFloor,
       setDof,
       setColorRenderMode,
+      setFidelityMode,
+      getCameraView,
+      setCameraView,
+      pickSurfacePoint,
       updateYarnColors,
       render,
       renderPrintStill,
