@@ -1842,7 +1842,11 @@
     const winX = Math.round(fin(p.winX, 0));
     const winY = Math.round(fin(p.winY, 0));
 
-    const ccOverride = resolveCellColorOverride(p.cellColorIndices, p.cellPalette, fullWov ? fullWov.rx : fin(p.rxFull, srcRx), fullWov ? fullWov.ry : fin(p.ryFull, srcRy));
+    const colorRenderMode = String(p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
+    const isYarnDyed = colorRenderMode === 'yarn_dyed';
+    const ccOverride = isYarnDyed
+      ? null
+      : resolveCellColorOverride(p.cellColorIndices, p.cellPalette, fullWov ? fullWov.rx : fin(p.rxFull, srcRx), fullWov ? fullWov.ry : fin(p.ryFull, srcRy));
 
     const baseDef = {
       fiber1: p.fiber1 || 'cotton',
@@ -1874,8 +1878,8 @@
     };
     const weftSpec = normalizeYarnSpec(p.weft || weftDef, weftDef);
 
-    const warpColsRgb = sanitizeColorSeq(p.warpThreadColors);
-    const weftColsRgb = sanitizeColorSeq(p.weftThreadColors);
+    const warpColsRgb = sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors);
+    const weftColsRgb = sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors);
 
     // Yarn spacing & Peirce/Kemp racetrack flattening
     const flat1 = clamp(fin(p.warpFlatten, 0.72), 0.45, 1.0);
@@ -2035,6 +2039,7 @@
 
     const writer = createMeshWriter(Math.round(estTotalTris + 1024));
     let totalHairs = 0;
+    const strandColorRanges = [];
 
     // Warp yarns running along Y (centered around 0,0,0)
     for (let cIdx = 0; cIdx < cols; cIdx++) {
@@ -2066,8 +2071,14 @@
           segCols[s] = wz.over ? getCellColor(cIdx, rCell) : null;
         }
       }
-      const wThreadSpec = warpColsRgb ? withThreadColor(warpSpec, warpColsRgb[wrapMod(hasWinSpec ? (winX + cIdx) : cIdx, warpColsRgb.length)]) : warpSpec;
+      const globalIdxW = wrapMod(hasWinSpec ? (winX + cIdx) : cIdx, srcRx);
+      const wThreadSpec = warpColsRgb ? withThreadColor(warpSpec, warpColsRgb[wrapMod(globalIdxW, warpColsRgb.length)]) : warpSpec;
+      const startVertW = writer.triCount * 3;
       totalHairs += emitMultiStrandYarn(writer, centers, wThreadSpec, bundlesPerPlyW, cIdx + 11, hairsPerWarp, false, wCoreSides, segCols);
+      const endVertW = writer.triCount * 3;
+      if (endVertW > startVertW) {
+        strandColorRanges.push({ startVert: startVertW, countVert: endVertW - startVertW, isWarp: true, localIdx: cIdx, globalIdx: globalIdxW });
+      }
     }
 
     // Weft yarns running along X
@@ -2097,11 +2108,20 @@
           segCols[s] = fz.over ? getCellColor(cCell, rIdx) : null;
         }
       }
-      const fThreadSpec = weftColsRgb ? withThreadColor(weftSpec, weftColsRgb[wrapMod(hasWinSpec ? (winY + rIdx) : rIdx, weftColsRgb.length)]) : weftSpec;
+      const globalIdxF = wrapMod(hasWinSpec ? (winY + rIdx) : rIdx, srcRy);
+      const fThreadSpec = weftColsRgb ? withThreadColor(weftSpec, weftColsRgb[wrapMod(globalIdxF, weftColsRgb.length)]) : weftSpec;
+      const startVertF = writer.triCount * 3;
       totalHairs += emitMultiStrandYarn(writer, centers, fThreadSpec, bundlesPerPlyF, rIdx + 101, hairsPerWeft, false, fCoreSides, segCols);
+      const endVertF = writer.triCount * 3;
+      if (endVertF > startVertF) {
+        strandColorRanges.push({ startVert: startVertF, countVert: endVertF - startVertF, isWarp: false, localIdx: rIdx, globalIdx: globalIdxF });
+      }
     }
 
-    return writer.finalize(cols * bundlesPerPlyW * warpSpec.ply + rows * bundlesPerPlyF * weftSpec.ply, totalHairs);
+    const wovOut = writer.finalize(cols * bundlesPerPlyW * warpSpec.ply + rows * bundlesPerPlyF * weftSpec.ply, totalHairs);
+    wovOut.strandColorRanges = strandColorRanges;
+    wovOut.colorRenderMode = colorRenderMode;
+    return wovOut;
   }
 
   // --------------------------------------------------------------------------
@@ -3746,9 +3766,10 @@
       color1: p.weftColor || p.color2 || '#e4dcc9'
     }, spec) : null;
 
+    const colorRenderMode = String(p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
     const ccOverride = resolveCellColorOverride(p.cellColorIndices, p.cellPalette, rxFull, ryFull);
-    const wSeq = !isKnit ? sanitizeColorSeq(p.warpThreadColors) : null;
-    const fSeq = !isKnit ? sanitizeColorSeq(p.weftThreadColors) : null;
+    const wSeq = !isKnit ? sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors) : null;
+    const fSeq = !isKnit ? sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors) : null;
 
     const warpRgb = hexToRgb01(p.warpColor !== undefined ? p.warpColor : spec.color1, spec.color1);
     const weftRgb = hexToRgb01(p.weftColor !== undefined ? p.weftColor : (weftSpec ? weftSpec.color1 : spec.color2), spec.color2);
@@ -3787,6 +3808,7 @@
     const nPx = texW * texH;
     const patData = new Uint8Array(nPx * 4);
     const normData = new Uint8Array(nPx * 4);
+    const weaveMaskData = !isKnit ? new Uint8Array(nPx * 4) : null;
     const hBuf = new Float32Array(nPx);
     const anisoBuf = new Uint8Array(nPx);
 
@@ -3868,7 +3890,14 @@
             patData[o4]     = rOut > 255 ? 255 : (rOut < 0 ? 0 : rOut);
             patData[o4 + 1] = gOut > 255 ? 255 : (gOut < 0 ? 0 : gOut);
             patData[o4 + 2] = bOut > 255 ? 255 : (bOut < 0 ? 0 : bOut);
-            patData[o4 + 3] = (ao * 255 + 0.5) | 0;
+            const aoByte = (ao * 255 + 0.5) | 0;
+            patData[o4 + 3] = aoByte;
+            // weaveMaskTex: R=warpUp(0|255), G=microCrownShade(0..255), B=ao(0..255), A=fiberOrientation
+            weaveMaskData[o4]     = val === 1 ? 255 : 0;
+            const gNormByte = ((crownShade - 0.80) * 910.714 + 0.5) | 0; // inverse of mix(0.80, 1.08, g)
+            weaveMaskData[o4 + 1] = gNormByte > 255 ? 255 : (gNormByte < 0 ? 0 : gNormByte);
+            weaveMaskData[o4 + 2] = aoByte;
+            weaveMaskData[o4 + 3] = anisoBuf[oIdx];
           }
         }
       } else {
@@ -3910,6 +3939,12 @@
               patData[o4 + 1] = (avg[1] * 114.75 + 0.5) | 0;
               patData[o4 + 2] = (avg[2] * 114.75 + 0.5) | 0;
               patData[o4 + 3] = 110;
+              const rawV0 = fullWov.data[wy + cSrc];
+              const val0 = isBack ? (rawV0 ^ 1) : rawV0;
+              weaveMaskData[o4]     = val0 === 1 ? 255 : 0;
+              weaveMaskData[o4 + 1] = 32;
+              weaveMaskData[o4 + 2] = 110;
+              weaveMaskData[o4 + 3] = 128;
               continue;
             }
             const rawV = fullWov.data[wy + cSrc];
@@ -3927,14 +3962,21 @@
             const prof = warpWins ? profW : profF;
             const bias = warpWins ? (val === 1 ? 1.0 : 0.80) : (val === 0 ? 1.0 : 0.80);
             const ao = 0.62 + 0.38 * prof * bias;
-            const crown = Math.min(1.06, (0.84 + 0.19 * prof) * (0.86 + 0.14 * ao)) * 255;
+            const crownShade = Math.min(1.06, (0.84 + 0.19 * prof) * (0.86 + 0.14 * ao));
+            const crown = crownShade * 255;
             const rOut = (srcC[0] * crown + 0.5) | 0;
             const gOut = (srcC[1] * crown + 0.5) | 0;
             const bOut = (srcC[2] * crown + 0.5) | 0;
             patData[o4]     = rOut > 255 ? 255 : rOut;
             patData[o4 + 1] = gOut > 255 ? 255 : gOut;
             patData[o4 + 2] = bOut > 255 ? 255 : bOut;
-            patData[o4 + 3] = (ao * 255 + 0.5) | 0;
+            const aoByte = (ao * 255 + 0.5) | 0;
+            patData[o4 + 3] = aoByte;
+            weaveMaskData[o4]     = warpWins ? 255 : 0;
+            const gNormByte = ((crownShade - 0.80) * 910.714 + 0.5) | 0;
+            weaveMaskData[o4 + 1] = gNormByte > 255 ? 255 : (gNormByte < 0 ? 0 : gNormByte);
+            weaveMaskData[o4 + 2] = aoByte;
+            weaveMaskData[o4 + 3] = anisoBuf[oIdx];
           }
         }
       }
@@ -4197,6 +4239,33 @@
     };
     meshOut.patternTex = { width: texW, height: texH, data: patData, repeatMmX: physW, repeatMmY: physH, clamp: true };
     meshOut.normalTex = { width: texW, height: texH, data: normData, repeatMmX: physW, repeatMmY: physH, clamp: true, hasAniso: true };
+    if (!isKnit && weaveMaskData) {
+      const warpColorData = new Uint8Array(rxFull * 4);
+      const wLenTex = wSeq ? wSeq.length : 0;
+      for (let x = 0; x < rxFull; x++) {
+        const xSrc = isBack ? (rxFull - 1 - x) : x;
+        const c = wLenTex ? wSeq[xSrc % wLenTex] : warpRgb;
+        const o4 = x << 2;
+        warpColorData[o4]     = clamp(Math.round(c[0] * 255), 0, 255);
+        warpColorData[o4 + 1] = clamp(Math.round(c[1] * 255), 0, 255);
+        warpColorData[o4 + 2] = clamp(Math.round(c[2] * 255), 0, 255);
+        warpColorData[o4 + 3] = 255;
+      }
+      const weftColorData = new Uint8Array(ryFull * 4);
+      const fLenTex = fSeq ? fSeq.length : 0;
+      for (let y = 0; y < ryFull; y++) {
+        const c = fLenTex ? fSeq[y % fLenTex] : weftRgb;
+        const o4 = y << 2;
+        weftColorData[o4]     = clamp(Math.round(c[0] * 255), 0, 255);
+        weftColorData[o4 + 1] = clamp(Math.round(c[1] * 255), 0, 255);
+        weftColorData[o4 + 2] = clamp(Math.round(c[2] * 255), 0, 255);
+        weftColorData[o4 + 3] = 255;
+      }
+      meshOut.weaveMaskTex = { width: texW, height: texH, data: weaveMaskData, clamp: true };
+      meshOut.warpColorTex = { width: rxFull, height: 1, data: warpColorData, clamp: true };
+      meshOut.weftColorTex = { width: ryFull, height: 1, data: weftColorData, clamp: true };
+    }
+    meshOut.colorRenderMode = colorRenderMode;
     meshOut.physWidthMm = physW;
     meshOut.physHeightMm = physH;
     meshOut.rxFull = rxFull;
