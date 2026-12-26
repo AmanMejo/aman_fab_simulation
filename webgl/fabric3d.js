@@ -1274,14 +1274,84 @@
 
   function sanitizeColorSeq(arr) {
     if (!Array.isArray(arr) || arr.length === 0) return null;
-    const out = arr.slice(0, 1344).map(c => hexToRgb01(c, null)).filter(Boolean);
+    const out = arr.slice(0, JACQUARD_MAX_DIM).map(c => hexToRgb01(c, null)).filter(Boolean);
     return out.length > 0 ? out : null;
+  }
+
+  function hasMultipleDistinctColors(seqRgb) {
+    if (!Array.isArray(seqRgb) || seqRgb.length < 2) return false;
+    const c0 = seqRgb[0];
+    for (let i = 1; i < seqRgb.length; i++) {
+      const c = seqRgb[i];
+      if (Math.abs(c[0] - c0[0]) + Math.abs(c[1] - c0[1]) + Math.abs(c[2] - c0[2]) >= 0.015) return true;
+    }
+    return false;
+  }
+
+  function deriveYarnDyedSeqsFromCC(wovData, rx, ry, ccOverride, fallbackWarpRgb, fallbackWeftRgb) {
+    if (!wovData || !ccOverride || !Array.isArray(ccOverride.palette) || ccOverride.palette.length < 2) return null;
+    if (rx < 1 || ry < 1) return null;
+    const pal = ccOverride.palette;
+    const palLen = pal.length;
+    const ccRx = ccOverride.rx, ccRy = ccOverride.ry;
+    const ccMatch = ccRx === rx && ccRy === ry;
+    const counts = new Uint32Array(palLen);
+    const touched = [];
+    const pickDom = (fallback) => {
+      if (touched.length === 0) return fallback;
+      let bestIdx = touched[0], bestCnt = counts[bestIdx];
+      for (let k = 1; k < touched.length; k++) {
+        const idx = touched[k];
+        if (counts[idx] > bestCnt) { bestCnt = counts[idx]; bestIdx = idx; }
+      }
+      for (let k = 0; k < touched.length; k++) counts[touched[k]] = 0;
+      touched.length = 0;
+      return pal[bestIdx];
+    };
+    const addVote = (idx) => {
+      if (idx < 0 || idx >= palLen) return;
+      if (counts[idx] === 0) touched.push(idx);
+      counts[idx]++;
+    };
+    const warpSeq = new Array(rx);
+    for (let x = 0; x < rx; x++) {
+      const cx = ccMatch ? x : (x % ccRx);
+      for (let y = 0; y < ry; y++) {
+        if (wovData[y * rx + x] === 1) {
+          addVote(ccIdxAt(ccOverride, (ccMatch ? y : (y % ccRy)) * ccRx + cx));
+        }
+      }
+      if (touched.length === 0) {
+        for (let y = 0; y < ry; y++) {
+          addVote(ccIdxAt(ccOverride, (ccMatch ? y : (y % ccRy)) * ccRx + cx));
+        }
+      }
+      warpSeq[x] = pickDom(fallbackWarpRgb);
+    }
+    const weftSeq = new Array(ry);
+    for (let y = 0; y < ry; y++) {
+      const cyOff = (ccMatch ? y : (y % ccRy)) * ccRx;
+      const wyOff = y * rx;
+      for (let x = 0; x < rx; x++) {
+        if (wovData[wyOff + x] === 0) {
+          addVote(ccIdxAt(ccOverride, cyOff + (ccMatch ? x : (x % ccRx))));
+        }
+      }
+      if (touched.length === 0) {
+        for (let x = 0; x < rx; x++) {
+          addVote(ccIdxAt(ccOverride, cyOff + (ccMatch ? x : (x % ccRx))));
+        }
+      }
+      weftSeq[y] = pickDom(fallbackWeftRgb);
+    }
+    if (!hasMultipleDistinctColors(warpSeq) && !hasMultipleDistinctColors(weftSeq)) return null;
+    return { warpSeq, weftSeq };
   }
 
   function sanitizeColorGrid(grid) {
     if (!Array.isArray(grid) || grid.length === 0) return null;
     const out = [];
-    for (let r = 0; r < Math.min(1344, grid.length); r++) {
+    for (let r = 0; r < Math.min(JACQUARD_MAX_DIM, grid.length); r++) {
       const row = grid[r];
       if (!Array.isArray(row) || row.length === 0) continue;
       out.push(row.slice(0, 16).map(c => hexToRgb01(c, [0.5, 0.5, 0.6])));
@@ -1293,7 +1363,7 @@
     if (!raw || (!Array.isArray(raw) && !ArrayBuffer.isView(raw))) return null;
     const n = raw.length | 0;
     if (n <= 0) return null;
-    const len = Math.min(1344, ryHint > 0 ? Math.min(n, ryHint) : n);
+    const len = Math.min(JACQUARD_MAX_DIM, ryHint > 0 ? Math.min(n, ryHint) : n);
     const out = new Uint8Array(len);
     for (let i = 0; i < len; i++) {
       const v = raw[i];
@@ -1958,9 +2028,9 @@
 
     const colorRenderMode = String(p.wovenColorRenderMode || p.colorRenderMode || '').trim().toLowerCase() === 'yarn_dyed' ? 'yarn_dyed' : 'printed';
     const isYarnDyed = colorRenderMode === 'yarn_dyed';
-    const ccOverride = isYarnDyed
-      ? null
-      : resolveCellColorOverride(p.cellColorIndices, p.cellPalette, fullWov ? fullWov.rx : fin(p.rxFull, srcRx), fullWov ? fullWov.ry : fin(p.ryFull, srcRy));
+    const rawCC = resolveCellColorOverride(p.cellColorIndices, p.cellPalette, fullWov ? fullWov.rx : fin(p.rxFull, srcRx), fullWov ? fullWov.ry : fin(p.ryFull, srcRy));
+    const ccOverride = isYarnDyed ? null : rawCC;
+    const flipWovRows = Boolean(fullWov || customMat || hasWinSpec || rawCC);
 
     const baseDef = {
       fiber1: p.fiber1 || 'cotton',
@@ -1992,8 +2062,22 @@
     };
     const weftSpec = normalizeYarnSpec(p.weft || weftDef, weftDef);
 
-    const warpColsRgb = sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors);
-    const weftColsRgb = sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors);
+    let warpColsRgb = sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors);
+    let weftColsRgb = sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors);
+    if (isYarnDyed && !hasMultipleDistinctColors(warpColsRgb) && !hasMultipleDistinctColors(weftColsRgb) && rawCC && rawCC.palette.length > 1) {
+      let srcData = fullWov ? fullWov.data : null;
+      if (!srcData) {
+        srcData = new Uint8Array(srcRx * srcRy);
+        for (let ry = 0; ry < srcRy; ry++) {
+          for (let rx = 0; rx < srcRx; rx++) srcData[ry * srcRx + rx] = baseMat[ry][rx] ? 1 : 0;
+        }
+      }
+      const derived = deriveYarnDyedSeqsFromCC(srcData, srcRx, srcRy, rawCC, warpSpec.color1, weftSpec.color1);
+      if (derived) {
+        warpColsRgb = derived.warpSeq;
+        weftColsRgb = derived.weftSeq;
+      }
+    }
 
     // Yarn spacing & Peirce/Kemp racetrack flattening
     const flat1 = clamp(fin(p.warpFlatten, 0.72), 0.45, 1.0);
@@ -2024,9 +2108,12 @@
     const endsPerDent = fin(p.endsPerDent, 1);
 
     // Extract wrapped window matrix [winX..winX+cols, winY..winY+rows]
+    // Wire/3D contract: row 0 = TOP (+Y), row ryFull-1 = BOTTOM (-Y).
+    // Since rIdx=0 sits at -spanY/2 (bottom), flip row index for top-down matrices.
     const winMat = new Array(rows);
     for (let r = 0; r < rows; r++) {
-      const gy = wrapMod(hasWinSpec ? (winY + r) : r, srcRy);
+      const rTop = flipWovRows ? (rows - 1 - r) : r;
+      const gy = wrapMod(hasWinSpec ? (winY + rTop) : rTop, srcRy);
       const row = new Uint8Array(cols);
       for (let c = 0; c < cols; c++) {
         const gx = wrapMod(hasWinSpec ? (winX + c) : c, srcRx);
@@ -2050,8 +2137,9 @@
     const cell = (c, r) => mat[wrapMod(r, Ry)][wrapMod(c, Rx)];
     const getCellColor = (c, r) => {
       if (!ccOverride) return null;
+      const rTop = flipWovRows ? (rows - 1 - r) : r;
       const gx = wrapMod(hasWinSpec ? (winX + c) : c, ccOverride.rx);
-      const gy = wrapMod(hasWinSpec ? (winY + r) : r, ccOverride.ry);
+      const gy = wrapMod(hasWinSpec ? (winY + rTop) : rTop, ccOverride.ry);
       const idx = ccIdxAt(ccOverride, gy * ccOverride.rx + gx);
       return idx >= 0 ? ccOverride.palette[idx] : null;
     };
@@ -2185,8 +2273,9 @@
           segCols[s] = wz.over ? getCellColor(cIdx, rCell) : null;
         }
       }
-      const globalIdxW = wrapMod(hasWinSpec ? (winX + cIdx) : cIdx, srcRx);
-      const wThreadSpec = warpColsRgb ? withThreadColor(warpSpec, warpColsRgb[wrapMod(globalIdxW, warpColsRgb.length)]) : warpSpec;
+      const rawGlobalW = hasWinSpec ? (winX + cIdx) : cIdx;
+      const globalIdxW = warpColsRgb ? wrapMod(rawGlobalW, warpColsRgb.length) : wrapMod(rawGlobalW, srcRx);
+      const wThreadSpec = warpColsRgb ? withThreadColor(warpSpec, warpColsRgb[globalIdxW]) : warpSpec;
       const startVertW = writer.triCount * 3;
       totalHairs += emitMultiStrandYarn(writer, centers, wThreadSpec, bundlesPerPlyW, cIdx + 11, hairsPerWarp, false, wCoreSides, segCols);
       const endVertW = writer.triCount * 3;
@@ -2222,8 +2311,10 @@
           segCols[s] = fz.over ? getCellColor(cCell, rIdx) : null;
         }
       }
-      const globalIdxF = wrapMod(hasWinSpec ? (winY + rIdx) : rIdx, srcRy);
-      const fThreadSpec = weftColsRgb ? withThreadColor(weftSpec, weftColsRgb[wrapMod(globalIdxF, weftColsRgb.length)]) : weftSpec;
+      const rTopF = flipWovRows ? (rows - 1 - rIdx) : rIdx;
+      const rawGlobalF = hasWinSpec ? (winY + rTopF) : rTopF;
+      const globalIdxF = weftColsRgb ? wrapMod(rawGlobalF, weftColsRgb.length) : wrapMod(rawGlobalF, srcRy);
+      const fThreadSpec = weftColsRgb ? withThreadColor(weftSpec, weftColsRgb[globalIdxF]) : weftSpec;
       const startVertF = writer.triCount * 3;
       totalHairs += emitMultiStrandYarn(writer, centers, fThreadSpec, bundlesPerPlyF, rIdx + 101, hairsPerWeft, false, fCoreSides, segCols);
       const endVertF = writer.triCount * 3;
@@ -2431,14 +2522,17 @@
     const rows = clamp(Math.round(fin(reqRows, defaultRows)), 3, 14);
 
     // Extract wrapped window matrix when windowed/fullKnitMatrix provided, keeping exact original indexing otherwise
+    // Wire/3D contract: row 0 = TOP (+Y), row ryFull-1 = BOTTOM (-Y).
+    const flipKnitRows = Boolean(fullKnit || customMat || hasKnitWin || ccOverride || colorGrid || feederAssign);
     let mat;
-    if (hasKnitWin) {
+    if (hasKnitWin || flipKnitRows) {
       mat = new Array(rows);
       for (let r = 0; r < rows; r++) {
-        const gy = wrapMod(winY + r, srcRy);
+        const rTop = flipKnitRows ? (rows - 1 - r) : r;
+        const gy = wrapMod(hasKnitWin ? (winY + rTop) : rTop, srcRy);
         const row = new Array(cols);
         for (let c = 0; c < cols; c++) {
-          const gx = wrapMod(winX + c, srcRx);
+          const gx = wrapMod(hasKnitWin ? (winX + c) : c, srcRx);
           row[c] = fullKnit ? KNIT_CHARS[fullKnit.data[gy * srcRx + gx]] : srcMat[gy][gx];
         }
         mat[r] = row;
@@ -3122,11 +3216,12 @@
         if (ch === 'I') hasInlay = true;
         courseCells[cIdx] = ch === 'I' ? (isBack ? 'P' : 'K') : ch;
       }
-      const gyCourse = wrapMod(hasKnitWin ? (winY + rIdx) : rIdx, srcRy);
-      let rowColors = colorGrid ? colorGrid[wrapMod(hasKnitWin ? (winY + rIdx) : rIdx, colorGrid.length)] : null;
+      const rTopK = flipKnitRows ? (rows - 1 - rIdx) : rIdx;
+      const gyCourse = wrapMod(hasKnitWin ? (winY + rTopK) : rTopK, srcRy);
+      let rowColors = colorGrid ? colorGrid[wrapMod(hasKnitWin ? (winY + rTopK) : rTopK, colorGrid.length)] : null;
       if (ccOverride) {
         const merged = new Array(cols);
-        const gyC = wrapMod(hasKnitWin ? (winY + rIdx) : rIdx, ccOverride.ry);
+        const gyC = wrapMod(hasKnitWin ? (winY + rTopK) : rTopK, ccOverride.ry);
         for (let cIdx = 0; cIdx < cols; cIdx++) {
           const mc = isBack ? (cols - 1 - cIdx) : cIdx;
           const gxC = wrapMod(hasKnitWin ? (winX + mc) : mc, ccOverride.rx);
@@ -3486,7 +3581,7 @@
             const st = String((kMat && kMat[wrapMod(r, kRy)][wrapMod(c, kRx)]) || 'K').toUpperCase();
             const rgb = kGrid ? kGrid[wrapMod(r, gRy)][wrapMod(c, gRx)] : sampleFiberModeRgb(spec.color1, spec.color2, spec.colorMode, spec.melangePct, r + 0.5, c + 0.5, c * 17 + r * 31);
             const pts = st === 'P' ? unitP : (st === 'T' ? unitT : unitK);
-            const ox = c * pxPerCell, oy = (repRows - 1 - r) * pxPerCell;
+            const ox = c * pxPerCell, oy = r * pxPerCell;
             let runS = 0;
             for (let k = 0; k < pts.length - 1; k++) {
               const a = pts[k], b = pts[k + 1];
@@ -3954,9 +4049,9 @@
     const isYarnDyed = colorRenderMode === 'yarn_dyed';
     const kColorMode = isKnit ? String(p.knitColorMode || '').toLowerCase() : '';
     const isMultiFeederKnitSurf = isKnit && (kColorMode === 'jacquard_float' || kColorMode === 'birdseye' || kColorMode === 'blister');
-    const ccOverride = (!isYarnDyed || isMultiFeederKnitSurf) ? resolveCellColorOverride(p.cellColorIndices, p.cellPalette, rxFull, ryFull) : null;
-    const wSeq = !isKnit ? sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors) : null;
-    const fSeq = !isKnit ? sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors) : null;
+    const rawCC = resolveCellColorOverride(p.cellColorIndices, p.cellPalette, rxFull, ryFull);
+    let wSeq = !isKnit ? sanitizeColorSeq(p.warpSeqColors !== undefined ? p.warpSeqColors : p.warpThreadColors) : null;
+    let fSeq = !isKnit ? sanitizeColorSeq(p.weftSeqColors !== undefined ? p.weftSeqColors : p.weftThreadColors) : null;
     const kFeederCols = isKnit ? sanitizeColorSeq(p.knitFeederColors) : null;
     const kFeederAssign = isKnit ? sanitizeFeederAssign(p.knitFeederAssign, ryFull) : null;
 
@@ -3964,6 +4059,15 @@
     const weftRgb = hexToRgb01(p.weftColor !== undefined ? p.weftColor : (weftSpec ? weftSpec.color1 : spec.color2), spec.color2);
     const knitRgb = hexToRgb01(p.color1 !== undefined ? p.color1 : spec.color1, spec.color1);
     const knitAltRgb = hexToRgb01(p.color2 !== undefined ? p.color2 : spec.color2, spec.color2);
+
+    if (!isKnit && isYarnDyed && !hasMultipleDistinctColors(wSeq) && !hasMultipleDistinctColors(fSeq) && rawCC && rawCC.palette.length > 1) {
+      const derived = deriveYarnDyedSeqsFromCC(fullWov.data, rxFull, ryFull, rawCC, warpRgb, weftRgb);
+      if (derived) {
+        wSeq = derived.warpSeq;
+        fSeq = derived.weftSeq;
+      }
+    }
+    const ccOverride = (!isYarnDyed || isMultiFeederKnitSurf) ? rawCC : null;
 
     // Physical motif dimensions in mm, scaled gracefully into [140..260] mm while preserving exact physical aspect
     let rawW, rawH;
@@ -4321,9 +4425,10 @@
         const xR = x === twM1 ? 0 : x + 1;
         const dhdu = (hBuf[yC + xR] - hBuf[yC + xL]) * halfBump;
         const dhdv = (hBuf[yD + x] - hBuf[yU + x]) * halfBump;
-        // tNorm=+Y -> tsN.x=-dhdv, bNorm=-X -> tsN.y=+dhdu
+        // tNorm=+Y (decreasing texture row v), bNorm=-X (decreasing texture col u)
+        // => dh/dtNorm = -dhdv, dh/dbNorm = -dhdu => tsN = (+dhdv, +dhdu, 1)
         const invL = 1.0 / Math.sqrt(dhdu * dhdu + dhdv * dhdv + 1.0);
-        const nx = -dhdv * invL;
+        const nx = dhdv * invL;
         const ny = dhdu * invL;
         const nz = invL;
         const oIdx = yC + x;
@@ -4424,8 +4529,10 @@
       uv[o2] = u; uv[o2 + 1] = v;
       vi++;
     };
+    // Wire/3D contract: texture row 0 (V=0) = TOP (+physH/2), row texH-1 (V=1) = BOTTOM (-physH/2).
+    // Aligns patternTex, normalTex, weaveMaskTex, weftColorTex, AND live engine.updateYarnColors({ weftColors }).
     for (let j = 0; j < ny - 1; j++) {
-      const v0 = j * dvStep, v1 = (j + 1) * dvStep;
+      const v0 = (ny - 1 - j) * dvStep, v1 = (ny - 2 - j) * dvStep;
       const row0 = j * nx, row1 = row0 + nx;
       for (let i = 0; i < nx - 1; i++) {
         const u0 = i * duStep, u1 = (i + 1) * duStep;

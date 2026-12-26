@@ -1983,6 +1983,112 @@
       font-size: 0.66rem;
       padding-top: 0.25rem;
     }
+    .jq-mode-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.25rem;
+    }
+    .jq-mode-btn {
+      padding: 0.34rem 0.4rem;
+      border-radius: 0.4rem;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.42);
+      color: inherit;
+      font-size: 0.7rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+      transition: border-color .14s, background-color .14s, color .14s;
+    }
+    .jq-mode-btn:hover { border-color: rgba(56, 189, 248, 0.6); }
+    .jq-mode-btn.is-active {
+      border-color: #22d3ee;
+      background: rgba(6, 182, 212, 0.22);
+      color: #67e8f9;
+      font-weight: 600;
+    }
+    :root.light .jq-mode-btn {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+    :root.light .jq-mode-btn.is-active {
+      border-color: #0891b2;
+      background: rgba(6, 182, 212, 0.14);
+      color: #0e7490;
+    }
+    .jq-mode-hint {
+      font-size: 0.67rem;
+      line-height: 1.35;
+      padding: 0.32rem 0.5rem;
+      border-radius: 0.35rem;
+      background: rgba(15, 23, 42, 0.34);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    :root.light .jq-mode-hint {
+      background: #f1f5f9;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .jq-override-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.3rem 0.45rem;
+      border-radius: 0.35rem;
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      background: rgba(6, 182, 212, 0.12);
+      font-size: 0.66rem;
+      line-height: 1.25;
+      color: #67e8f9;
+    }
+    :root.light .jq-override-banner {
+      border-color: rgba(8, 145, 178, 0.4);
+      background: rgba(6, 182, 212, 0.09);
+      color: #0e7490;
+    }
+    .jq-color-dim { opacity: 0.52; transition: opacity .15s; }
+    .jq-adv-details {
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 0.38rem;
+      padding: 0.28rem 0.45rem;
+      background: rgba(15, 23, 42, 0.22);
+    }
+    :root.light .jq-adv-details {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.12);
+    }
+    .jq-adv-details > summary {
+      cursor: pointer;
+      font-size: 0.68rem;
+      font-weight: 500;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .jq-adv-details > summary::-webkit-details-marker { display: none; }
+    .jq-adv-details > summary::before {
+      content: '▸';
+      font-size: 0.68rem;
+      opacity: 0.7;
+      transition: transform .12s;
+    }
+    .jq-adv-details[open] > summary::before { transform: rotate(90deg); }
+    .jq-dye-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      align-items: center;
+    }
+    .jq-dye-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid rgba(255,255,255,0.22);
+      display: inline-block;
+    }
     :root.light .jq-canvas-host {
       background: #e2e8f0;
       border-color: rgba(15, 23, 42, 0.18);
@@ -2543,7 +2649,11 @@
                 </select>
               </div>
 
-              <div class="ui-col-2 pt-0.5">
+              <div id="warpJqOverrideBanner" class="jq-override-banner hidden">
+                <span id="warpJqOverrideText">Jacquard colors active</span>
+                <button type="button" id="warpClearJqOverrideBtn" class="jq-preset-btn shrink-0">Use base</button>
+              </div>
+              <div id="warpBaseColorGroup" class="ui-col-2 pt-0.5">
                 <div class="ui-row-between">
                   <span id="warpColor1Label" class="text-xs font-medium ui-text">Warp Color</span>
                   <div class="ui-flex-center">
@@ -2666,7 +2776,11 @@
                 </select>
               </div>
 
-              <div class="ui-col-2 pt-0.5">
+              <div id="weftJqOverrideBanner" class="jq-override-banner hidden">
+                <span id="weftJqOverrideText">Jacquard colors active</span>
+                <button type="button" id="weftClearJqOverrideBtn" class="jq-preset-btn shrink-0">Use base</button>
+              </div>
+              <div id="weftBaseColorGroup" class="ui-col-2 pt-0.5">
                 <div class="ui-row-between">
                   <span id="weftColor1Label" class="text-xs font-medium ui-text">Weft Color</span>
                   <div class="ui-flex-center">
@@ -2867,14 +2981,15 @@
               <button class="accordion-trigger text-sm" type="button" data-accordion-target="wovenJacquardBody" aria-controls="wovenJacquardBody" aria-expanded="true">
                 <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 <svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>
-                <span>Jacquard Motif Converter &amp; Exports</span>
+                <span>Jacquard Design &amp; Yarn Dyeing</span>
               </button>
               <span id="wovenJqColorBadge" class="ui-badge">Weave Only</span>
             </div>
             <div id="wovenJacquardBody" class="accordion-panel ui-col-2">
+              <!-- Step 1: Artwork source -->
               <div class="ui-row-wrap text-xs">
                 <input id="jqWovenImgInput" type="file" accept="image/*" class="hidden" />
-                <button id="jqWovenLoadImgBtn" type="button" class="ui-btn">Load Image…</button>
+                <button id="jqWovenLoadImgBtn" type="button" class="jq-apply-btn">Upload Image…</button>
                 <select id="jqWovenMotifSelect" aria-label="Built-in Jacquard Motif" class="ui-input flex-1 min-w-0">
                   <option value="damask">Damask Floral Medallion</option>
                   <option value="paisley">Paisley Brocade</option>
@@ -2883,48 +2998,83 @@
                 </select>
                 <button id="jqWovenGenBtn" type="button" class="ui-btn">Generate</button>
               </div>
+
+              <!-- Step 2: Clear 3-way Coloring Mode -->
+              <div class="ui-col-1">
+                <div class="jq-mode-bar" role="group" aria-label="Jacquard Coloring Mode">
+                  <button type="button" class="jq-mode-btn is-active" data-jq-woven-mode="yarn_dyed" title="Automatically creates multiple dyed warp &amp; weft yarns to weave the design">Yarn-Dyed</button>
+                  <button type="button" class="jq-mode-btn" data-jq-woven-mode="printed" title="Shows exact image colors painted onto the fabric surface">Printed</button>
+                  <button type="button" class="jq-mode-btn" data-jq-woven-mode="weave_only" title="Uses only your base Warp &amp; Weft colors for weave texture">Weave Only</button>
+                </div>
+                <div id="jqWovenModeHint" class="jq-mode-hint ui-muted">
+                  <strong>Yarn-Dyed:</strong> automatically creates dyed warp &amp; weft yarn colors to reproduce your design.
+                </div>
+                <div id="jqWovenDyeSummary" class="ui-row-between text-xs ui-muted hidden" style="font-size:0.65rem;padding-top:0.15rem;">
+                  <span id="jqWovenDyeCounts">Warp: — · Weft: —</span>
+                  <span id="jqWovenDyeDots" class="jq-dye-swatches"></span>
+                </div>
+              </div>
+
+              <!-- Step 3: Essential Controls (Colors & Size) -->
               <div class="grid-2-tight text-xs">
                 <div class="ui-flex-center">
-                  <span class="ui-muted">Target:</span>
+                  <label class="ui-muted" for="jqWovenZones">Colors:</label>
+                  <input id="jqWovenZones" type="number" min="2" max="64" value="6" class="ui-input font-mono" style="width:3.1rem;padding:0.15rem;text-align:center;" />
+                </div>
+                <div class="ui-flex-center" style="justify-content:flex-end;">
+                  <span class="ui-muted">Size:</span>
                   <input id="jqWovenTargetW" type="number" min="8" max="1344" value="256" class="ui-input font-mono jq-num-dim" aria-label="Target Ends" />
                   <span class="ui-muted">×</span>
                   <input id="jqWovenTargetH" type="number" min="8" max="1344" value="256" class="ui-input font-mono jq-num-dim" aria-label="Target Picks" />
                 </div>
-                <div class="ui-flex-center" style="justify-content:flex-end;">
-                  <label class="ui-muted" for="jqWovenZones">Zones:</label>
-                  <input id="jqWovenZones" type="number" min="2" max="64" value="4" class="ui-input font-mono" style="width:2.9rem;padding:0.15rem;text-align:center;" />
-                  <label class="ui-muted" for="jqWovenMaxFloat">Bind:</label>
-                  <input id="jqWovenMaxFloat" type="number" min="4" max="15" value="8" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
+              </div>
+
+              <!-- Step 4: Editable Design Palette -->
+              <div id="jqWovenPaletteWrap" class="ui-col-1">
+                <div class="ui-row-between text-xs ui-muted" style="font-size:0.65rem;">
+                  <span>Design Palette (edit to recolor yarns)</span>
+                  <button id="jqWovenAutoOptBtn" type="button" class="jq-preset-btn" title="Re-optimize multi-color dyed warp &amp; weft yarns and float-safe weave">Optimize Dye</button>
                 </div>
+                <div id="jqWovenZoneList" class="jq-zone-list" style="max-height:152px;overflow-y:auto;"></div>
               </div>
-              <div class="ui-row-between text-xs">
-                <label class="inline-flex items-center gap-1.5 ui-muted cursor-pointer">
-                  <input id="jqWovenBrocadeChk" type="checkbox" />
-                  <span>Brocade Extra-Weft Color Map</span>
-                </label>
-                <label class="inline-flex items-center gap-1 ui-muted cursor-pointer" title="Automatically choose optimal OKLab palette size (2..64)">
-                  <input id="jqWovenAutoZonesChk" type="checkbox" />
-                  <span>Auto</span>
-                </label>
-                <select id="jqWovenQuantMode" aria-label="Quantization Mode" class="ui-input" style="font-size:0.66rem;padding:0.14rem 0.3rem;">
-                  <option value="oklab">OKLab K-Means++</option>
-                  <option value="kmeans">K-Means</option>
-                  <option value="luma">Luminance</option>
-                </select>
-              </div>
-              <div class="ui-row-wrap text-xs">
-                <button id="jqWovenAutoOptBtn" type="button" class="jq-apply-btn" title="Jointly optimize yarn colors & float-safe binding weaves in Web Worker">Auto Optimize</button>
-                <label class="inline-flex items-center gap-1 ui-muted cursor-pointer"><input id="jqWovenLockWarpChk" type="checkbox" /><span>Lock Warp</span></label>
-                <label class="inline-flex items-center gap-1 ui-muted cursor-pointer"><input id="jqWovenLockWeftChk" type="checkbox" /><span>Lock Weft</span></label>
-                <label class="inline-flex items-center gap-1 ui-muted cursor-pointer"><input id="jqWovenLockBindChk" type="checkbox" /><span>Lock Bind</span></label>
-              </div>
+
+              <!-- Step 5: Collapsed Advanced Options -->
+              <details class="jq-adv-details">
+                <summary class="ui-muted">Advanced Options</summary>
+                <div class="ui-col-15" style="padding-top:0.35rem;">
+                  <div class="ui-row-between text-xs">
+                    <label class="inline-flex items-center gap-1 ui-muted cursor-pointer" title="Max consecutive yarns floating over the same side before inserting a tie-down">
+                      <span>Max Float:</span>
+                      <input id="jqWovenMaxFloat" type="number" min="4" max="15" value="8" class="ui-input font-mono" style="width:2.7rem;padding:0.12rem;text-align:center;" />
+                    </label>
+                    <label class="inline-flex items-center gap-1 ui-muted cursor-pointer" title="Automatically pick the best color count (2..24) from the uploaded image">
+                      <input id="jqWovenAutoZonesChk" type="checkbox" />
+                      <span>Auto colors</span>
+                    </label>
+                  </div>
+                  <div class="ui-row-between text-xs">
+                    <label class="ui-muted" for="jqWovenQuantMode">Color Matching:</label>
+                    <select id="jqWovenQuantMode" aria-label="Quantization Mode" class="ui-input" style="font-size:0.66rem;padding:0.14rem 0.3rem;">
+                      <option value="oklab">OKLab (Best)</option>
+                      <option value="kmeans">RGB K-Means</option>
+                      <option value="luma">Grayscale / Luminance</option>
+                    </select>
+                  </div>
+                  <div class="ui-row-wrap text-xs">
+                    <label class="inline-flex items-center gap-1 ui-muted cursor-pointer" title="Keep current warp yarn colors when re-optimizing"><input id="jqWovenLockWarpChk" type="checkbox" /><span>Lock Warp</span></label>
+                    <label class="inline-flex items-center gap-1 ui-muted cursor-pointer" title="Keep current weft yarn colors when re-optimizing"><input id="jqWovenLockWeftChk" type="checkbox" /><span>Lock Weft</span></label>
+                    <label class="inline-flex items-center gap-1 ui-muted cursor-pointer" title="Keep selected weave bindings per zone"><input id="jqWovenLockBindChk" type="checkbox" /><span>Lock Weave</span></label>
+                    <input id="jqWovenBrocadeChk" type="checkbox" class="hidden" aria-hidden="true" />
+                  </div>
+                </div>
+              </details>
+
               <div id="jqWovenOptReport" class="text-xs font-mono ui-muted hidden"></div>
-              <div id="jqWovenZoneList" class="jq-zone-list" style="max-height:168px;overflow-y:auto;"></div>
               <div class="jq-export-row ui-divider-t pt-1">
-                <button id="jqWovenExportBmpBtn" type="button" class="ui-btn">Export 1:1 .BMP</button>
-                <button id="jqWovenExportPngBtn" type="button" class="ui-btn">Export 1:1 .PNG</button>
+                <button id="jqWovenExportBmpBtn" type="button" class="ui-btn">Export .BMP</button>
+                <button id="jqWovenExportPngBtn" type="button" class="ui-btn">Export .PNG</button>
                 <button id="jqWovenExportWifBtn" type="button" class="ui-btn">Export .WIF</button>
-                <button id="jqWovenClearColBtn" type="button" class="ui-btn">Clear Colors</button>
+                <button id="jqWovenClearColBtn" type="button" class="ui-btn">Reset Colors</button>
               </div>
               <div id="jqWovenStatus" class="text-xs font-mono ui-muted"></div>
             </div>
@@ -3209,14 +3359,14 @@
               <button class="accordion-trigger text-sm" type="button" data-accordion-target="knitJacquardBody" aria-controls="knitJacquardBody" aria-expanded="true">
                 <svg class="accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                 <svg class="studio-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4L5 21"/></svg>
-                <span>Knit Jacquard Converter &amp; Exports</span>
+                <span>Knit Jacquard &amp; Feeder Colors</span>
               </button>
               <span id="knitJqColorBadge" class="ui-badge">Stitch Only</span>
             </div>
             <div id="knitJacquardBody" class="accordion-panel ui-col-2">
               <div class="ui-row-wrap text-xs">
                 <input id="jqKnitImgInput" type="file" accept="image/*" class="hidden" />
-                <button id="jqKnitLoadImgBtn" type="button" class="ui-btn">Load Image…</button>
+                <button id="jqKnitLoadImgBtn" type="button" class="jq-apply-btn">Upload Image…</button>
                 <select id="jqKnitMotifSelect" aria-label="Built-in Knit Jacquard Motif" class="ui-input flex-1 min-w-0">
                   <option value="damask">Damask Floral Medallion</option>
                   <option value="paisley">Paisley Brocade</option>
@@ -3227,34 +3377,39 @@
               </div>
               <div class="grid-2-tight text-xs">
                 <div class="ui-flex-center">
-                  <span class="ui-muted">Target:</span>
+                  <label class="ui-muted" for="jqKnitZones">Feeders:</label>
+                  <input id="jqKnitZones" type="number" min="2" max="16" value="3" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
+                </div>
+                <div class="ui-flex-center" style="justify-content:flex-end;">
+                  <span class="ui-muted">Size:</span>
                   <input id="jqKnitTargetW" type="number" min="8" max="1344" value="128" class="ui-input font-mono jq-num-dim" aria-label="Target Wales" />
                   <span class="ui-muted">×</span>
                   <input id="jqKnitTargetH" type="number" min="8" max="1344" value="128" class="ui-input font-mono jq-num-dim" aria-label="Target Courses" />
                 </div>
-                <div class="ui-flex-center" style="justify-content:flex-end;">
-                  <label class="ui-muted" for="jqKnitZones">Feeders:</label>
-                  <input id="jqKnitZones" type="number" min="2" max="16" value="3" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
-                  <label class="ui-muted" for="jqKnitTieEvery">Tie:</label>
-                  <input id="jqKnitTieEvery" type="number" min="2" max="12" value="4" class="ui-input font-mono" style="width:2.7rem;padding:0.15rem;text-align:center;" />
-                </div>
               </div>
               <div class="ui-row-between text-xs">
                 <select id="jqKnitMode" aria-label="Knit Jacquard Mode" class="ui-input flex-1 min-w-0">
-                  <option value="jersey_float">Single-Jersey Float Jacquard (auto T tie-in)</option>
-                  <option value="feeder_stripes">Continuous Feeder Stripes</option>
+                  <option value="feeder_stripes">Multi-Feeder Yarn Stripes (Yarn-Dyed)</option>
+                  <option value="jersey_float">Single-Jersey Float Jacquard</option>
                   <option value="birdseye">Double-Bed Birdseye</option>
                   <option value="blister">Blister Relief (K/P/T)</option>
                 </select>
-                <button id="jqKnitAutoOptBtn" type="button" class="jq-apply-btn shrink-0" title="Optimize continuous multi-feeder knit colors & tuck tie-ins in Web Worker">Auto Optimize</button>
+                <button id="jqKnitAutoOptBtn" type="button" class="jq-preset-btn shrink-0" title="Re-generate feeder colors &amp; tie-ins">Optimize</button>
               </div>
+              <div id="jqKnitZoneList" class="jq-zone-list" style="max-height:152px;overflow-y:auto;"></div>
+              <details class="jq-adv-details">
+                <summary class="ui-muted">Advanced Options</summary>
+                <div class="ui-row-between text-xs" style="padding-top:0.35rem;">
+                  <label class="ui-muted" for="jqKnitTieEvery">Tuck tie-in every (needles):</label>
+                  <input id="jqKnitTieEvery" type="number" min="2" max="12" value="4" class="ui-input font-mono" style="width:2.7rem;padding:0.12rem;text-align:center;" />
+                </div>
+              </details>
               <div id="jqKnitOptReport" class="text-xs font-mono ui-muted hidden"></div>
-              <div id="jqKnitZoneList" class="jq-zone-list" style="max-height:168px;overflow-y:auto;"></div>
               <div class="jq-export-row ui-divider-t pt-1">
-                <button id="jqKnitExportBmpBtn" type="button" class="ui-btn">Export 1:1 .BMP</button>
-                <button id="jqKnitExportPngBtn" type="button" class="ui-btn">Export 1:1 .PNG</button>
-                <button id="jqKnitExportCsvBtn" type="button" class="ui-btn">Export Knit .CSV</button>
-                <button id="jqKnitClearColBtn" type="button" class="ui-btn">Clear Colors</button>
+                <button id="jqKnitExportBmpBtn" type="button" class="ui-btn">Export .BMP</button>
+                <button id="jqKnitExportPngBtn" type="button" class="ui-btn">Export .PNG</button>
+                <button id="jqKnitExportCsvBtn" type="button" class="ui-btn">Export .CSV</button>
+                <button id="jqKnitClearColBtn" type="button" class="ui-btn">Reset Colors</button>
               </div>
               <div id="jqKnitStatus" class="text-xs font-mono ui-muted"></div>
             </div>
@@ -5786,6 +5941,9 @@
     knitJacquardName: '',
     wovenColorRenderMode: 'yarn_dyed',
     knitColorRenderMode: 'yarn_dyed',
+    wovenJqMode: 'yarn_dyed', // 'yarn_dyed' | 'printed' | 'weave_only'
+    warpSeqColorsFull: null,
+    weftSeqColorsFull: null,
     wovenViewMode: 'surface',
     knitViewMode: 'surface',
     wovenColorRev: 1,
@@ -5930,6 +6088,35 @@
     if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
   }
 
+  function _jqFlipMatRows(mat) {
+    if (!Array.isArray(mat)) return [];
+    const h = mat.length;
+    const out = new Array(h);
+    for (let r = 0; r < h; r++) out[r] = Array.isArray(mat[h - 1 - r]) ? mat[h - 1 - r].slice() : mat[h - 1 - r];
+    return out;
+  }
+  function _jqFlipFlatGridRows(arr, rx, ry) {
+    if (!arr || rx <= 0 || ry <= 0 || arr.length !== rx * ry) return arr;
+    const out = arr instanceof Uint16Array ? new Uint16Array(arr.length)
+      : (arr instanceof Uint8Array ? new Uint8Array(arr.length) : new Array(arr.length));
+    for (let r = 0; r < ry; r++) {
+      const srcOff = (ry - 1 - r) * rx;
+      const dstOff = r * rx;
+      for (let c = 0; c < rx; c++) out[dstOff + c] = arr[srcOff + c];
+    }
+    if (out instanceof Uint16Array) out._jqNorm = true;
+    return out;
+  }
+  function _jqFlipSeqRows(arr) {
+    if (!Array.isArray(arr)) return arr;
+    return arr.slice().reverse();
+  }
+  function _jqUniqueHexCount(arr) {
+    if (!Array.isArray(arr) || !arr.length) return 0;
+    const s = new Set();
+    for (let i = 0; i < arr.length; i++) s.add(String(arr[i] || '').toUpperCase());
+    return s.size;
+  }
   function _syncColorModeButtons() {
     _syncLegacyJqAliases();
     const mode = _getActiveColorRenderMode();
@@ -5941,6 +6128,75 @@
         btn.classList.toggle('is-active', act);
       }
     });
+    const isKnit = state.construction === 'knit';
+    const hasWovenMultiSeq = (Array.isArray(state.warpSeqColorsFull) && _jqUniqueHexCount(state.warpSeqColorsFull) > 1)
+      || (Array.isArray(state.weftSeqColorsFull) && _jqUniqueHexCount(state.weftSeqColorsFull) > 1);
+    const hasWovenCMap = Array.isArray(state.wovenColorPal) && state.wovenColorPal.length > 0 && !!state.wovenColorMap;
+    const jqMode = state.wovenJqMode === 'weave_only'
+      ? 'weave_only'
+      : (state.wovenColorRenderMode === 'printed' ? 'printed' : 'yarn_dyed');
+    document.querySelectorAll('[data-jq-woven-mode]').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.jqWovenMode === jqMode);
+    });
+    const brocChk = document.getElementById('jqWovenBrocadeChk');
+    if (brocChk) brocChk.checked = jqMode === 'printed';
+    const palWrap = document.getElementById('jqWovenPaletteWrap');
+    if (palWrap) palWrap.classList.toggle('jq-color-dim', jqMode === 'weave_only');
+    const hintEl = document.getElementById('jqWovenModeHint');
+    if (hintEl) {
+      if (jqMode === 'printed') {
+        hintEl.innerHTML = '<strong>Printed:</strong> exact image colors painted onto the surface (overrides base Warp &amp; Weft colors).';
+      } else if (jqMode === 'weave_only') {
+        hintEl.innerHTML = '<strong>Weave Only:</strong> uses your base Warp &amp; Weft colors with the Jacquard weave structure.';
+      } else {
+        hintEl.innerHTML = '<strong>Yarn-Dyed:</strong> automatically creates dyed warp &amp; weft yarn colors to weave your design.';
+      }
+    }
+    const sumEl = document.getElementById('jqWovenDyeSummary');
+    const cntEl = document.getElementById('jqWovenDyeCounts');
+    const dotsEl = document.getElementById('jqWovenDyeDots');
+    if (sumEl && cntEl && dotsEl) {
+      if (jqMode === 'yarn_dyed' && hasWovenMultiSeq) {
+        const wU = Array.from(new Set((state.warpSeqColorsFull || [state.warpColor]).map(c => normalizeHex(c, state.warpColor).toUpperCase())));
+        const fU = Array.from(new Set((state.weftSeqColorsFull || [state.weftColor]).map(c => normalizeHex(c, state.weftColor).toUpperCase())));
+        const allU = Array.from(new Set([...wU, ...fU]));
+        cntEl.textContent = `${allU.length} dyed colors (${wU.length} warp · ${fU.length} weft)`;
+        dotsEl.replaceChildren();
+        allU.slice(0, 12).forEach(hex => {
+          const sp = document.createElement('span');
+          sp.className = 'jq-dye-dot';
+          sp.style.backgroundColor = hex;
+          sp.title = hex;
+          dotsEl.appendChild(sp);
+        });
+        sumEl.classList.remove('hidden');
+      } else {
+        sumEl.classList.add('hidden');
+      }
+    }
+    const badge = document.getElementById('wovenJqColorBadge');
+    if (badge) {
+      if (jqMode === 'printed' && hasWovenCMap) badge.textContent = `${state.wovenColorPal.length} Printed`;
+      else if (jqMode === 'yarn_dyed' && hasWovenMultiSeq) {
+        const uAll = new Set([...(state.warpSeqColorsFull || []), ...(state.weftSeqColorsFull || [])].map(c => String(c).toUpperCase()));
+        badge.textContent = `${uAll.size} Yarn-Dyed`;
+      } else badge.textContent = 'Weave Only';
+    }
+    // Clearly show & dim base Warp / Weft pickers when Jacquard overrides them
+    const wOverride = !isKnit && ((jqMode === 'printed' && hasWovenCMap) || (jqMode === 'yarn_dyed' && Array.isArray(state.warpSeqColorsFull) && _jqUniqueHexCount(state.warpSeqColorsFull) > 1));
+    const fOverride = !isKnit && ((jqMode === 'printed' && hasWovenCMap) || (jqMode === 'yarn_dyed' && Array.isArray(state.weftSeqColorsFull) && _jqUniqueHexCount(state.weftSeqColorsFull) > 1));
+    const wBan = document.getElementById('warpJqOverrideBanner');
+    const fBan = document.getElementById('weftJqOverrideBanner');
+    const wGrp = document.getElementById('warpBaseColorGroup');
+    const fGrp = document.getElementById('weftBaseColorGroup');
+    const wTxt = document.getElementById('warpJqOverrideText');
+    const fTxt = document.getElementById('weftJqOverrideText');
+    if (wBan) wBan.classList.toggle('hidden', !wOverride);
+    if (wGrp) wGrp.classList.toggle('jq-color-dim', wOverride);
+    if (wTxt && wOverride) wTxt.textContent = jqMode === 'printed' ? `Overridden by Printed map (${state.wovenColorPal.length} colors)` : `Overridden by ${_jqUniqueHexCount(state.warpSeqColorsFull)} dyed warp yarns`;
+    if (fBan) fBan.classList.toggle('hidden', !fOverride);
+    if (fGrp) fGrp.classList.toggle('jq-color-dim', fOverride);
+    if (fTxt && fOverride) fTxt.textContent = jqMode === 'printed' ? `Overridden by Printed map (${state.wovenColorPal.length} colors)` : `Overridden by ${_jqUniqueHexCount(state.weftSeqColorsFull)} dyed weft yarns`;
   }
 
   const JQ_NAMED_COLORS = {
@@ -5951,7 +6207,7 @@
   function parseYarnSeqInput(raw, fallbackHex) {
     const tokens = String(raw || '').split(/[\s,;]+/).filter(Boolean);
     const out = [];
-    for (let i = 0; i < tokens.length && out.length < 1344; i++) {
+    for (let i = 0; i < tokens.length && out.length < 2048; i++) {
       const t = tokens[i].toLowerCase();
       if (JQ_NAMED_COLORS[t]) out.push(JQ_NAMED_COLORS[t].toUpperCase());
       else out.push(normalizeHex(t, fallbackHex));
@@ -5959,10 +6215,14 @@
     return out.length ? out : [normalizeHex(fallbackHex, '#1e3a5f')];
   }
   function expandSlotSeqColors(slot) {
+    const full = state[`${slot}SeqColorsFull`];
+    if (Array.isArray(full) && full.length > 0) {
+      return full.slice(0, 2048).map(c => normalizeHex(c, state[`${slot}Color`]).toUpperCase());
+    }
     const pat = state[`${slot}Pattern`];
     const baseHex = normalizeHex(state[`${slot}Color`], slot === 'warp' ? '#1e3a5f' : '#eae4d3');
     if (pat === 'solid' || pat === 'melange') return [baseHex];
-    const per = clamp(getPatternPeriod(pat, state[`${slot}CustomOrder`]), 1, 1344);
+    const per = clamp(getPatternPeriod(pat, state[`${slot}CustomOrder`]), 1, 2048);
     const rgb1 = hexToRgb(state[`${slot}Color`]);
     const rgb2 = hexToRgb(state[`${slot}Color2`]);
     const pal = pat === 'custom_order' ? buildSlotPaletteRgbs(slot) : null;
@@ -5971,29 +6231,30 @@
     return out;
   }
   function applyYarnSeqToSlot(slot, colors) {
-    const arr = (Array.isArray(colors) && colors.length) ? colors.slice(0, 1344) : [state[`${slot}Color`]];
-    const norm = arr.map(c => normalizeHex(c, state[`${slot}Color`]));
+    const arr = (Array.isArray(colors) && colors.length) ? colors.slice(0, 2048) : [state[`${slot}Color`]];
+    const norm = arr.map(c => normalizeHex(c, state[`${slot}Color`]).toUpperCase());
     if (norm.length === 1) {
       state[`${slot}Color`] = norm[0];
       state[`${slot}Pattern`] = 'solid';
+      state[`${slot}SeqColorsFull`] = null;
       return;
     }
     const uniq = [];
     const order = [];
     for (let i = 0; i < norm.length; i++) {
       let idx = uniq.indexOf(norm[i]);
-      if (idx < 0 && uniq.length < 256) { idx = uniq.length; uniq.push(norm[i]); }
-      if (idx < 0) idx = 0;
-      order.push(idx < 26 ? String.fromCharCode(65 + idx) : String.fromCharCode(65 + (idx % 26)));
+      if (idx < 0) { idx = uniq.length; uniq.push(norm[i]); }
+      if (idx < 26) order.push(String.fromCharCode(65 + idx));
+      else order.push(String.fromCharCode(65 + (idx % 26)));
     }
     state[`${slot}Color`] = uniq[0];
     if (uniq[1]) state[`${slot}Color2`] = uniq[1];
     const ex = {};
-    for (let i = 2; i < Math.min(uniq.length, 64); i++) ex[stripeLetter(i)] = uniq[i];
+    for (let i = 2; i < Math.min(uniq.length, 26); i++) ex[stripeLetter(i)] = uniq[i];
     state[`${slot}ExtraColors`] = ex;
-    state[`${slot}ColorSlots`] = Math.max(2, Math.min(uniq.length, 64));
+    state[`${slot}ColorSlots`] = Math.max(2, Math.min(uniq.length, 26));
     state[`${slot}Pattern`] = 'custom_order';
-    state[`${slot}CustomOrder`] = order.join(' ');
+    state[`${slot}CustomOrder`] = uniq.length <= 26 ? order.slice(0, 2048).join(' ') : 'A B';
     state[`${slot}SeqColorsFull`] = norm;
   }
 
@@ -9278,9 +9539,18 @@
       if (isWarp && state.side === 'back') {
         colorIdx = tileWrap ? (tileWrap.tilesX - 1 - hit.tIdx) : (-1 - hit.tIdx);
       }
-      let baseSrc = getThreadColor(colorIdx, rgb1, rgb2, pattern, customOrder, isWarp ? warpPaletteRgbs : weftPaletteRgbs);
-      // Optional per-cell Jacquard / Brocade color override (ONLY in 'printed' mode; in 'yarn_dyed' yarn owns color)
-      if (!isWarp && state.colorRenderMode === 'printed' && state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === Rx * Ry) {
+      const seqFull = isWarp ? state.warpSeqColorsFull : state.weftSeqColorsFull;
+      let baseSrc;
+      if (state.wovenJqMode !== 'weave_only' && Array.isArray(seqFull) && seqFull.length > 0) {
+        const sIdx = isWarp
+          ? (state.side === 'back' ? (Rx - 1 - wrapMod(hit.tIdx, Rx)) : wrapMod(hit.tIdx, Rx))
+          : wrapMod(-hit.tIdx, Ry);
+        baseSrc = hexToRgb(seqFull[wrapMod(sIdx, seqFull.length)]);
+      } else {
+        baseSrc = getThreadColor(colorIdx, rgb1, rgb2, pattern, customOrder, isWarp ? warpPaletteRgbs : weftPaletteRgbs);
+      }
+      // Optional per-cell Jacquard color override (in 'printed' mode surface owns both warp & weft; in 'yarn_dyed' yarn owns color)
+      if (state.colorRenderMode === 'printed' && state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === Rx * Ry) {
         const cxRaw = wrapMod(Math.floor(xMm / p1), Rx);
         const cx = state.side === 'back' ? (Rx - 1 - cxRaw) : cxRaw;
         const cy = wrapMod(-Math.floor(yMm / p2), Ry);
@@ -10859,13 +11129,16 @@
       const fibShade = 1 + fibN * (props.isFil ? 0.08 : (0.10 + 0.35 * stapleLegacy));
 
       let baseSrc = getKnitColor(patWrapC, wrapR, hit.isInlay, mainRgb1, mainRgb2, phys, knitPaletteRgbs);
-      // Optional per-cell Knit Jacquard feeder color override (ONLY in 'printed' mode; in 'yarn_dyed' yarn owns color)
-      if (!hit.isInlay && state.colorRenderMode === 'printed' && state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === Rx * Ry) {
+      // Optional per-cell Knit Jacquard feeder color override (works in 'printed' mode OR feeder_stripes/multi-feeder yarn-dyed)
+      if (!hit.isInlay && state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === Rx * Ry) {
         const mc = wrapMod(hit.absC, Rx);
         const mr = wrapMod(hit.absR, Ry);
-        const cIdx = state.knitColorMap[mr * Rx + mc];
-        if (cIdx < state.knitColorPal.length) {
-          baseSrc = hexToRgb(state.knitColorPal[cIdx]);
+        if (state.colorRenderMode === 'printed') {
+          const cIdx = state.knitColorMap[mr * Rx + mc];
+          if (cIdx < state.knitColorPal.length) baseSrc = hexToRgb(state.knitColorPal[cIdx]);
+        } else if (Array.isArray(state.knitFeederColors) && state.knitFeederColors.length > 1 && state.knitFeederAssign && state.knitFeederAssign.length === Ry) {
+          const fIdx = state.knitFeederAssign[mr];
+          if (fIdx < state.knitFeederColors.length) baseSrc = hexToRgb(state.knitFeederColors[fIdx]);
         }
       }
       const mxQ = tileWrap ? Math.floor(wrapMod(xMm / tileWrap.tileMmW, 1) * Math.max(1, Math.round(tileWrap.tileMmW * 20))) : Math.round(xMm * 20);
@@ -11471,6 +11744,8 @@
     const wCust = state.warpCustomOrder, fCust = state.weftCustomOrder;
     const wPal = wPat === 'custom_order' ? buildSlotPaletteRgbs('warp') : null;
     const fPal = fPat === 'custom_order' ? buildSlotPaletteRgbs('weft') : null;
+    const wSeqFull = (state.wovenJqMode !== 'weave_only' && Array.isArray(state.warpSeqColorsFull) && state.warpSeqColorsFull.length > 0) ? state.warpSeqColorsFull : null;
+    const fSeqFull = (state.wovenJqMode !== 'weave_only' && Array.isArray(state.weftSeqColorsFull) && state.weftSeqColorsFull.length > 0) ? state.weftSeqColorsFull : null;
     const hasCMap = state.colorRenderMode === 'printed' && state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === Rx * Ry;
     const cPalRgb = hasCMap ? state.wovenColorPal.map(h => hexToRgb(h)) : null;
     const cMap = hasCMap ? state.wovenColorMap : null;
@@ -11479,11 +11754,16 @@
     const warpColCache = new Array(tilesX);
     for (let x = 0; x < tilesX; x++) {
       const ci = isBack ? (tilesX - 1 - x) : x;
-      warpColCache[x] = (wPat === 'solid' || wPat === 'melange') ? wRgb1 : getThreadColor(ci, wRgb1, wRgb2, wPat, wCust, wPal);
+      warpColCache[x] = wSeqFull
+        ? hexToRgb(wSeqFull[ci % wSeqFull.length])
+        : ((wPat === 'solid' || wPat === 'melange') ? wRgb1 : getThreadColor(ci, wRgb1, wRgb2, wPat, wCust, wPal));
     }
     const weftColCache = new Array(tilesY);
     for (let y = 0; y < tilesY; y++) {
-      weftColCache[y] = (fPat === 'solid' || fPat === 'melange') ? fRgb1 : getThreadColor(y, fRgb1, fRgb2, fPat, fCust, fPal);
+      // fSeqFull is indexed by bottom-up pick index (mr = 0 at bottom), matching mat[mr]
+      weftColCache[y] = fSeqFull
+        ? hexToRgb(fSeqFull[y % fSeqFull.length])
+        : ((fPat === 'solid' || fPat === 'melange') ? fRgb1 : getThreadColor(y, fRgb1, fRgb2, fPat, fCust, fPal));
     }
 
     // Light direction factor for crisp warp-vs-weft anisotropic sheen contrast
@@ -11507,7 +11787,7 @@
       const fracY = fy - iy;
       const mr = (Ry - 1 - (iy % Ry) + Ry) % Ry;
       const mRow = mat[mr];
-      const fBase = weftColCache[iy % tilesY];
+      const fBase = weftColCache[fSeqFull ? (mr % tilesY) : (iy % tilesY)];
       const cRowOff = mr * Rx;
       for (let px = 0; px < width; px++) {
         const fx = (px + 0.5) * invW;
@@ -11517,7 +11797,11 @@
         const val = isBack ? (1 - mRow[Rx - 1 - mc]) : (mRow[mc] ? 1 : 0);
         let r, g, b;
         if (val) {
-          const wBase = warpColCache[ix % tilesX];
+          let wBase = warpColCache[ix % tilesX];
+          if (hasCMap) {
+            const cIdx = cMap[cRowOff + (isBack ? (Rx - 1 - mc) : mc)];
+            if (cIdx < cPalRgb.length) wBase = cPalRgb[cIdx];
+          }
           let sh = warpSheen;
           if (cellRelief) {
             const u = (fracX - 0.5) * 2;
@@ -11566,6 +11850,8 @@
     const mainRgb1 = hexToRgb(state.knitColor);
     const mainRgb2 = hexToRgb(state.knitColor2);
     const hasCMap = state.colorRenderMode === 'printed' && state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === Rx * Ry;
+    const hasFeederAssign = !hasCMap && Array.isArray(state.knitFeederColors) && state.knitFeederColors.length > 1 && state.knitFeederAssign && state.knitFeederAssign.length === Ry;
+    const feederPalRgb = hasFeederAssign ? state.knitFeederColors.map(h => hexToRgb(h)) : null;
     const cPalRgb = hasCMap ? state.knitColorPal.map(h => hexToRgb(h)) : null;
     const cMap = hasCMap ? state.knitColorMap : null;
     const invW = tilesX / width;
@@ -11598,6 +11884,9 @@
         else if (hasCMap) {
           const cIdx = cMap[cRowOff + srcC];
           if (cIdx < cPalRgb.length) base = cPalRgb[cIdx];
+        } else if (hasFeederAssign) {
+          const fIdx = state.knitFeederAssign[mr];
+          if (fIdx < feederPalRgb.length) base = feederPalRgb[fIdx];
         } else if (state.knitPattern === 'stripe2' && (iy & 2)) base = mainRgb2;
         else if (state.knitPattern === 'stripe4' && (iy & 4)) base = mainRgb2;
 
@@ -11817,8 +12106,10 @@
         ])
       : JSON.stringify([
           'w', state.side, qAz, qEl, bg,
-          state.lightSource, state.colorRenderMode,
-          state.matrixRev, phys.Rx, phys.Ry, state.jacquardColorRev,
+          state.lightSource, state.colorRenderMode, state.wovenJqMode,
+          state.matrixRev, phys.Rx, phys.Ry, state.jacquardColorRev, state.wovenColorRev,
+          (state.warpSeqColorsFull && state.warpSeqColorsFull.length) || 0,
+          (state.weftSeqColorsFull && state.weftSeqColorsFull.length) || 0,
           state.warpTex, state.warpEpc, state.reedDpc, state.healdDpc, state.endsPerDent,
           state.warpFiber, state.warpPattern, state.warpCustomOrder, state.warpMelangePct, state.warpPly,
           state.warpColor, state.warpColor2, state.warpExtraColors, state.weftTex, state.weftPpc, state.weftFiber,
@@ -13802,6 +14093,7 @@
         : ((pat !== 'solid' || hasKnitInlay) ? 1 : 0);
       const targetIdx = clamp(state[activeProp] || 0, 0, maxIdx);
       setSlotStripeHex(slot, targetIdx, hex);
+      if ((slot === 'warp' || slot === 'weft') && state[`${slot}SeqColorsFull`]) { state[`${slot}SeqColorsFull`] = null; bumpColorRev(); }
       state.activePreset = null;
       syncUI();
       scheduleRender(null, true);
@@ -14074,6 +14366,9 @@
       state.matrix = WEAVES[p.weave].build();
       state.wovenColorMap = null;
       state.wovenColorPal = [];
+      state.warpSeqColorsFull = null;
+      state.weftSeqColorsFull = null;
+      state.wovenJqMode = 'weave_only';
       bumpMatrixRev();
       bumpColorRev();
       clampJacquardWindow(false);
@@ -14291,6 +14586,8 @@
     const isKnit = state.construction === 'knit';
     const isImp = state.unit === 'imperial';
     _syncLegacyJqAliases();
+    _syncColorModeButtons();
+    if (typeof window.__jqSyncSeqInputs === 'function') window.__jqSyncSeqInputs();
     const draftPlanNow = (!isKnit && typeof computeDraftAndPegPlan === 'function') ? computeDraftAndPegPlan(state.matrix) : null;
     const shaftCountNow = draftPlanNow ? draftPlanNow.minShafts : Math.max(1, (state.matrix[0] && state.matrix[0].length) || 1);
     if (!isKnit) {
@@ -15587,8 +15884,8 @@
         if (id === 'warpFiber' && state.warpYarnSim) { e.target.value = state.warpFiber; return; }
         if (id === 'weftFiber' && state.weftYarnSim) { e.target.value = state.weftFiber; return; }
         state[id] = e.target.value;
-        if (id === 'warpPattern') syncSlotSimFromState('warp', 'pattern');
-        else if (id === 'weftPattern') syncSlotSimFromState('weft', 'pattern');
+        if (id === 'warpPattern') { state.warpSeqColorsFull = null; syncSlotSimFromState('warp', 'pattern'); bumpColorRev(); }
+        else if (id === 'weftPattern') { state.weftSeqColorsFull = null; syncSlotSimFromState('weft', 'pattern'); bumpColorRev(); }
         state.activePreset = null;
         syncUI();
         scheduleRender(null, true);
@@ -15682,6 +15979,7 @@
         setActive();
         state[prop] = pEl.value.toUpperCase();
         hEl.value = state[prop];
+        if ((slot === 'warp' || slot === 'weft') && state[`${slot}SeqColorsFull`]) { state[`${slot}SeqColorsFull`] = null; bumpColorRev(); }
         syncSlotSimFromState(slot, simField);
         state.activePreset = null;
         syncUI();
@@ -15692,6 +15990,7 @@
         state[prop] = normalizeHex(hEl.value, state[prop]);
         hEl.value = state[prop];
         pEl.value = state[prop];
+        if ((slot === 'warp' || slot === 'weft') && state[`${slot}SeqColorsFull`]) { state[`${slot}SeqColorsFull`] = null; bumpColorRev(); }
         syncSlotSimFromState(slot, simField);
         state.activePreset = null;
         syncUI();
@@ -17097,24 +17396,27 @@
         const winX = state.jacquardWinX, winY = state.jacquardWinY;
         const winW = Math.min(24, RxFull, state.jacquardWinW || 24);
         const winH = Math.min(24, RyFull, state.jacquardWinH || 24);
-        // Keep cropped <=24x24 mat in URL for backward compatibility
+        // Flip rows to wire/3D standard: row 0 = TOP (image top), row ryFull - 1 = BOTTOM
+        const winYTop = clamp(RyFull - winY - winH, 0, Math.max(0, RyFull - winH));
+        const matTopFull = _jqFlipMatRows(state.matrix);
         const mat = [];
         for (let r = 0; r < winH; r++) {
           const row = [];
-          const srcR = (winY + r) % RyFull;
+          const srcR = (winYTop + r) % RyFull;
           for (let c = 0; c < winW; c++) {
             const srcC = (winX + c) % RxFull;
-            row.push(getMatrixCell(srcC, srcR, RxFull, RyFull) ? 1 : 0);
+            row.push((matTopFull[srcR] && matTopFull[srcR][srcC]) ? 1 : 0);
           }
           mat.push(row);
         }
+        fab.rowOrigin = 'top';
         fab.wk = state.weaveKey;
         fab.wn = ((WEAVES[state.weaveKey] && WEAVES[state.weaveKey].name) || 'Custom Draft') + (state.side === 'back' ? ' (Back)' : '');
         fab.mat = mat;
         fab.rxFull = RxFull;
         fab.ryFull = RyFull;
         fab.winX = winX;
-        fab.winY = winY;
+        fab.winY = winYTop;
         fab.winW = winW;
         fab.winH = winH;
         const hs = phys.harnessSpec || computeHarnessSpec(RxFull, RyFull, (phys.draftPlan && phys.draftPlan.minShafts) || RxFull, phys.maxWarpFloat || 0, phys.maxWeftFloat || 0);
@@ -17130,11 +17432,11 @@
         fab.weftCoverage = +Number(phys.c2 || 0).toFixed(3);
         if (state.wovenOptReport) fab.jacquardOptReport = state.wovenOptReport;
         if (wantRLE) {
-          fab.matRLE = encodeJacquardRLE(state.matrix, RxFull, RyFull, 'w');
+          fab.matRLE = encodeJacquardRLE(matTopFull, RxFull, RyFull, 'w');
           if (state.wovenColorMap && state.wovenColorPal && state.wovenColorPal.length > 0 && state.wovenColorMap.length === RxFull * RyFull) {
             fab.cPal = state.wovenColorPal.slice(0, 4096).map(h => normalizeHex(h, '#cbd5e1'));
             fab.cMapMode = fab.cPal.length > 255 ? 'c16' : (fab.cPal.length > 16 ? 'c8' : 'c');
-            fab.cMapRLE = encodeJacquardRLE(state.wovenColorMap, RxFull, RyFull, fab.cMapMode);
+            fab.cMapRLE = encodeJacquardRLE(_jqFlipFlatGridRows(state.wovenColorMap, RxFull, RyFull), RxFull, RyFull, fab.cMapMode);
           }
         }
         fab.epc = +Number(phys.warpEpcEff || state.warpEpc).toFixed(2);
@@ -17148,8 +17450,11 @@
         fab.wPat = state.warpPattern;
         fab.fPat = state.weftPattern;
         fab.colorRenderMode = fab.wovenColorRenderMode;
-        fab.warpSeqColors = expandSlotSeqColors('warp');
-        fab.weftSeqColors = expandSlotSeqColors('weft');
+        const wSeqExp = state.wovenJqMode === 'weave_only' ? [normalizeHex(state.warpColor, '#1e3a5f').toUpperCase()] : expandSlotSeqColors('warp');
+        const fSeqRaw = state.wovenJqMode === 'weave_only' ? [normalizeHex(state.weftColor, '#eae4d3').toUpperCase()] : expandSlotSeqColors('weft');
+        const fSeqExp = (fSeqRaw.length === RyFull) ? _jqFlipSeqRows(fSeqRaw) : (fSeqRaw.length > 1 ? Array.from({ length: fSeqRaw.length }, (_, i) => fSeqRaw[wrapMod(RyFull - 1 - i, fSeqRaw.length)]) : fSeqRaw);
+        fab.warpSeqColors = wSeqExp.slice(0, 2048);
+        fab.weftSeqColors = fSeqExp.slice(0, 2048);
         if (includeExtras) {
           fab.wCust = state.warpCustomOrder;
           fab.wExtra = state.warpExtraColors && typeof state.warpExtraColors === 'object' ? { ...state.warpExtraColors } : {};
@@ -17158,15 +17463,19 @@
           fab.fExtra = state.weftExtraColors && typeof state.weftExtraColors === 'object' ? { ...state.weftExtraColors } : {};
           fab.fSlots = state.weftColorSlots || 2;
         }
-        if (state.warpPattern !== 'solid' && state.warpPattern !== 'melange') {
-          const perW = clamp(getPatternPeriod(state.warpPattern, state.warpCustomOrder), 1, 64);
+        if (wSeqExp.length > 1) {
+          fab.wSeq = wSeqExp.slice(0, 2048);
+        } else if (state.warpPattern !== 'solid' && state.warpPattern !== 'melange') {
+          const perW = clamp(getPatternPeriod(state.warpPattern, state.warpCustomOrder), 1, 2048);
           const wRgb1 = hexToRgb(state.warpColor);
           const wRgb2 = hexToRgb(state.warpColor2);
           const wPal = state.warpPattern === 'custom_order' ? buildSlotPaletteRgbs('warp') : null;
           fab.wSeq = Array.from({ length: perW }, (_, i) => rgbArrToHex(getThreadColor(i, wRgb1, wRgb2, state.warpPattern, state.warpCustomOrder, wPal)));
         }
-        if (state.weftPattern !== 'solid' && state.weftPattern !== 'melange') {
-          const perF = clamp(getPatternPeriod(state.weftPattern, state.weftCustomOrder), 1, 64);
+        if (fSeqExp.length > 1) {
+          fab.fSeq = fSeqExp.slice(0, 2048);
+        } else if (state.weftPattern !== 'solid' && state.weftPattern !== 'melange') {
+          const perF = clamp(getPatternPeriod(state.weftPattern, state.weftCustomOrder), 1, 2048);
           const fRgb1 = hexToRgb(state.weftColor);
           const fRgb2 = hexToRgb(state.weftColor2);
           const fPal = state.weftPattern === 'custom_order' ? buildSlotPaletteRgbs('weft') : null;
@@ -17179,24 +17488,27 @@
         const winX = state.knitWinX, winY = state.knitWinY;
         const winW = Math.min(14, RxFull, state.knitWinW || 12);
         const winH = Math.min(14, RyFull, state.knitWinH || 12);
-        // Keep cropped <=14x14 kMat in URL for backward compatibility
+        // Flip rows to wire/3D standard: row 0 = TOP (image top), row ryFull - 1 = BOTTOM
+        const winYTopK = clamp(RyFull - winY - winH, 0, Math.max(0, RyFull - winH));
+        const kMatTopFull = _jqFlipMatRows(state.knitMatrix);
         const kMat = [];
         for (let r = 0; r < winH; r++) {
           const row = [];
-          const srcR = (winY + r) % RyFull;
+          const srcR = (winYTopK + r) % RyFull;
           for (let c = 0; c < winW; c++) {
             const srcC = (winX + c) % RxFull;
-            row.push(getActiveKnitCell(srcC, srcR, phys));
+            row.push((kMatTopFull[srcR] && kMatTopFull[srcR][srcC]) || 'K');
           }
           kMat.push(row);
         }
+        fab.rowOrigin = 'top';
         fab.ks = state.knitStructure;
         fab.kn = ((KNIT_STRUCTURES[state.knitStructure] && KNIT_STRUCTURES[state.knitStructure].name) || 'Custom Knit') + (state.side === 'back' ? ' (Back)' : '');
         fab.kMat = kMat;
         fab.rxFull = RxFull;
         fab.ryFull = RyFull;
         fab.winX = winX;
-        fab.winY = winY;
+        fab.winY = winYTopK;
         fab.winW = winW;
         fab.winH = winH;
         fab.jacquardName = String(state.knitJacquardName || fab.lbl || '').slice(0, 64);
@@ -17216,15 +17528,15 @@
           fab.knitFeederColors = state.knitColorPal.slice(0, 16).map(h => normalizeHex(h, '#cbd5e1'));
         }
         if (state.knitFeederAssign && state.knitFeederAssign.length === RyFull) {
-          fab.knitFeederAssign = Array.from(state.knitFeederAssign);
+          fab.knitFeederAssign = Array.from(state.knitFeederAssign).reverse();
         }
         if (state.knitOptReport) fab.jacquardOptReport = state.knitOptReport;
         if (wantRLE) {
-          fab.kMatRLE = encodeJacquardRLE(state.knitMatrix, RxFull, RyFull, 'k');
+          fab.kMatRLE = encodeJacquardRLE(kMatTopFull, RxFull, RyFull, 'k');
           if (state.knitColorMap && state.knitColorPal && state.knitColorPal.length > 0 && state.knitColorMap.length === RxFull * RyFull) {
             fab.cPal = state.knitColorPal.slice(0, 4096).map(h => normalizeHex(h, '#cbd5e1'));
             fab.cMapMode = fab.cPal.length > 255 ? 'c16' : (fab.cPal.length > 16 ? 'c8' : 'c');
-            fab.cMapRLE = encodeJacquardRLE(state.knitColorMap, RxFull, RyFull, fab.cMapMode);
+            fab.cMapRLE = encodeJacquardRLE(_jqFlipFlatGridRows(state.knitColorMap, RxFull, RyFull), RxFull, RyFull, fab.cMapMode);
           }
         }
         fab.db = phys.isDoubleBed ? 1 : 0;
@@ -17306,6 +17618,7 @@
       state.drapeMode = p.dm === 'cusick' ? 'cusick' : 'hanging';
       if (p.view === 'drape') state.viewMode = 'drape';
       state.activePreset = (labelOverride || p.lbl || null);
+      const wireIsTopDown = p.rowOrigin !== 'bottom'; // standard contract: row 0 = TOP
       if (isKnit) {
         if (typeof p.knitJacquardName === 'string') state.knitJacquardName = p.knitJacquardName.slice(0, 64);
         else if (typeof p.jacquardName === 'string') state.knitJacquardName = p.jacquardName.slice(0, 64);
@@ -17319,17 +17632,27 @@
         if (Array.isArray(p.knitFeederColors) && p.knitFeederColors.length) {
           state.knitFeederColors = p.knitFeederColors.slice(0, 16).map(h => normalizeHex(h, '#cbd5e1'));
         }
-        if (Array.isArray(p.knitFeederAssign)) state.knitFeederAssign = Uint8Array.from(p.knitFeederAssign);
+        if (Array.isArray(p.knitFeederAssign)) {
+          const fa = wireIsTopDown ? p.knitFeederAssign.slice().reverse() : p.knitFeederAssign;
+          state.knitFeederAssign = Uint8Array.from(fa);
+        }
       } else {
         if (typeof p.wovenJacquardName === 'string') state.wovenJacquardName = p.wovenJacquardName.slice(0, 64);
         else if (typeof p.jacquardName === 'string') state.wovenJacquardName = p.jacquardName.slice(0, 64);
         if (p.wovenViewMode === 'surface' || p.wovenViewMode === 'micro') state.wovenViewMode = p.wovenViewMode;
         else if (p.jacquardViewMode === 'surface' || p.jacquardViewMode === 'micro') state.wovenViewMode = p.jacquardViewMode;
+        const hasMultiSeqIn = (Array.isArray(p.warpSeqColors) && _jqUniqueHexCount(p.warpSeqColors) > 1)
+          || (Array.isArray(p.weftSeqColors) && _jqUniqueHexCount(p.weftSeqColors) > 1);
         if (p.wovenColorRenderMode === 'printed' || p.wovenColorRenderMode === 'yarn_dyed') state.wovenColorRenderMode = p.wovenColorRenderMode;
         else if (p.colorRenderMode === 'printed' || p.colorRenderMode === 'yarn_dyed') state.wovenColorRenderMode = p.colorRenderMode;
-        else state.wovenColorRenderMode = (Array.isArray(p.cPal) && p.cPal.length > 0 && p.cMapRLE) ? 'printed' : 'yarn_dyed';
+        else state.wovenColorRenderMode = hasMultiSeqIn ? 'yarn_dyed' : ((Array.isArray(p.cPal) && p.cPal.length > 0 && p.cMapRLE) ? 'printed' : 'yarn_dyed');
         if (Array.isArray(p.warpSeqColors) && p.warpSeqColors.length > 0) applyYarnSeqToSlot('warp', p.warpSeqColors);
-        if (Array.isArray(p.weftSeqColors) && p.weftSeqColors.length > 0) applyYarnSeqToSlot('weft', p.weftSeqColors);
+        else state.warpSeqColorsFull = null;
+        if (Array.isArray(p.weftSeqColors) && p.weftSeqColors.length > 0) {
+          const wfs = wireIsTopDown ? _jqFlipSeqRows(p.weftSeqColors) : p.weftSeqColors;
+          applyYarnSeqToSlot('weft', wfs);
+        } else state.weftSeqColorsFull = null;
+        state.wovenJqMode = state.wovenColorRenderMode === 'printed' ? 'printed' : (hasMultiSeqIn ? 'yarn_dyed' : 'weave_only');
       }
       _syncLegacyJqAliases();
       _syncColorModeButtons();
@@ -17347,7 +17670,7 @@
               for (let c = 0; c < dec.rx; c++) row[c] = dec.data[off + c] === '1' ? 1 : 0;
               mat[r] = row;
             }
-            state.matrix = mat;
+            state.matrix = wireIsTopDown ? _jqFlipMatRows(mat) : mat;
             loadedFull = true;
             if (!WEAVES[nextKey] || p.wk === 'custom' || p.wk === 'custom2d' || dec.rx > 32 || dec.ry > 32) nextKey = 'custom';
           }
@@ -17355,9 +17678,10 @@
         if (!loadedFull && Array.isArray(p.mat) && p.mat.length >= 1 && Array.isArray(p.mat[0]) && p.mat[0].length >= 1) {
           const rows = clamp(p.mat.length, 1, JQ_MAX_DIM);
           const cols = clamp(p.mat[0].length, 1, JQ_MAX_DIM);
-          state.matrix = Array.from({ length: rows }, (_, r) =>
+          const mat = Array.from({ length: rows }, (_, r) =>
             Array.from({ length: cols }, (_, c) => (p.mat[r] && p.mat[r][c]) ? 1 : 0)
           );
+          state.matrix = wireIsTopDown ? _jqFlipMatRows(mat) : mat;
           if (!WEAVES[nextKey] || p.wk === 'custom' || p.wk === 'custom2d') nextKey = 'custom';
         } else if (!loadedFull && WEAVES[nextKey]) {
           state.matrix = WEAVES[nextKey].build();
@@ -17371,7 +17695,8 @@
           const curRx = state.matrix[0].length, curRy = state.matrix.length;
           if (cdec && cdec.rx === curRx && cdec.ry === curRy) {
             state.wovenColorPal = p.cPal.slice(0, 4096).map(h => normalizeHex(h, '#cbd5e1'));
-            state.wovenColorMap = _normalizeCMapU16(cdec.data, curRx * curRy);
+            const rawCm = _normalizeCMapU16(cdec.data, curRx * curRy);
+            state.wovenColorMap = wireIsTopDown ? _jqFlipFlatGridRows(rawCm, curRx, curRy) : rawCm;
           } else {
             state.wovenColorPal = []; state.wovenColorMap = null;
           }
@@ -17382,7 +17707,11 @@
         if (Number.isFinite(Number(p.winW))) state.jacquardWinW = clamp(Number(p.winW), 1, 24);
         if (Number.isFinite(Number(p.winH))) state.jacquardWinH = clamp(Number(p.winH), 1, 24);
         if (Number.isFinite(Number(p.winX))) state.jacquardWinX = Math.max(0, Math.round(Number(p.winX)));
-        if (Number.isFinite(Number(p.winY))) state.jacquardWinY = Math.max(0, Math.round(Number(p.winY)));
+        if (Number.isFinite(Number(p.winY))) {
+          const rawWy = Math.max(0, Math.round(Number(p.winY)));
+          const effH = Math.min(state.jacquardWinH || 24, state.matrix.length);
+          state.jacquardWinY = wireIsTopDown ? Math.max(0, state.matrix.length - rawWy - effH) : rawWy;
+        }
         bumpMatrixRev(); bumpColorRev(); clampJacquardWindow(false);
 
         if (Number.isFinite(Number(p.epc))) state.warpEpc = clamp(Number(p.epc), 1, 500);
@@ -17440,7 +17769,7 @@
               for (let c = 0; c < dec.rx; c++) row[c] = dec.data[off + c] || 'K';
               kMat[r] = row;
             }
-            state.knitMatrix = kMat;
+            state.knitMatrix = wireIsTopDown ? _jqFlipMatRows(kMat) : kMat;
             loadedFullK = true;
             if (!KNIT_STRUCTURES[nextK] || p.ks === 'custom' || p.ks === 'custom2d' || dec.rx > 32 || dec.ry > 32) nextK = 'custom';
           }
@@ -17448,12 +17777,13 @@
         if (!loadedFullK && Array.isArray(p.kMat) && p.kMat.length >= 1 && Array.isArray(p.kMat[0]) && p.kMat[0].length >= 1) {
           const rows = clamp(p.kMat.length, 1, JQ_MAX_DIM);
           const cols = clamp(p.kMat[0].length, 1, JQ_MAX_DIM);
-          state.knitMatrix = Array.from({ length: rows }, (_, r) =>
+          const kMat = Array.from({ length: rows }, (_, r) =>
             Array.from({ length: cols }, (_, c) => {
               const ch = String((p.kMat[r] && p.kMat[r][c]) || 'K').toUpperCase();
               return ['K', 'P', 'T', 'M', 'I'].includes(ch) ? ch : 'K';
             })
           );
+          state.knitMatrix = wireIsTopDown ? _jqFlipMatRows(kMat) : kMat;
           if (!KNIT_STRUCTURES[nextK] || p.ks === 'custom' || p.ks === 'custom2d') nextK = 'custom';
         } else if (!loadedFullK && KNIT_STRUCTURES[nextK]) {
           state.knitMatrix = KNIT_STRUCTURES[nextK].build();
@@ -17467,7 +17797,8 @@
           const curRx = state.knitMatrix[0].length, curRy = state.knitMatrix.length;
           if (cdec && cdec.rx === curRx && cdec.ry === curRy) {
             state.knitColorPal = p.cPal.slice(0, 4096).map(h => normalizeHex(h, '#cbd5e1'));
-            state.knitColorMap = _normalizeCMapU16(cdec.data, curRx * curRy);
+            const rawCmK = _normalizeCMapU16(cdec.data, curRx * curRy);
+            state.knitColorMap = wireIsTopDown ? _jqFlipFlatGridRows(rawCmK, curRx, curRy) : rawCmK;
           } else {
             state.knitColorPal = []; state.knitColorMap = null;
           }
@@ -17478,7 +17809,11 @@
         if (Number.isFinite(Number(p.winW))) state.knitWinW = clamp(Number(p.winW), 1, 14);
         if (Number.isFinite(Number(p.winH))) state.knitWinH = clamp(Number(p.winH), 1, 14);
         if (Number.isFinite(Number(p.winX))) state.knitWinX = Math.max(0, Math.round(Number(p.winX)));
-        if (Number.isFinite(Number(p.winY))) state.knitWinY = Math.max(0, Math.round(Number(p.winY)));
+        if (Number.isFinite(Number(p.winY))) {
+          const rawWyK = Math.max(0, Math.round(Number(p.winY)));
+          const effHK = Math.min(state.knitWinH || 12, state.knitMatrix.length);
+          state.knitWinY = wireIsTopDown ? Math.max(0, state.knitMatrix.length - rawWyK - effHK) : rawWyK;
+        }
         bumpKnitMatrixRev(); bumpColorRev(); clampJacquardWindow(true);
 
         const ksSpec = KNIT_STRUCTURES[nextK];
@@ -18272,7 +18607,8 @@
     const out = new Float32Array(w * h);
     const twoPi = Math.PI * 2;
     for (let y = 0; y < h; y++) {
-      const v = (y + 0.5) / h;
+      // Bottom-up point-paper coordinates: y=0 is bottom, y=h-1 is top
+      const v = 1 - (y + 0.5) / h;
       const dy = (v - 0.5) * 2;
       for (let x = 0; x < w; x++) {
         const u = (x + 0.5) / w;
@@ -18481,6 +18817,306 @@
     return { zoneIds, palette };
   }
 
+  // Synthesizes multiple dyed warp (per-end) and weft (per-pick) yarn colors + float-safe weave matrix
+  // to faithfully reproduce a quantized multi-color image in Yarn-Dyed mode (never collapses to 2 colors).
+  function solveMultiColorYarnDye(zoneIds, palette, w, h, zoneWeaves, maxFloat, opts) {
+    const o = opts || {};
+    const N = w * h;
+    const K = Math.max(1, palette.length);
+    const lockWarp = !!o.lockWarp && Array.isArray(o.lockedWarpZ) && o.lockedWarpZ.length > 0;
+    const lockWeft = !!o.lockWeft && Array.isArray(o.lockedWeftZ) && o.lockedWeftZ.length > 0;
+    const lockBind = !!o.lockBind;
+
+    // Pairwise squared RGB distance matrix between palette colors
+    const dist = new Float32Array(K * K);
+    const lumas = new Float32Array(K);
+    const globalCnt = new Int32Array(K);
+    for (let a = 0; a < K; a++) {
+      const pa = palette[a];
+      lumas[a] = 0.299 * pa[0] + 0.587 * pa[1] + 0.114 * pa[2];
+      for (let b = 0; b < K; b++) {
+        const pb = palette[b];
+        const dr = pa[0] - pb[0], dg = pa[1] - pb[1], db = pa[2] - pb[2];
+        dist[a * K + b] = dr * dr + dg * dg + db * db;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const z = zoneIds[i];
+      if (z >= 0 && z < K) globalCnt[z]++;
+    }
+
+    // Per-column and per-row histograms
+    const colHist = new Int32Array(w * K);
+    const rowHist = new Int32Array(h * K);
+    for (let r = 0; r < h; r++) {
+      const off = r * w;
+      const rBase = r * K;
+      for (let c = 0; c < w; c++) {
+        const z = zoneIds[off + c];
+        if (z >= 0 && z < K) {
+          colHist[c * K + z]++;
+          rowHist[rBase + z]++;
+        }
+      }
+    }
+
+    // Build initial per-column warp color index and per-row weft color index
+    const warpZ = new Int32Array(w);
+    const weftZ = new Int32Array(h);
+    const bindPref = (wk, c, r) => {
+      if (wk === 'satin_8') return ((r * 3) % 8 === c % 8) ? 0 : 1;
+      if (wk === 'sateen_8') return ((r * 3) % 8 === c % 8) ? 1 : 0;
+      if (wk === 'satin_5') return ((r * 2) % 5 === c % 5) ? 0 : 1;
+      if (wk === 'sateen_5') return ((r * 2) % 5 === c % 5) ? 1 : 0;
+      if (wk === 'twill_3_1') return ((c - r + 4000) % 4) !== 0 ? 1 : 0;
+      if (wk === 'twill_1_3') return ((c + r) % 4) === 0 ? 1 : 0;
+      if (wk === 'twill_2_2') return ((c - r + 4000) % 4) < 2 ? 1 : 0;
+      if (wk === 'hopsack') return (((c >> 1) + (r >> 1)) & 1) === 0 ? 1 : 0;
+      return ((c + r) & 1) === 0 ? 1 : 0;
+    };
+
+    const usedWarp = new Int32Array(K);
+    const usedWeft = new Int32Array(K);
+    // Alternate initial warp vs weft seed bias by palette luminance parity so both warp and weft carry distinct dyed colors
+    for (let c = 0; c < w; c++) {
+      if (lockWarp) { warpZ[c] = o.lockedWarpZ[c % o.lockedWarpZ.length]; usedWarp[warpZ[c]]++; continue; }
+      const base = c * K;
+      let bestZ = 0, bestS = -1;
+      for (let z = 0; z < K; z++) {
+        const cnt = colHist[base + z];
+        if (!cnt) continue;
+        // Favor darker/even colors slightly for warp when tied, still letting dominant color win
+        const score = cnt * (1 + ((z & 1) === 0 ? 0.08 : 0));
+        if (score > bestS) { bestS = score; bestZ = z; }
+      }
+      warpZ[c] = bestZ;
+      usedWarp[bestZ]++;
+    }
+    for (let r = 0; r < h; r++) {
+      if (lockWeft) { weftZ[r] = o.lockedWeftZ[r % o.lockedWeftZ.length]; usedWeft[weftZ[r]]++; continue; }
+      const base = r * K;
+      let bestZ = 0, bestS = -1;
+      for (let z = 0; z < K; z++) {
+        const cnt = rowHist[base + z];
+        if (!cnt) continue;
+        // Favor distinct color from dominant warp colors on ties (breaks 4-quadrant / checkerboard symmetry!)
+        const altBonus = usedWarp[z] === 0 ? 0.35 : ((z & 1) === 1 ? 0.12 : 0);
+        const score = cnt * (1 + altBonus);
+        if (score > bestS) { bestS = score; bestZ = z; }
+      }
+      weftZ[r] = bestZ;
+      usedWeft[bestZ]++;
+    }
+
+    // Coordinate-descent passes: assign each end/pick to the color that minimizes unmatched error
+    // relative to the orthogonal thread color!
+    const activeK = [];
+    for (let z = 0; z < K; z++) if (globalCnt[z] > 0) activeK.push(z);
+    for (let pass = 0; pass < 3; pass++) {
+      if (!lockWarp) {
+        const errW = new Float64Array(K);
+        for (let c = 0; c < w; c++) {
+          errW.fill(0);
+          for (let r = 0; r < h; r++) {
+            const t = zoneIds[r * w + c];
+            const dWeft = dist[weftZ[r] * K + t];
+            if (dWeft <= 0) continue; // already exact-matched by weft pick r
+            for (let z = 0; z < K; z++) {
+              const d = dist[z * K + t];
+              errW[z] += d < dWeft ? d : dWeft;
+            }
+          }
+          // Check if column has any pixels not exact-matched by weft
+          let minE = 1e30, bestZ = warpZ[c];
+          for (let z = 0; z < K; z++) {
+            if (globalCnt[z] === 0) continue;
+            if (errW[z] < minE - 1e-6) { minE = errW[z]; bestZ = z; }
+          }
+          // Preserve dominant color if all pixels are already exact-matched by weft
+          if (minE === 0 && dist[warpZ[c] * K + warpZ[c]] === 0) {
+            let anyCol = false;
+            for (let r = 0; r < h; r++) if (dist[weftZ[r] * K + zoneIds[r * w + c]] > 0) { anyCol = true; break; }
+            if (anyCol) warpZ[c] = bestZ;
+          } else {
+            warpZ[c] = bestZ;
+          }
+        }
+      }
+      if (!lockWeft) {
+        const errF = new Float64Array(K);
+        for (let r = 0; r < h; r++) {
+          errF.fill(0);
+          const off = r * w;
+          for (let c = 0; c < w; c++) {
+            const t = zoneIds[off + c];
+            const dWarp = dist[warpZ[c] * K + t];
+            if (dWarp <= 0) continue;
+            for (let z = 0; z < K; z++) {
+              const d = dist[z * K + t];
+              errF[z] += d < dWarp ? d : dWarp;
+            }
+          }
+          let minE = 1e30, bestZ = weftZ[r];
+          for (let z = 0; z < K; z++) {
+            if (globalCnt[z] === 0) continue;
+            if (errF[z] < minE - 1e-6) { minE = errF[z]; bestZ = z; }
+          }
+          let anyRow = false;
+          for (let c = 0; c < w; c++) if (dist[warpZ[c] * K + zoneIds[off + c]] > 0) { anyRow = true; break; }
+          if (anyRow) weftZ[r] = bestZ;
+        }
+      }
+    }
+
+    // Safety exact-cover pass: guarantee every active palette color appears on at least one warp end or weft pick
+    const coverCnt = new Int32Array(K);
+    for (let c = 0; c < w; c++) coverCnt[warpZ[c]]++;
+    for (let r = 0; r < h; r++) coverCnt[weftZ[r]]++;
+    for (let ai = 0; ai < activeK.length; ai++) {
+      const z = activeK[ai];
+      if (coverCnt[z] > 0) continue;
+      // Find the column or row with highest share of color z whose current color is NOT unique (coverCnt > 1)
+      let bestAxis = 'c', bestIdx = -1, bestShare = 0;
+      if (!lockWarp) {
+        for (let c = 0; c < w; c++) {
+          if (coverCnt[warpZ[c]] <= 1) continue;
+          const cnt = colHist[c * K + z];
+          if (cnt > bestShare) { bestShare = cnt; bestAxis = 'c'; bestIdx = c; }
+        }
+      }
+      if (!lockWeft) {
+        for (let r = 0; r < h; r++) {
+          if (coverCnt[weftZ[r]] <= 1) continue;
+          const cnt = rowHist[r * K + z];
+          if (cnt > bestShare) { bestShare = cnt; bestAxis = 'r'; bestIdx = r; }
+        }
+      }
+      if (bestIdx >= 0) {
+        if (bestAxis === 'c') { coverCnt[warpZ[bestIdx]]--; warpZ[bestIdx] = z; coverCnt[z]++; }
+        else { coverCnt[weftZ[bestIdx]]--; weftZ[bestIdx] = z; coverCnt[z]++; }
+      }
+    }
+
+    // Interleave secondary color on even/odd ends/picks inside multi-color columns/rows for rich compound Jacquard color blending
+    if (!lockWarp && w >= 4) {
+      for (let c = 1; c < w; c += 2) {
+        const base = c * K;
+        let top1 = warpZ[c], top2 = -1, cnt2 = 0;
+        for (let z = 0; z < K; z++) {
+          if (z === top1) continue;
+          const cnt = colHist[base + z];
+          if (cnt > cnt2) { cnt2 = cnt; top2 = z; }
+        }
+        // Only interleave if secondary color accounts for >= 18% of this column AND previous end shares top1
+        if (top2 >= 0 && cnt2 * 100 >= h * 18 && warpZ[c - 1] === top1) {
+          warpZ[c] = top2;
+        }
+      }
+    }
+    if (!lockWeft && h >= 4) {
+      for (let r = 1; r < h; r += 2) {
+        const base = r * K;
+        let top1 = weftZ[r], top2 = -1, cnt2 = 0;
+        for (let z = 0; z < K; z++) {
+          if (z === top1) continue;
+          const cnt = rowHist[base + z];
+          if (cnt > cnt2) { cnt2 = cnt; top2 = z; }
+        }
+        if (top2 >= 0 && cnt2 * 100 >= w * 18 && weftZ[r - 1] === top1) {
+          weftZ[r] = top2;
+        }
+      }
+    }
+
+    // Build weave matrix: pick warp (1) or weft (0) whichever yarn color matches target pixel closer!
+    const mat = new Array(h);
+    const zWeaves = Array.isArray(zoneWeaves) ? zoneWeaves : [];
+    for (let r = 0; r < h; r++) {
+      const row = new Array(w);
+      const off = r * w;
+      const fz = weftZ[r];
+      for (let c = 0; c < w; c++) {
+        const tz = zoneIds[off + c];
+        const wz = warpZ[c];
+        const wk = zWeaves[tz] || 'plain';
+        if (lockBind && zWeaves[tz]) {
+          row[c] = bindPref(wk, c, r);
+        } else {
+          const dw = dist[wz * K + tz];
+          const df = dist[fz * K + tz];
+          if (dw < df - 1e-3) row[c] = 1;
+          else if (df < dw - 1e-3) row[c] = 0;
+          else row[c] = bindPref(wk, c, r);
+        }
+      }
+      mat[r] = row;
+    }
+
+    const fixes = applyMaxFloatAutoBinder(mat, clamp(Math.round(Number(maxFloat) || 8), 4, 15));
+    const toHex = (rgb) => '#' + ((1 << 24) | ((rgb[0] & 255) << 16) | ((rgb[1] & 255) << 8) | (rgb[2] & 255)).toString(16).slice(1).toUpperCase();
+    const palHex = palette.map(toHex);
+    const warpSeqColors = Array.from(warpZ, z => palHex[z] || '#1E3A5F');
+    const weftSeqColors = Array.from(weftZ, z => palHex[z] || '#EAE4D3');
+
+    // Compute perceptual approximation error metrics
+    let sumErr = 0, maxErr = 0;
+    const errs = [];
+    const step = Math.max(1, N >> 10);
+    for (let i = 0; i < N; i += step) {
+      const r = (i / w) | 0, c = i - r * w;
+      const tz = zoneIds[i];
+      const uz = mat[r][c] ? warpZ[c] : weftZ[r];
+      const de = Math.sqrt(dist[uz * K + tz]) / 4.4;
+      sumErr += de;
+      if (de > maxErr) maxErr = de;
+      errs.push(de);
+    }
+    errs.sort((a, b) => a - b);
+    const meanDE = errs.length ? sumErr / errs.length : 0;
+    const p95DE = errs.length ? errs[Math.min(errs.length - 1, Math.floor(errs.length * 0.95))] : 0;
+    const uniqueAll = new Set([...warpSeqColors, ...weftSeqColors]).size;
+    const uniqueW = new Set(warpSeqColors).size;
+    const uniqueF = new Set(weftSeqColors).size;
+    return {
+      mat,
+      warpZ,
+      weftZ,
+      warpSeqColors,
+      weftSeqColors,
+      fixes,
+      report: {
+        construction: 'woven',
+        mode: 'yarn_dyed',
+        meanDeltaE: +meanDE.toFixed(2),
+        p95DeltaE: +p95DE.toFixed(2),
+        maxDeltaE: +maxErr.toFixed(2),
+        paletteCount: uniqueAll,
+        warpColorCount: uniqueW,
+        weftColorCount: uniqueF,
+        maxFloatW: maxFloat,
+        maxFloatF: maxFloat
+      }
+    };
+  }
+
+  function sampleImageRgbFlipped(rgbaData, w, h) {
+    // Flip image vertically so bottom image row (h-1) -> row 0 (bottom pick) and top image row (0) -> row h-1 (top pick)
+    const rgb = new Uint8Array(w * h * 3);
+    for (let y = 0; y < h; y++) {
+      const srcY = h - 1 - y;
+      const srcRowOff = srcY * w * 4;
+      const dstRowOff = y * w * 3;
+      for (let x = 0; x < w; x++) {
+        const sp = srcRowOff + x * 4;
+        const dp = dstRowOff + x * 3;
+        rgb[dp] = rgbaData[sp];
+        rgb[dp + 1] = rgbaData[sp + 1];
+        rgb[dp + 2] = rgbaData[sp + 2];
+      }
+    }
+    return rgb;
+  }
+
   function buildBMPBytes(isKnit) {
     const mat = isKnit ? state.knitMatrix : state.matrix;
     const H = mat.length;
@@ -18510,14 +19146,20 @@
 
     const wRgb = hexToRgb(state.warpColor);
     const fRgb = hexToRgb(state.weftColor);
+    const isPrinted = isKnit ? (state.knitColorRenderMode === 'printed') : (state.wovenColorRenderMode === 'printed');
     const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
     const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
-    const cPalRgb = (cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+    const cPalRgb = (isPrinted && cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+    const wSeqRgb = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.warpSeqColorsFull) && state.warpSeqColorsFull.length > 0)
+      ? state.warpSeqColorsFull.map(h => hexToRgb(h)) : null;
+    const fSeqRgb = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.weftSeqColorsFull) && state.weftSeqColorsFull.length > 0)
+      ? state.weftSeqColorsFull.map(h => hexToRgb(h)) : null;
     for (let y = 0; y < H; y++) {
       // Bottom-up: row 0 (pick 0 / course 0) is written first at file offset 54
       const mRow = mat[y];
       const off = 54 + y * rowStride;
       const cOff = y * W;
+      const fRowRgb = fSeqRgb ? fSeqRgb[y % fSeqRgb.length] : fRgb;
       for (let x = 0; x < W; x++) {
         let rgb;
         if (cPalRgb && cMap && cMap[cOff + x] < cPalRgb.length) {
@@ -18525,7 +19167,7 @@
         } else if (isKnit) {
           rgb = JQ_STITCH_RGB[mRow[x]] || JQ_STITCH_RGB.K;
         } else {
-          rgb = mRow[x] ? wRgb : fRgb;
+          rgb = mRow[x] ? (wSeqRgb ? wSeqRgb[x % wSeqRgb.length] : wRgb) : fRowRgb;
         }
         const p = off + x * 3;
         out[p] = rgb[2] & 255;     // B
@@ -18540,8 +19182,23 @@
     const Ry = state.matrix.length;
     const Rx = state.matrix[0].length;
     const dp = computeDraftAndPegPlan(state.matrix);
-    const wRgb = hexToRgb(state.warpColor);
-    const fRgb = hexToRgb(state.weftColor);
+    const wSeq = (state.wovenJqMode !== 'weave_only' && Array.isArray(state.warpSeqColorsFull) && state.warpSeqColorsFull.length > 0)
+      ? state.warpSeqColorsFull : [normalizeHex(state.warpColor, '#1e3a5f').toUpperCase()];
+    const fSeq = (state.wovenJqMode !== 'weave_only' && Array.isArray(state.weftSeqColorsFull) && state.weftSeqColorsFull.length > 0)
+      ? state.weftSeqColorsFull : [normalizeHex(state.weftColor, '#eae4d3').toUpperCase()];
+    const colorTbl = [];
+    const colorIdxMap = new Map();
+    const getColIdx = (hex) => {
+      const h = normalizeHex(hex, '#cbd5e1').toUpperCase();
+      if (colorIdxMap.has(h)) return colorIdxMap.get(h);
+      const id = colorTbl.length + 1;
+      colorIdxMap.set(h, id);
+      colorTbl.push(hexToRgb(h));
+      return id;
+    };
+    const wIdx = Array.from({ length: Rx }, (_, c) => getColIdx(wSeq[c % wSeq.length]));
+    const fIdx = Array.from({ length: Ry }, (_, r) => getColIdx(fSeq[r % fSeq.length]));
+    const multiColors = colorTbl.length > 2;
     const lines = [
       '[WIF]',
       'Version=1.1',
@@ -18556,16 +19213,18 @@
       'WARP=yes',
       'WEFT=yes',
       'COLOR TABLE=yes',
+      ...(multiColors ? ['WARP COLORS=yes', 'WEFT COLORS=yes'] : []),
       'THREADING=yes',
       'LIFTPLAN=yes',
       '',
       '[COLOR PALETTE]',
-      'Entries=2',
+      `Entries=${colorTbl.length}`,
       'Range=0,255',
       '',
-      '[COLOR TABLE]',
-      `1=${wRgb[0]},${wRgb[1]},${wRgb[2]}`,
-      `2=${fRgb[0]},${fRgb[1]},${fRgb[2]}`,
+      '[COLOR TABLE]'
+    ];
+    colorTbl.forEach((rgb, i) => lines.push(`${i + 1}=${rgb[0]},${rgb[1]},${rgb[2]}`));
+    lines.push(
       '',
       '[WEAVING]',
       `Shafts=${dp.minShafts}`,
@@ -18574,14 +19233,21 @@
       '',
       '[WARP]',
       `Threads=${Rx}`,
-      'Color=1',
+      `Color=${wIdx[0] || 1}`,
       '',
       '[WEFT]',
       `Threads=${Ry}`,
-      'Color=2',
-      '',
-      '[THREADING]'
-    ];
+      `Color=${fIdx[0] || 2}`,
+      ''
+    );
+    if (multiColors) {
+      lines.push('[WARP COLORS]');
+      for (let c = 0; c < Rx; c++) lines.push(`${c + 1}=${wIdx[c]}`);
+      lines.push('', '[WEFT COLORS]');
+      for (let r = 0; r < Ry; r++) lines.push(`${r + 1}=${fIdx[r]}`);
+      lines.push('');
+    }
+    lines.push('[THREADING]');
     for (let c = 0; c < Rx; c++) lines.push(`${c + 1}=${dp.shaftOfCol[c] + 1}`);
     lines.push('', '[LIFTPLAN]');
     const colOfShaft = new Array(dp.minShafts);
@@ -18666,17 +19332,24 @@
     const img = ctx.createImageData(W, H);
     const d = img.data;
     const wRgb = hexToRgb(state.warpColor), fRgb = hexToRgb(state.weftColor);
+    const isPrinted = isKnit ? (state.knitColorRenderMode === 'printed') : (state.wovenColorRenderMode === 'printed');
     const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
     const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
-    const cPalRgb = (cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+    const cPalRgb = (isPrinted && cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+    const wSeqRgb = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.warpSeqColorsFull) && state.warpSeqColorsFull.length > 0)
+      ? state.warpSeqColorsFull.map(h => hexToRgb(h)) : null;
+    const fSeqRgb = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.weftSeqColorsFull) && state.weftSeqColorsFull.length > 0)
+      ? state.weftSeqColorsFull.map(h => hexToRgb(h)) : null;
     for (let y = 0; y < H; y++) {
-      const mRow = mat[H - 1 - y];
-      const cOff = (H - 1 - y) * W;
+      const mr = H - 1 - y;
+      const mRow = mat[mr];
+      const cOff = mr * W;
+      const fRowRgb = fSeqRgb ? fSeqRgb[mr % fSeqRgb.length] : fRgb;
       for (let x = 0; x < W; x++) {
         let rgb;
         if (cPalRgb && cMap && cMap[cOff + x] < cPalRgb.length) rgb = cPalRgb[cMap[cOff + x]];
         else if (isKnit) rgb = JQ_STITCH_RGB[mRow[x]] || JQ_STITCH_RGB.K;
-        else rgb = mRow[x] ? wRgb : fRgb;
+        else rgb = mRow[x] ? (wSeqRgb ? wSeqRgb[x % wSeqRgb.length] : wRgb) : fRowRgb;
         const p = (y * W + x) * 4;
         d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
       }
@@ -18718,7 +19391,11 @@
   window.__jqTestAPI = {
     buildBMPBytes, buildWIFString, buildKnitCSVString,
     applyMaxFloatAutoBinder, autoFixKnitLongFloats,
-    encodeJacquardRLE, decodeJacquardRLE, generateMotifLuma
+    encodeJacquardRLE, decodeJacquardRLE, generateMotifLuma,
+    quantizeZones, solveMultiColorYarnDye, sampleImageRgbFlipped,
+    applyYarnSeqToSlot, expandSlotSeqColors,
+    jqFlipMatRows: _jqFlipMatRows, jqFlipFlatGridRows: _jqFlipFlatGridRows, jqFlipSeqRows: _jqFlipSeqRows,
+    buildFabric3dObj: (...args) => window.FabricStudio && window.FabricStudio.buildFabric3dObj ? window.FabricStudio.buildFabric3dObj(...args) : null
   };
 
   function setupJacquardCAD() {
@@ -18736,6 +19413,7 @@
           generateMotifLuma.toString(),
           quantizeZones.toString(),
           applyMaxFloatAutoBinder.toString(),
+          solveMultiColorYarnDye.toString(),
           'self.onmessage=function(e){',
           '  const m=e.data||{};',
           '  try{',
@@ -18743,45 +19421,48 @@
           '      let rgb=m.rgb;',
           '      if(!rgb){ const l=generateMotifLuma(m.motifKey,m.w,m.h); rgb=new Uint8Array(m.w*m.h*3); for(let i=0;i<m.w*m.h;i++){ const g=Math.round(l[i]*255); rgb[i*3]=g; rgb[i*3+1]=g; rgb[i*3+2]=g; } }',
           '      const q=quantizeZones(rgb,m.w*m.h,m.nZones,m.quantMode);',
-          '      const flat=new Uint8Array(m.w*m.h);',
-          '      const mat=new Array(m.h);',
-          '      for(let r=0;r<m.h;r++){',
-          '        const row=new Array(m.w); const off=r*m.w;',
-          '        for(let c=0;c<m.w;c++){',
-          '          const wk=m.zoneWeaves[q.zoneIds[off+c]]||"plain";',
-          '          let v=0;',
-          '          if(wk==="satin_8") v=((r*3)%8===c%8)?0:1;',
-          '          else if(wk==="sateen_8") v=((r*3)%8===c%8)?1:0;',
-          '          else if(wk==="satin_5") v=((r*2)%5===c%5)?0:1;',
-          '          else if(wk==="sateen_5") v=((r*2)%5===c%5)?1:0;',
-          '          else if(wk==="twill_3_1") v=((c-r+4000)%4)!==0?1:0;',
-          '          else if(wk==="twill_1_3") v=((c+r)%4)===0?1:0;',
-          '          else if(wk==="twill_2_2") v=((c-r+4000)%4)<2?1:0;',
-          '          else if(wk==="hopsack") v=(((c>>1)+(r>>1))&1)===0?1:0;',
-          '          else v=((c+r)&1)===0?1:0;',
-          '          row[c]=v;',
+          '      const effPal=Array.isArray(m.overridePal)&&m.overridePal.length===m.nZones?m.overridePal:q.palette;',
+          '      const N=m.w*m.h;',
+          '      const flat=new Uint8Array(N);',
+          '      let fixes=0, warpSeqColors=null, weftSeqColors=null, report=null;',
+          '      if(m.jqMode==="yarn_dyed"){',
+          '        const yd=solveMultiColorYarnDye(q.zoneIds,effPal,m.w,m.h,m.zoneWeaves,m.maxFloat,{lockWarp:m.lockWarp,lockWeft:m.lockWeft,lockBind:m.lockBind});',
+          '        for(let r=0;r<m.h;r++){ const off=r*m.w, row=yd.mat[r]; for(let c=0;c<m.w;c++) flat[off+c]=row[c]?1:0; }',
+          '        fixes=yd.fixes; warpSeqColors=yd.warpSeqColors; weftSeqColors=yd.weftSeqColors; report=yd.report;',
+          '      } else {',
+          '        const mat=new Array(m.h);',
+          '        for(let r=0;r<m.h;r++){',
+          '          const row=new Array(m.w); const off=r*m.w;',
+          '          for(let c=0;c<m.w;c++){',
+          '            const wk=m.zoneWeaves[q.zoneIds[off+c]]||"plain";',
+          '            let v=0;',
+          '            if(wk==="satin_8") v=((r*3)%8===c%8)?0:1;',
+          '            else if(wk==="sateen_8") v=((r*3)%8===c%8)?1:0;',
+          '            else if(wk==="satin_5") v=((r*2)%5===c%5)?0:1;',
+          '            else if(wk==="sateen_5") v=((r*2)%5===c%5)?1:0;',
+          '            else if(wk==="twill_3_1") v=((c-r+4000)%4)!==0?1:0;',
+          '            else if(wk==="twill_1_3") v=((c+r)%4)===0?1:0;',
+          '            else if(wk==="twill_2_2") v=((c-r+4000)%4)<2?1:0;',
+          '            else if(wk==="hopsack") v=(((c>>1)+(r>>1))&1)===0?1:0;',
+          '            else v=((c+r)&1)===0?1:0;',
+          '            row[c]=v;',
+          '          }',
+          '          mat[r]=row;',
           '        }',
-          '        mat[r]=row;',
+          '        fixes=applyMaxFloatAutoBinder(mat,m.maxFloat);',
+          '        for(let r=0;r<m.h;r++){ const off=r*m.w, row=mat[r]; for(let c=0;c<m.w;c++) flat[off+c]=row[c]?1:0; }',
           '      }',
-          '      const fixes=applyMaxFloatAutoBinder(mat,m.maxFloat);',
-          '      for(let r=0;r<m.h;r++){ const off=r*m.w, row=mat[r]; for(let c=0;c<m.w;c++) flat[off+c]=row[c]?1:0; }',
-          '      const cMap=m.brocade?q.zoneIds:null;',
-          '      self.postMessage({id:m.id,ok:true,flat,cMap,palette:q.palette,fixes}, cMap?[flat.buffer,cMap.buffer]:[flat.buffer]);',
+          '      const cMap=q.zoneIds;',
+          '      self.postMessage({id:m.id,ok:true,flat,cMap,palette:effPal,fixes,warpSeqColors,weftSeqColors,report}, [flat.buffer,cMap.buffer]);',
           '    } else if(m.cmd==="opt_woven"){',
           '      const t0=Date.now(); const W=m.w, H=m.h, N=W*H;',
           '      let rgb=m.rgb; if(!rgb){ const l=generateMotifLuma(m.motifKey,W,H); rgb=new Uint8Array(N*3); for(let i=0;i<N;i++){ const g=Math.round(l[i]*255); rgb[i*3]=rgb[i*3+1]=rgb[i*3+2]=g; } }',
-          '      const q=quantizeZones(rgb,N,m.nZones,"oklab");',
-          '      const wSum=[0,0,0], fSum=[0,0,0]; let wCnt=0, fCnt=0;',
-          '      for(let i=0;i<q.palette.length;i++){ const p=q.palette[i]; const lum=0.299*p[0]+0.587*p[1]+0.114*p[2]; if(lum<128){ wSum[0]+=p[0]; wSum[1]+=p[1]; wSum[2]+=p[2]; wCnt++; } else { fSum[0]+=p[0]; fSum[1]+=p[1]; fSum[2]+=p[2]; fCnt++; } }',
-          '      const warpOpt=m.lockWarp?m.curWarp:(wCnt?[Math.round(wSum[0]/wCnt),Math.round(wSum[1]/wCnt),Math.round(wSum[2]/wCnt)]:q.palette[0]);',
-          '      const weftOpt=m.lockWeft?m.curWeft:(fCnt?[Math.round(fSum[0]/fCnt),Math.round(fSum[1]/fCnt),Math.round(fSum[2]/fCnt)]:q.palette[q.palette.length-1]);',
-          '      const mat=new Array(H); const cands=["sateen_8","twill_1_3","twill_2_2","plain","twill_3_1","satin_8"];',
-          '      for(let r=0;r<H;r++){ const row=new Array(W), off=r*W; for(let c=0;c<W;c++){ const z=q.zoneIds[off+c]; const lum=(0.299*q.palette[z][0]+0.587*q.palette[z][1]+0.114*q.palette[z][2])/255; const wk=m.lockBind?(m.zoneWeaves[z]||"plain"):cands[Math.min(cands.length-1,Math.floor(lum*cands.length))]; let v=0; if(wk==="satin_8") v=((r*3)%8===c%8)?0:1; else if(wk==="sateen_8") v=((r*3)%8===c%8)?1:0; else if(wk==="twill_3_1") v=((c-r+4000)%4)!==0?1:0; else if(wk==="twill_1_3") v=((c+r)%4)===0?1:0; else if(wk==="twill_2_2") v=((c-r+4000)%4)<2?1:0; else v=((c+r)&1)===0?1:0; row[c]=v; } mat[r]=row; }',
-          '      const fixes=applyMaxFloatAutoBinder(mat,m.maxFloat);',
-          '      const flat=new Uint8Array(N); for(let r=0;r<H;r++){ const off=r*W, row=mat[r]; for(let c=0;c<W;c++) flat[off+c]=row[c]?1:0; }',
-          '      const des=[]; for(let i=0;i<N;i+=Math.max(1,N>>10)){ const p=q.palette[q.zoneIds[i]]; const r=rgb[i*3]-p[0], g=rgb[i*3+1]-p[1], b=rgb[i*3+2]-p[2]; des.push(Math.sqrt(r*r+g*g+b*b)/4.4); }',
-          '      des.sort((a,b)=>a-b); const meanDE=des.reduce((a,b)=>a+b,0)/Math.max(1,des.length); const p95DE=des[Math.min(des.length-1,Math.floor(des.length*0.95))]||0; const maxDE=des[des.length-1]||0;',
-          '      self.postMessage({id:m.id,ok:true,flat,palette:q.palette,zoneIds:q.zoneIds,warpOpt,weftOpt,fixes,report:{construction:"woven",mode:"yarn_dyed",meanDeltaE:+meanDE.toFixed(2),p95DeltaE:+p95DE.toFixed(2),maxDeltaE:+maxDE.toFixed(2),paletteCount:q.palette.length,maxFloatW:m.maxFloat,maxFloatF:m.maxFloat,elapsedMs:Date.now()-t0}},[flat.buffer,q.zoneIds.buffer]);',
+          '      const q=quantizeZones(rgb,N,m.nZones,m.quantMode||"oklab");',
+          '      const effPal=Array.isArray(m.overridePal)&&m.overridePal.length===m.nZones?m.overridePal:q.palette;',
+          '      const yd=solveMultiColorYarnDye(q.zoneIds,effPal,W,H,m.zoneWeaves,m.maxFloat,{lockWarp:m.lockWarp,lockWeft:m.lockWeft,lockBind:m.lockBind});',
+          '      const flat=new Uint8Array(N); for(let r=0;r<H;r++){ const off=r*W, row=yd.mat[r]; for(let c=0;c<W;c++) flat[off+c]=row[c]?1:0; }',
+          '      yd.report.elapsedMs=Date.now()-t0;',
+          '      self.postMessage({id:m.id,ok:true,flat,palette:effPal,zoneIds:q.zoneIds,warpSeqColors:yd.warpSeqColors,weftSeqColors:yd.weftSeqColors,fixes:yd.fixes,report:yd.report},[flat.buffer,q.zoneIds.buffer]);',
           '    } else if(m.cmd==="fix_float"){',
           '      const mat=new Array(m.h);',
           '      for(let r=0;r<m.h;r++){ const row=new Array(m.w), off=r*m.w; for(let c=0;c<m.w;c++) row[c]=m.flat[off+c]?1:0; mat[r]=row; }',
@@ -18823,14 +19504,19 @@
       });
     }
 
-    // Wire Color Mode (Printed vs Yarn-Dyed) & Yarn Sequence Strip
+    // Wire Color Mode (Printed vs Yarn-Dyed) & 3-way Woven Jacquard Mode
     document.querySelectorAll('[data-color-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
-        _setActiveColorRenderMode(btn.dataset.colorMode === 'printed' ? 'printed' : 'yarn_dyed');
+        const nextMode = btn.dataset.colorMode === 'printed' ? 'printed' : 'yarn_dyed';
+        _setActiveColorRenderMode(nextMode);
         if (state.construction === 'knit') state.knitColorRev = (state.knitColorRev | 0) + 1;
-        else state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+        else {
+          state.wovenJqMode = nextMode;
+          state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+        }
         bumpColorRev();
         _syncColorModeButtons();
+        if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
         if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
         scheduleRender(null, false);
       });
@@ -18839,21 +19525,32 @@
     const _syncSeqInputsFromState = () => {
       const wi = document.getElementById('jqWarpSeqInput');
       const fi = document.getElementById('jqWeftSeqInput');
-      if (wi && document.activeElement !== wi) wi.value = expandSlotSeqColors('warp').join(', ');
-      if (fi && document.activeElement !== fi) fi.value = expandSlotSeqColors('weft').join(', ');
+      if (wi && document.activeElement !== wi) wi.value = expandSlotSeqColors('warp').slice(0, 64).join(', ');
+      if (fi && document.activeElement !== fi) fi.value = expandSlotSeqColors('weft').slice(0, 64).join(', ');
     };
+    window.__jqSyncSeqInputs = _syncSeqInputsFromState;
     _syncSeqInputsFromState();
     const _wSeqInp = document.getElementById('jqWarpSeqInput');
     const _fSeqInp = document.getElementById('jqWeftSeqInput');
     if (_wSeqInp) _wSeqInp.addEventListener('change', () => {
       applyYarnSeqToSlot('warp', parseYarnSeqInput(_wSeqInp.value, state.warpColor));
-      state.colorRenderMode = 'yarn_dyed'; _syncColorModeButtons();
-      bumpColorRev(); syncUI(); scheduleRender(null, false);
+      state.wovenJqMode = 'yarn_dyed';
+      _setActiveColorRenderMode('yarn_dyed');
+      state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+      bumpColorRev(); _syncColorModeButtons(); syncUI();
+      if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+      if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+      scheduleRender(null, false);
     });
     if (_fSeqInp) _fSeqInp.addEventListener('change', () => {
       applyYarnSeqToSlot('weft', parseYarnSeqInput(_fSeqInp.value, state.weftColor));
-      state.colorRenderMode = 'yarn_dyed'; _syncColorModeButtons();
-      bumpColorRev(); syncUI(); scheduleRender(null, false);
+      state.wovenJqMode = 'yarn_dyed';
+      _setActiveColorRenderMode('yarn_dyed');
+      state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+      bumpColorRev(); _syncColorModeButtons(); syncUI();
+      if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+      if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+      scheduleRender(null, false);
     });
     document.querySelectorAll('[data-yarn-seq]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -18862,8 +19559,32 @@
         else if (p === 'blue_yellow') { applyYarnSeqToSlot('warp', ['#1D4ED8', '#FACC15']); applyYarnSeqToSlot('weft', ['#0F172A', '#F8FAFC']); }
         else if (p === 'burgundy_gold') { applyYarnSeqToSlot('warp', ['#881337']); applyYarnSeqToSlot('weft', ['#D97706', '#FEF3C7']); }
         else { applyYarnSeqToSlot('warp', [state.warpColor]); applyYarnSeqToSlot('weft', [state.weftColor]); }
-        state.colorRenderMode = 'yarn_dyed'; _syncColorModeButtons();
-        bumpColorRev(); _syncSeqInputsFromState(); syncUI(); scheduleRender(null, false);
+        state.wovenJqMode = p === 'solid' ? 'weave_only' : 'yarn_dyed';
+        _setActiveColorRenderMode('yarn_dyed');
+        state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+        bumpColorRev(); _syncColorModeButtons(); _syncSeqInputsFromState(); syncUI();
+        if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+        if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+        scheduleRender(null, false);
+      });
+    });
+    ['warp', 'weft'].forEach(slot => {
+      const btn = document.getElementById(`${slot}ClearJqOverrideBtn`);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        state[`${slot}SeqColorsFull`] = null;
+        state[`${slot}Pattern`] = 'solid';
+        if (state.wovenColorRenderMode === 'printed') {
+          state.wovenColorRenderMode = 'yarn_dyed';
+          state.wovenJqMode = (!state.warpSeqColorsFull && !state.weftSeqColorsFull) ? 'weave_only' : 'yarn_dyed';
+        } else if (!state.warpSeqColorsFull && !state.weftSeqColorsFull) {
+          state.wovenJqMode = 'weave_only';
+        }
+        state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+        bumpColorRev(); _syncColorModeButtons(); _syncSeqInputsFromState(); syncUI();
+        if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+        if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+        scheduleRender(null, true);
       });
     });
 
@@ -19039,19 +19760,26 @@
           ed.offImg = offCtx.createImageData(Rx, Ry);
         }
         const d = ed.offImg.data;
+        const dr = getDraft();
         const wRgb = hexToRgb(state.warpColor), fRgb = hexToRgb(state.weftColor);
-        const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
-        const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
-        const cPalRgb = (cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+        const isPrinted = isKnit ? (state.knitColorRenderMode === 'printed') : (state.wovenColorRenderMode === 'printed');
+        const cPal = (dr.cPal && dr.cPal.length) ? dr.cPal : (isKnit ? state.knitColorPal : state.wovenColorPal);
+        const cMap = (dr.cMap && dr.cMap.length === Rx * Ry) ? dr.cMap : (isKnit ? state.knitColorMap : state.wovenColorMap);
+        const cPalRgb = (isPrinted && cPal && cPal.length) ? cPal.map(h => hexToRgb(h)) : null;
+        const wSeqRgb = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.warpSeqColorsFull) && state.warpSeqColorsFull.length > 0)
+          ? state.warpSeqColorsFull.map(h => hexToRgb(h)) : null;
+        const fSeqRgb = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.weftSeqColorsFull) && state.weftSeqColorsFull.length > 0)
+          ? state.weftSeqColorsFull.map(h => hexToRgb(h)) : null;
         for (let r = 0; r < Ry; r++) {
           const mRow = mat[r];
           const py = Ry - 1 - r;
           const cOff = r * Rx;
+          const fRowRgb = fSeqRgb ? fSeqRgb[r % fSeqRgb.length] : fRgb;
           for (let c = 0; c < Rx; c++) {
             let rgb;
             if (cPalRgb && cMap && cMap[cOff + c] < cPalRgb.length) rgb = cPalRgb[cMap[cOff + c]];
             else if (isKnit) rgb = JQ_STITCH_RGB[mRow[c]] || JQ_STITCH_RGB.K;
-            else rgb = mRow[c] ? wRgb : fRgb;
+            else rgb = mRow[c] ? (wSeqRgb ? wSeqRgb[c % wSeqRgb.length] : wRgb) : fRowRgb;
             const p = (py * Rx + c) * 4;
             d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
           }
@@ -19100,9 +19828,14 @@
         const half = Math.floor(brush / 2);
         const wRgb = isKnit ? null : hexToRgb(state.warpColor);
         const fRgb = isKnit ? null : hexToRgb(state.weftColor);
+        const isPrinted = isKnit ? (state.knitColorRenderMode === 'printed') : (state.wovenColorRenderMode === 'printed');
         const cPal = isKnit ? state.knitColorPal : state.wovenColorPal;
         const cMap = isKnit ? state.knitColorMap : state.wovenColorMap;
-        const hasCMap = cPal && cPal.length > 0 && cMap && cMap.length === Rx * Ry;
+        const hasCMap = isPrinted && cPal && cPal.length > 0 && cMap && cMap.length === Rx * Ry;
+        const wSeqFull = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.warpSeqColorsFull) && state.warpSeqColorsFull.length > 0)
+          ? state.warpSeqColorsFull : null;
+        const fSeqFull = (!isKnit && state.wovenJqMode !== 'weave_only' && Array.isArray(state.weftSeqColorsFull) && state.weftSeqColorsFull.length > 0)
+          ? state.weftSeqColorsFull : null;
         const d = (ed.offImg && ed.offImg.width === Rx && ed.offImg.height === Ry) ? ed.offImg.data : null;
         const put = (px, py) => {
           if (px < 0 || px >= Rx || py < 0 || py >= Ry) return;
@@ -19111,7 +19844,9 @@
             let rgb;
             if (hasCMap && cMap[py * Rx + px] < cPal.length) rgb = hexToRgb(cPal[cMap[py * Rx + px]]);
             else if (isKnit) rgb = JQ_STITCH_RGB[val] || JQ_STITCH_RGB.K;
-            else rgb = val ? wRgb : fRgb;
+            else rgb = val
+              ? (wSeqFull ? hexToRgb(wSeqFull[px % wSeqFull.length]) : wRgb)
+              : (fSeqFull ? hexToRgb(fSeqFull[py % fSeqFull.length]) : fRgb);
             const imgY = Ry - 1 - py;
             const p = (imgY * Rx + px) * 4;
             d[p] = rgb[0]; d[p + 1] = rgb[1]; d[p + 2] = rgb[2]; d[p + 3] = 255;
@@ -19502,6 +20237,7 @@
 
     // ========== Woven Image-to-Jacquard Converter & Zone Controls ==========
     let wovenZoneCfg = JQ_DEFAULT_WOVEN_ZONES.map(z => ({ ...z }));
+    let wovenPaletteCustom = false; // tracks whether user edited palette swatch colors directly
     const wovenSrc = { kind: 'motif', img: null, name: '', hasGenerated: false };
     const _jqSampleImageRgb = (img, w, h) => {
       const cv = document.createElement('canvas');
@@ -19509,11 +20245,8 @@
       const c2 = cv.getContext('2d');
       c2.drawImage(img, 0, 0, w, h);
       const id = c2.getImageData(0, 0, w, h).data;
-      const rgb = new Uint8Array(w * h * 3);
-      for (let i = 0; i < w * h; i++) {
-        rgb[i * 3] = id[i * 4]; rgb[i * 3 + 1] = id[i * 4 + 1]; rgb[i * 3 + 2] = id[i * 4 + 2];
-      }
-      return rgb;
+      // Flip vertically so image bottom -> row 0 (pick 0), image top -> row h-1 (top pick)
+      return sampleImageRgbFlipped(id, w, h);
     };
     const _jqUpsertUploadedOption = (sel, filename) => {
       if (!sel) return;
@@ -19566,10 +20299,34 @@
         const col = document.createElement('input');
         col.type = 'color';
         col.value = normalizeHex(cfg.color, '#cbd5e1');
-        col.addEventListener('input', () => { cfg.color = normalizeHex(col.value, cfg.color); });
+        col.addEventListener('input', () => {
+          cfg.color = normalizeHex(col.value, cfg.color).toUpperCase();
+          wovenPaletteCustom = true;
+        });
         col.addEventListener('change', () => {
-          cfg.color = normalizeHex(col.value, cfg.color);
-          if (isWovenConvLive()) runWovenConversionFromSrc();
+          cfg.color = normalizeHex(col.value, cfg.color).toUpperCase();
+          wovenPaletteCustom = true;
+          if (state.wovenJqMode === 'weave_only') state.wovenJqMode = 'yarn_dyed';
+          _setActiveColorRenderMode(state.wovenJqMode === 'printed' ? 'printed' : 'yarn_dyed');
+          if (isWovenConvLive()) {
+            runWovenConversionFromSrc();
+          } else {
+            // Even before generating a large image, reflect the selected palette colors directly!
+            const palColors = [];
+            for (let k = 0; k < n; k++) {
+              const cc = wovenZoneCfg[k] || JQ_DEFAULT_WOVEN_ZONES[k % JQ_DEFAULT_WOVEN_ZONES.length];
+              palColors.push(normalizeHex(cc.color, '#cbd5e1').toUpperCase());
+            }
+            const half = Math.ceil(palColors.length / 2);
+            applyYarnSeqToSlot('warp', palColors.slice(0, half));
+            applyYarnSeqToSlot('weft', palColors.slice(half).length ? palColors.slice(half) : palColors.slice(0, 1));
+            state.wovenColorRenderMode = 'yarn_dyed';
+            state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+            bumpColorRev(); _syncColorModeButtons(); _syncSeqInputsFromState(); syncUI();
+            if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+            if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+            scheduleRender(null, true);
+          }
         });
         const sel = document.createElement('select');
         sel.className = 'ui-input';
@@ -19590,47 +20347,124 @@
     };
     const wZonesInp = document.getElementById('jqWovenZones');
     if (wZonesInp) wZonesInp.addEventListener('change', () => {
+      wovenPaletteCustom = false;
       renderWovenZoneUI();
       if (isWovenConvLive()) runWovenConversionFromSrc();
     });
     renderWovenZoneUI();
+    document.querySelectorAll('[data-jq-woven-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextJq = btn.dataset.jqWovenMode || 'yarn_dyed';
+        state.wovenJqMode = nextJq;
+        if (nextJq === 'printed') {
+          _setActiveColorRenderMode('printed');
+          if ((!state.wovenColorMap || !state.wovenColorPal.length) && isWovenConvLive()) {
+            runWovenConversionFromSrc();
+            return;
+          }
+        } else if (nextJq === 'weave_only') {
+          _setActiveColorRenderMode('yarn_dyed');
+          state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+        } else {
+          // yarn_dyed: if we have a live design but no multi-color warp/weft sequence yet, synthesize it immediately!
+          _setActiveColorRenderMode('yarn_dyed');
+          const hasMulti = (Array.isArray(state.warpSeqColorsFull) && _jqUniqueHexCount(state.warpSeqColorsFull) > 1)
+            || (Array.isArray(state.weftSeqColorsFull) && _jqUniqueHexCount(state.weftSeqColorsFull) > 1);
+          if (!hasMulti && isWovenConvLive()) {
+            runWovenConversionFromSrc();
+            return;
+          }
+        }
+        state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+        bumpColorRev(); _syncColorModeButtons(); _syncSeqInputsFromState(); syncUI();
+        if (typeof window.__jqDrawWovenCad === 'function') window.__jqDrawWovenCad();
+        if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+        scheduleRender(null, false);
+      });
+    });
     ['jqWovenBrocadeChk', 'jqWovenQuantMode', 'jqWovenMaxFloat'].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener('change', () => { if (isWovenConvLive()) runWovenConversionFromSrc(); });
+      if (el) el.addEventListener('change', () => {
+        if (id === 'jqWovenBrocadeChk') {
+          state.wovenJqMode = el.checked ? 'printed' : 'yarn_dyed';
+          _setActiveColorRenderMode(state.wovenJqMode === 'printed' ? 'printed' : 'yarn_dyed');
+        }
+        if (isWovenConvLive()) runWovenConversionFromSrc();
+      });
     });
     const wMotifSelEl = document.getElementById('jqWovenMotifSelect');
     if (wMotifSelEl) wMotifSelEl.addEventListener('change', () => {
+      wovenPaletteCustom = false;
       if (wMotifSelEl.value === '__uploaded__' && wovenSrc.img) wovenSrc.kind = 'image';
       else wovenSrc.kind = 'motif';
     });
 
-      const finalizeWovenConv = (mat, w, h, labelName, brocade, cPal, cMap, maxFloat, fixes) => {
+      const _syncWovenZoneSwatchesFromPalette = (cPal) => {
+        if (!Array.isArray(cPal) || !cPal.length) return;
+        for (let z = 0; z < cPal.length; z++) {
+          const hex = normalizeHex(cPal[z], '#cbd5e1').toUpperCase();
+          if (wovenZoneCfg[z]) wovenZoneCfg[z].color = hex;
+          else wovenZoneCfg[z] = { weave: JQ_DEFAULT_WOVEN_ZONES[z % JQ_DEFAULT_WOVEN_ZONES.length].weave, color: hex };
+        }
+        renderWovenZoneUI();
+      };
+
+      const finalizeWovenConv = (mat, w, h, labelName, jqMode, cPal, cMap, maxFloat, fixes, warpSeq, weftSeq, report) => {
         const d = jqEditor.woven;
         _pushJqUndo(false);
         d.rx = w; d.ry = h; d.mat = mat;
-        d.cPal = brocade ? cPal : [];
-        d.cMap = brocade ? _normalizeCMapU16(cMap, w * h) : null;
+        d.cPal = (cPal && cPal.length) ? cPal.slice() : [];
+        d.cMap = cMap ? _normalizeCMapU16(cMap, w * h) : null;
         state.wovenJacquardName = String(labelName || 'Jacquard Motif').slice(0, 64);
         state.jacquardName = state.wovenJacquardName;
         state.wovenMaxFloatThresh = maxFloat;
-        const mfInp = document.getElementById('wovenMaxFloatInput');
+        const mfInp = document.getElementById('jqWovenMaxFloat');
         if (mfInp) mfInp.value = maxFloat;
-        if (brocade) state.wovenColorRenderMode = 'printed';
+        const mfInp2 = document.getElementById('wovenMaxFloatInput');
+        if (mfInp2) mfInp2.value = maxFloat;
+        state.wovenJqMode = jqMode;
+        if (jqMode === 'printed') {
+          _setActiveColorRenderMode('printed');
+        } else if (jqMode === 'yarn_dyed') {
+          _setActiveColorRenderMode('yarn_dyed');
+          if (Array.isArray(warpSeq) && warpSeq.length) applyYarnSeqToSlot('warp', warpSeq);
+          if (Array.isArray(weftSeq) && weftSeq.length) applyYarnSeqToSlot('weft', weftSeq);
+        } else {
+          _setActiveColorRenderMode('yarn_dyed');
+          state.warpSeqColorsFull = null;
+          state.weftSeqColorsFull = null;
+        }
+        if (report) {
+          state.wovenOptReport = report;
+          const repEl = document.getElementById('jqWovenOptReport');
+          if (repEl) {
+            repEl.classList.remove('hidden');
+            repEl.textContent = `${report.paletteCount || cPal.length} dyed colors (${report.warpColorCount || '?'}W · ${report.weftColorCount || '?'}F) · mean ΔE ${report.meanDeltaE} · float ≤${maxFloat}`;
+          }
+        }
+        _syncWovenZoneSwatchesFromPalette(cPal);
         _syncLegacyJqAliases();
         _syncColorModeButtons();
-        const cb = document.getElementById('wovenJqColorBadge');
-        if (cb) cb.textContent = brocade ? `${cPal.length} Brocade Colors` : 'Weave Only';
+        _syncSeqInputsFromState();
         // Also commit immediately so downstream Apply / Exports / 3D stay in sync
         _applyJqDraftToState(false);
         renderDraftGrid();
-        const genMsg = `Generated ${w}×${h} ${state.wovenJacquardName} (${fixes} float ties ≤${maxFloat})`;
+        const uCnt = (jqMode === 'yarn_dyed' && warpSeq && weftSeq)
+          ? new Set([...warpSeq, ...weftSeq].map(x => String(x).toUpperCase())).size
+          : (cPal ? cPal.length : 0);
+        const genMsg = jqMode === 'yarn_dyed'
+          ? `Generated ${w}×${h} ${state.wovenJacquardName} · ${uCnt} yarn-dyed colors (${fixes} float ties ≤${maxFloat})`
+          : (jqMode === 'printed'
+            ? `Generated ${w}×${h} ${state.wovenJacquardName} · ${cPal.length} printed colors`
+            : `Generated ${w}×${h} ${state.wovenJacquardName} · weave only (${fixes} float ties ≤${maxFloat})`);
         _jqSetStatus(false, genMsg);
         showJqToast(genMsg);
       };
-      const applyWovenConverter = (rgbBuf, w, h, labelName) => {
+      const applyWovenConverter = (rgbBuf, w, h, labelName, optOverrides) => {
         wovenSrc.hasGenerated = true;
-        const autoZ = !!(document.getElementById('jqWovenAutoZonesChk') && document.getElementById('jqWovenAutoZonesChk').checked);
-        let nZones = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 4), 2, 64);
+        const oo = optOverrides || {};
+        const autoZ = !oo.forceZones && !!(document.getElementById('jqWovenAutoZonesChk') && document.getElementById('jqWovenAutoZonesChk').checked);
+        let nZones = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 6), 2, 64);
         if (autoZ) {
           const seen = new Set();
           const step = Math.max(1, (w * h) >> 10);
@@ -19641,49 +20475,47 @@
           nZones = clamp(Math.min(24, Math.max(2, Math.round(seen.size * 0.6))), 2, 24);
           const zInp = document.getElementById('jqWovenZones');
           if (zInp) zInp.value = nZones;
-          renderWovenZoneUI();
         }
         const maxFloat = clamp(Math.round(Number(document.getElementById('jqWovenMaxFloat').value) || 8), 4, 15);
         const qSel = document.getElementById('jqWovenQuantMode').value;
         const quantMode = (qSel === 'luma' || qSel === 'kmeans') ? qSel : 'oklab';
-        const brocade = !!document.getElementById('jqWovenBrocadeChk').checked;
+        const jqMode = oo.jqMode || (state.wovenJqMode === 'printed' ? 'printed' : (state.wovenJqMode === 'weave_only' ? 'weave_only' : 'yarn_dyed'));
         const zoneWeaves = Array.from({ length: nZones }, (_, z) => (wovenZoneCfg[z] || JQ_DEFAULT_WOVEN_ZONES[z % JQ_DEFAULT_WOVEN_ZONES.length]).weave);
+        const overridePal = (wovenPaletteCustom && !autoZ)
+          ? Array.from({ length: nZones }, (_, z) => hexToRgb(normalizeHex((wovenZoneCfg[z] && wovenZoneCfg[z].color) || JQ_DEFAULT_WOVEN_ZONES[z % JQ_DEFAULT_WOVEN_ZONES.length].color, '#cbd5e1')))
+          : null;
+        const lockWarp = !!oo.lockWarp;
+        const lockWeft = !!oo.lockWeft;
+        const lockBind = !!oo.lockBind;
         const runSync = () => {
           const { zoneIds, palette } = quantizeZones(rgbBuf, w * h, nZones, quantMode);
-          const mat = new Array(h);
-          const cMap = brocade ? new Uint16Array(w * h) : null;
-          const cPal = [];
-          if (brocade) {
-            for (let z = 0; z < nZones; z++) {
-              const cfg = wovenZoneCfg[z];
-              const useUserColor = cfg && z < 6 && !autoZ && nZones <= 6;
-              cPal.push(useUserColor ? normalizeHex(cfg.color, rgbArrToHex(palette[z])) : rgbArrToHex(palette[z]).toUpperCase());
+          const effPal = (overridePal && overridePal.length === nZones) ? overridePal : palette;
+          const cPal = effPal.map(rgb => rgbArrToHex(rgb).toUpperCase());
+          if (jqMode === 'yarn_dyed') {
+            const yd = solveMultiColorYarnDye(zoneIds, effPal, w, h, zoneWeaves, maxFloat, { lockWarp, lockWeft, lockBind });
+            finalizeWovenConv(yd.mat, w, h, labelName, 'yarn_dyed', cPal, zoneIds, maxFloat, yd.fixes, yd.warpSeqColors, yd.weftSeqColors, yd.report);
+          } else {
+            const mat = new Array(h);
+            for (let r = 0; r < h; r++) {
+              const row = new Array(w), off = r * w;
+              for (let c = 0; c < w; c++) {
+                const z = zoneIds[off + c];
+                const bw = JQ_BIND_WEAVES[zoneWeaves[z]] || JQ_BIND_WEAVES.plain;
+                row[c] = bw.fn(c, r);
+              }
+              mat[r] = row;
             }
+            const fixes = applyMaxFloatAutoBinder(mat, maxFloat);
+            finalizeWovenConv(mat, w, h, labelName, jqMode, cPal, zoneIds, maxFloat, fixes, null, null, null);
           }
-          for (let r = 0; r < h; r++) {
-            const row = new Array(w), off = r * w;
-            for (let c = 0; c < w; c++) {
-              const z = zoneIds[off + c];
-              const bw = JQ_BIND_WEAVES[zoneWeaves[z]] || JQ_BIND_WEAVES.plain;
-              row[c] = bw.fn(c, r);
-              if (cMap) cMap[off + c] = z;
-            }
-            mat[r] = row;
-          }
-          const fixes = applyMaxFloatAutoBinder(mat, maxFloat);
-          finalizeWovenConv(mat, w, h, labelName, brocade, cPal, cMap, maxFloat, fixes);
         };
         if (w * h >= 16384 && _getJqWorker()) {
-          _jqSetStatus(false, `Converting ${w}×${h} (${nZones} zones, ${quantMode}) in Web Worker…`);
-          _runJqWorkerJob({ cmd: 'gen_woven', w, h, rgb: rgbBuf, nZones, quantMode, brocade, maxFloat, zoneWeaves }).then(res => {
+          _jqSetStatus(false, `Converting ${w}×${h} (${nZones} colors, ${jqMode === 'yarn_dyed' ? 'Yarn-Dyed' : jqMode})…`);
+          _runJqWorkerJob({ cmd: 'gen_woven', w, h, rgb: rgbBuf, nZones, quantMode, jqMode, maxFloat, zoneWeaves, overridePal, lockWarp, lockWeft, lockBind }).then(res => {
             const mat = new Array(h);
             for (let r = 0; r < h; r++) { const row = new Array(w), off = r * w; for (let c = 0; c < w; c++) row[c] = res.flat[off + c] ? 1 : 0; mat[r] = row; }
-            const cPal = brocade ? Array.from({ length: nZones }, (_, z) => {
-              const cfg = wovenZoneCfg[z];
-              const useUserColor = cfg && z < 6 && !autoZ && nZones <= 6;
-              return useUserColor ? normalizeHex(cfg.color, rgbArrToHex(res.palette[z])) : rgbArrToHex(res.palette[z]).toUpperCase();
-            }) : [];
-            finalizeWovenConv(mat, w, h, labelName, brocade, cPal, res.cMap, maxFloat, res.fixes);
+            const cPal = (res.palette || []).map(rgb => rgbArrToHex(rgb).toUpperCase());
+            finalizeWovenConv(mat, w, h, labelName, jqMode, cPal, res.cMap, maxFloat, res.fixes, res.warpSeqColors, res.weftSeqColors, res.report);
           }).catch(runSync);
         } else {
           runSync();
@@ -19694,55 +20526,21 @@
       if (wAutoOptBtn) wAutoOptBtn.addEventListener('click', () => {
         const w = clamp(Math.round(Number(document.getElementById('jqWovenTargetW').value) || 256), 8, JQ_MAX_DIM);
         const h = clamp(Math.round(Number(document.getElementById('jqWovenTargetH').value) || 256), 8, JQ_MAX_DIM);
-        const nZones = clamp(Math.round(Number(document.getElementById('jqWovenZones').value) || 6), 2, 64);
-        const maxFloat = clamp(Math.round(Number(document.getElementById('jqWovenMaxFloat').value) || 8), 4, 15);
         const lockWarp = !!(document.getElementById('jqWovenLockWarpChk') && document.getElementById('jqWovenLockWarpChk').checked);
         const lockWeft = !!(document.getElementById('jqWovenLockWeftChk') && document.getElementById('jqWovenLockWeftChk').checked);
         const lockBind = !!(document.getElementById('jqWovenLockBindChk') && document.getElementById('jqWovenLockBindChk').checked);
-        const zoneWeaves = Array.from({ length: nZones }, (_, z) => (wovenZoneCfg[z] || JQ_DEFAULT_WOVEN_ZONES[z % JQ_DEFAULT_WOVEN_ZONES.length]).weave);
         const motifSel = document.getElementById('jqWovenMotifSelect');
         const motifKey = (motifSel && motifSel.value !== '__uploaded__') ? motifSel.value : 'damask';
         let rgb = null;
-        if (wovenSrc.kind === 'image' && wovenSrc.img) rgb = _jqSampleImageRgb(wovenSrc.img, w, h);
-        const repEl = document.getElementById('jqWovenOptReport');
-        const showRep = (rep) => {
-          state.wovenOptReport = rep;
-          if (!repEl) return;
-          repEl.classList.remove('hidden');
-          repEl.textContent = `Opt OK · mean ΔE ${rep.meanDeltaE} · p95 ${rep.p95DeltaE} · max ${rep.maxDeltaE} · ${rep.paletteCount} colors · float ≤${rep.maxFloatW}W/${rep.maxFloatF}F (${rep.elapsedMs}ms)`;
-        };
-        const curWarp = hexToRgb(state.warpColor), curWeft = hexToRgb(state.weftColor);
-        if (_getJqWorker()) {
-          _jqSetStatus(false, `Optimizing ${w}×${h} yarn-dyed structure in Web Worker…`);
-          _runJqWorkerJob({ cmd: 'opt_woven', w, h, rgb, motifKey, nZones, maxFloat, lockWarp, lockWeft, lockBind, curWarp, curWeft, zoneWeaves }).then(res => {
-            if (!lockWarp) { state.warpColor = rgbArrToHex(res.warpOpt).toUpperCase(); state.warpPattern = 'solid'; }
-            if (!lockWeft) { state.weftColor = rgbArrToHex(res.weftOpt).toUpperCase(); state.weftPattern = 'solid'; }
-            state.wovenColorRenderMode = 'yarn_dyed';
-            const mat = new Array(h);
-            for (let r = 0; r < h; r++) { const row = new Array(w), off = r * w; for (let c = 0; c < w; c++) row[c] = res.flat[off + c] ? 1 : 0; mat[r] = row; }
-            const d = jqEditor.woven;
-            _pushJqUndo(false);
-            d.rx = w; d.ry = h; d.mat = mat; d.cPal = []; d.cMap = null;
-            _applyJqDraftToState(false);
-            renderDraftGrid();
-            showRep(res.report);
-            _jqSetStatus(false, `Optimized ${w}×${h} (${res.fixes} ties ≤${maxFloat}, mean ΔE ${res.report.meanDeltaE})`);
-          }).catch(() => {
-            if (!rgb) {
-              const l = generateMotifLuma(motifKey, w, h);
-              rgb = new Uint8Array(w * h * 3);
-              for (let i = 0; i < w * h; i++) { const g = Math.round(l[i] * 255); rgb[i * 3] = rgb[i * 3 + 1] = rgb[i * 3 + 2] = g; }
-            }
-            applyWovenConverter(rgb, w, h, 'Optimized');
-          });
+        if (wovenSrc.kind === 'image' && wovenSrc.img) {
+          rgb = _jqSampleImageRgb(wovenSrc.img, w, h);
         } else {
-          if (!rgb) {
-            const l = generateMotifLuma(motifKey, w, h);
-            rgb = new Uint8Array(w * h * 3);
-            for (let i = 0; i < w * h; i++) { const g = Math.round(l[i] * 255); rgb[i * 3] = rgb[i * 3 + 1] = rgb[i * 3 + 2] = g; }
-          }
-          applyWovenConverter(rgb, w, h, 'Optimized');
+          const l = generateMotifLuma(motifKey, w, h);
+          rgb = new Uint8Array(w * h * 3);
+          for (let i = 0; i < w * h; i++) { const g = Math.round(l[i] * 255); rgb[i * 3] = rgb[i * 3 + 1] = rgb[i * 3 + 2] = g; }
         }
+        state.wovenJqMode = 'yarn_dyed';
+        applyWovenConverter(rgb, w, h, wovenSrc.name || 'Optimized Yarn-Dyed', { jqMode: 'yarn_dyed', lockWarp, lockWeft, lockBind });
       });
 
     const wGenBtn = document.getElementById('jqWovenGenBtn');
@@ -19762,12 +20560,14 @@
         img.onload = () => {
           URL.revokeObjectURL(url);
           const cleanName = file.name.replace(/\.[^.]+$/, '');
+          wovenPaletteCustom = false;
           wovenSrc.kind = 'image';
           wovenSrc.img = img;
           wovenSrc.name = cleanName;
           _jqUpsertUploadedOption(document.getElementById('jqWovenMotifSelect'), cleanName);
+          if (state.wovenJqMode === 'weave_only') state.wovenJqMode = 'yarn_dyed';
           const rgb = _jqSampleImageRgb(img, w, h);
-          applyWovenConverter(rgb, w, h, cleanName);
+          applyWovenConverter(rgb, w, h, cleanName, { jqMode: state.wovenJqMode === 'printed' ? 'printed' : 'yarn_dyed' });
         };
         img.onerror = () => {
           URL.revokeObjectURL(url);
@@ -19781,12 +20581,19 @@
 
     const wClrCol = document.getElementById('jqWovenClearColBtn');
     if (wClrCol) wClrCol.addEventListener('click', () => {
-      state.wovenColorPal = []; state.wovenColorMap = null; bumpColorRev();
-      const cb = document.getElementById('wovenJqColorBadge');
-      if (cb) cb.textContent = 'Weave Only';
+      wovenPaletteCustom = false;
+      state.wovenColorPal = []; state.wovenColorMap = null;
+      state.warpSeqColorsFull = null; state.weftSeqColorsFull = null;
+      state.warpPattern = 'solid'; state.weftPattern = 'solid';
+      state.wovenJqMode = 'weave_only';
+      state.wovenColorRenderMode = 'yarn_dyed';
+      state.wovenColorRev = (state.wovenColorRev | 0) + 1;
+      jqEditor.woven.cPal = []; jqEditor.woven.cMap = null;
+      bumpColorRev(); _syncColorModeButtons(); _syncSeqInputsFromState(); syncUI();
       renderDraftGrid(); scheduleRender(null, true);
-      _jqSetStatus(false, 'Cleared woven color map');
-      showJqToast('Cleared woven color map');
+      if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
+      _jqSetStatus(false, 'Reset to base Warp & Weft colors');
+      showJqToast('Reset to base Warp & Weft colors');
     });
     const wExpBmp = document.getElementById('jqWovenExportBmpBtn');
     if (wExpBmp) wExpBmp.addEventListener('click', () => exportJacquardBMP(false));
@@ -19994,10 +20801,15 @@
 
     const kClrCol = document.getElementById('jqKnitClearColBtn');
     if (kClrCol) kClrCol.addEventListener('click', () => {
-      state.knitColorPal = []; state.knitColorMap = null; bumpColorRev();
+      state.knitColorPal = []; state.knitColorMap = null;
+      state.knitFeederColors = []; state.knitFeederAssign = null;
+      state.knitColorRev = (state.knitColorRev | 0) + 1;
+      jqEditor.knit.cPal = []; jqEditor.knit.cMap = null;
+      bumpColorRev();
       const cb = document.getElementById('knitJqColorBadge');
       if (cb) cb.textContent = 'Stitch Only';
       renderKnitDraftGrid(); scheduleRender(null, true);
+      if (typeof window.syncFabric3dLinks === 'function') window.syncFabric3dLinks();
       _jqSetStatus(true, 'Cleared knit feeder color map');
       showJqToast('Cleared knit feeder color map');
     });
